@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.15'",
@@ -442,10 +442,23 @@ version = "0.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "eth-account" },
+    { name = "integraledger-lcp-core" },
 ]
 
 [package.metadata]
-requires-dist = [{ name = "eth-account", specifier = "==0.14.0" }]
+requires-dist = [
+    { name = "eth-account", specifier = "==0.14.0" },
+    { name = "integraledger-lcp-core", specifier = "==0.1.0" },
+]
+
+[[package]]
+name = "integraledger-lcp-core"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6d/c4/01a914cfdc861a7ee75466c3562cc38c6aea659b71ad83a3021adb6540e5/integraledger_lcp_core-0.1.0.tar.gz", hash = "sha256:5030843b7662437921968cd502b4852ba4d8d58fcf40ca1d3905c461444aeeef", size = 28083, upload-time = "2026-12-16T15:32:57.301Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/15/8e/f41396570f865c48159035e53f4f27a2e3e5694d74b00ab5f89465140793/integraledger_lcp_core-0.1.0-py3-none-any.whl", hash = "sha256:b36c1ab7f98e1a03d3cf22c5c362499385be81c6f46649ddbcabb4c5d05cfe4e", size = 37283, upload-time = "2026-12-16T15:32:56.353Z" },
+]
 
 [[package]]
 name = "parsimonious"

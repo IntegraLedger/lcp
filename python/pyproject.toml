@@ -31,8 +31,3 @@ path = "hatch_build.py"
 [tool.hatch.build.targets.sdist]
 only-include = ["src", "vectors", "hatch_build.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
 exclude = ["/vectors/.gitkeep"]
-
-# For this repository's own checks, uv takes integraledger-lcp-core from the core's repository, at the tag of the
-# version pinned above. A build ignores this table: the wheel and the sdist require integraledger-lcp-core==0.1.0.
-[tool.uv.sources]
-integraledger-lcp-core = { git = "https://github.com/IntegraLedger/lcp-core", subdirectory = "python", tag = "v0.1.0" }
