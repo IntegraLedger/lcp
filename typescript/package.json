@@ -1,0 +1,57 @@
+{
+  "name": "@integraledger/lcp",
+  "version": "0.10.0",
+  "description": "The rail units, protocol units and pairings of the Legal Context Protocol: for one rail or one outside protocol, the standard place for H, the SHA-256 of the Agentic Transaction Record, and the functions that put it there and read it back.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IntegraLedger/lcp.git",
+    "directory": "typescript"
+  },
+  "homepage": "https://github.com/IntegraLedger/lcp/tree/main/typescript#readme",
+  "bugs": "https://github.com/IntegraLedger/lcp/issues",
+  "engines": {
+    "node": ">=24.22.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "type": "module",
+  "exports": {
+    "./rails/evm": {
+      "types": "./dist/rails/evm/index.d.ts",
+      "import": "./dist/rails/evm/index.js",
+      "default": "./dist/rails/evm/index.js"
+    },
+    "./protocols/x402": {
+      "types": "./dist/protocols/x402/index.d.ts",
+      "import": "./dist/protocols/x402/index.js",
+      "default": "./dist/protocols/x402/index.js"
+    },
+    "./pairings/x402-exact-evm": {
+      "types": "./dist/pairings/x402-exact-evm/index.d.ts",
+      "import": "./dist/pairings/x402-exact-evm/index.js",
+      "default": "./dist/pairings/x402-exact-evm/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.tsbuildinfo",
+    "vectors",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node boundaries.mjs && tsc -b",
+    "test": "pnpm run build && node --test vectors.test.mjs",
+    "prepack": "node vectors.mjs"
+  },
+  "dependencies": {
+    "@integraledger/lcp-core": "0.1.0",
+    "viem": "2.58.13"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "typescript": "7.0.2"
+  }
+}

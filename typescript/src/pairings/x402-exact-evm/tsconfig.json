@@ -1,0 +1,12 @@
+{
+  "extends": "../../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": "../../../dist/pairings/x402-exact-evm"
+  },
+  "include": ["*.ts"],
+  "references": [
+    { "path": "../../rails/evm" },
+    { "path": "../../protocols/x402" }
+  ]
+}

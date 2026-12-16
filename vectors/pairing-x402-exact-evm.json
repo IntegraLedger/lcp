@@ -1,0 +1,1056 @@
+{
+  "about": "The pairing of x402's exact scheme with the EVM rail's EIP-3009 authorization: domainFromRequirements gives the token's EIP-712 domain from accepted requirements (network eip155:<decimal chain id>, extra.name, extra.version, asset); payloadFromSignedAct carries a signed act's bytes as PaymentPayload.payload (signature, and the authorization with every value a string), refusing requirements whose domain is not the act's; signedActFromPayload gives the act's bytes back. signedAct and the act bytes follow the bytes convention, and the domain's chainId is a decimal string.",
+  "basis": "The payload shape, the extra members and the CAIP-2 network form are those of x402's exact scheme on EVM and of CAIP-2; their spelling matches the x402 specification (x402-foundation/x402 at f6d2fd33cf0ba7420cb24654b0da96eaf4ddb550: specs/x402-specification-v2.md, specs/transports-v2/http.md, specs/schemes/exact/scheme_exact_evm.md). The signed act and its signature are rail-evm.json's, made with Hardhat development key 0; every expected byte string was encoded with eth_abi.",
+  "format": "Each file is one JSON object: `about` says what the file covers, `basis` says where its expected values come from, `format` is this text, and `cases` is a list. Each case has a `name`, a `function` (the exported name, as the TypeScript package spells it; a constant is named as a function with no input), an `input` object holding the function's arguments by name, and exactly one of `output` (the expected result; null where the function gives no value, as for a reference of a type it does not recognise) or `refusal`. A refusal is named by one fixed word, which every language's package puts on the error it raises, as the error's `code`; the error's message explains it and is not fixed. The words: wrong-type (a value of the wrong type, or a required member absent); wrong-length (a hash that is not 32 bytes); bad-form (text or bytes not in their one written form); out-of-range (a whole number outside what its field holds); not-json (text that is not JSON, or bytes that are not UTF-8); inexact-number (a whole number too large to be held exactly); byte-order-mark (a byte-order mark before JSON text); duplicate-member (an object that names a member twice); high-s (a signature in its high-s form); unrecoverable (a signature that no account can have made); wrong-signer (a signature that recovers to another account than the one the act names as its signer); wrong-version (a message of another protocol version); already-placed (H or its link placed where a message already holds it); disagree (two values that must be the same are not); not-this-pairing (requirements for another scheme, network or transfer method). Conventions: bytes are written as lowercase hex without a prefix; where an argument is bytes, an object {\"notBytes\": X} passes X itself, unconverted, to test a refusal of a wrong type; integers wider than a JSON number can hold are written as decimal strings. A runner that meets a function, a refusal word or a key it does not know fails.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": {},
+      "output": "exact"
+    },
+    {
+      "name": "the network namespace",
+      "function": "NETWORK_NAMESPACE",
+      "input": {},
+      "output": "eip155"
+    },
+    {
+      "name": "the asset transfer method",
+      "function": "ASSET_TRANSFER_METHOD",
+      "input": {},
+      "output": "eip3009"
+    },
+    {
+      "name": "the extra members required",
+      "function": "REQUIRED_EXTRA",
+      "input": {},
+      "output": [
+        "name",
+        "version"
+      ]
+    },
+    {
+      "name": "domain: from the accepted requirements, the asset as given",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": {
+        "name": "USDC",
+        "version": "2",
+        "chainId": "84532",
+        "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      }
+    },
+    {
+      "name": "domain: assetTransferMethod eip3009",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
+            "assetTransferMethod": "eip3009"
+          }
+        }
+      },
+      "output": {
+        "name": "USDC",
+        "version": "2",
+        "chainId": "84532",
+        "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      }
+    },
+    {
+      "name": "domain: chain id 1",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:1",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": {
+        "name": "USDC",
+        "version": "2",
+        "chainId": "1",
+        "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      }
+    },
+    {
+      "name": "domain: scheme upto",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "upto",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: a chain id with a leading zero",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:084532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: no chain id",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: a chain id with a trailing space",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532 ",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: another namespace",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "solana:5eykt4UsFv8P8NJdTREpY1vzqKqZKvdp",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: a network name, not a CAIP-2 id",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "base-sepolia",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "domain: network missing",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "domain: extra missing",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "domain: extra.name missing",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "domain: extra.version a number",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": 2,
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "domain: asset missing",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "domain: assetTransferMethod permit2",
+      "function": "domainFromRequirements",
+      "input": {
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
+            "assetTransferMethod": "permit2"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "payload: the signed act as x402 carries it",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": {
+        "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      }
+    },
+    {
+      "name": "payload: requirements on another chain",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "payload: requirements for another asset",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "payload: requirements naming another token name",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USD Coin",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "payload: requirements naming another version",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "1",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "payload: requirements for another scheme",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "upto",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "payload: bytes one short",
+      "function": "payloadFromSignedAct",
+      "input": {
+        "signedAct": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000",
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: the signed act from the payload",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "act: checksummed addresses and uppercase hex give the same bytes",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9A830F98FE63B55F7B22BCA1B82F836651F0447B687C1A9AF86437B9CDEEB2293194F6486EF549D54FAA921EB2C1B636663C3FE4FFF1EE61539AC4533CF1D0DA1B",
+          "authorization": {
+            "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xAA981BEDF8088C991597222E540344C32A50AAE0964204A973F919F89371FD78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "act: the domain comes from the requirements, here another chain's",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000002105000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "act: value with a leading zero",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "010000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: value negative",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "-1",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: value in exponent form",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "1e4",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: validBefore empty",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: value a JSON number",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": 10000,
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "act: value of 2^256",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "act: nonce of 31 bytes",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: from not an address",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "alice",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: signature missing",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "act: authorization missing",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "act: a signature in its high-s form",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb229ce6b09b7910ab62ab0556de14d3e49c854729d01af56b1da6c379a39934470671c",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "high-s"
+    },
+    {
+      "name": "act: s of 0",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb22900000000000000000000000000000000000000000000000000000000000000001b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "act: v of 26",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1a",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: requirements for another scheme",
+      "function": "signedActFromPayload",
+      "input": {
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "accepted": {
+          "scheme": "upto",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        }
+      },
+      "refusal": "not-this-pairing"
+    }
+  ]
+}

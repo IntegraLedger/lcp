@@ -1,0 +1,1220 @@
+{
+  "about": "The EVM rail: H rides whole as the nonce of an EIP-3009 TransferWithAuthorization (EIP-712 typed data). buildTransferWithAuthorization builds what the buyer signs; encodeSignedAct and decodeSignedAct give a signed act's one byte form (the ABI encoding of name, version, chainId, verifyingContract, then the arguments of transferWithAuthorization: from, to, value, validAfter, validBefore, nonce, v, r, s); readSignedAct gives H, the signer recovered from the signature, and the account named (to). This byte form is Integra's own: it is no part of EIP-3009 or of x402, and appears on no ledger and in no message of an outside protocol. A signature in its high-s form (s above half the secp256k1 order) is refused wherever one is read or written, and so is one that no account can have made (r = 0, r not below the order, r not the x-coordinate of a curve point, or s = 0); reading also refuses a signature that recovers to no account. Addresses are given back in lowercase. In every input and output the members chainId, value, validAfter and validBefore are decimal strings.",
+  "basis": "The EIP-712 types are EIP-3009's. Each signature was made with the published Hardhat development key of account 0 or 1, outside these files, and the signer each read must give is that account's published address. Every expected byte string was encoded with eth_abi, an ABI encoder that neither package uses. The byte form itself, and lowercase as the form addresses are given back in, rest on the two packages agreeing: no EVM specification defines a byte form for a signed act.",
+  "format": "Each file is one JSON object: `about` says what the file covers, `basis` says where its expected values come from, `format` is this text, and `cases` is a list. Each case has a `name`, a `function` (the exported name, as the TypeScript package spells it; a constant is named as a function with no input), an `input` object holding the function's arguments by name, and exactly one of `output` (the expected result; null where the function gives no value, as for a reference of a type it does not recognise) or `refusal`. A refusal is named by one fixed word, which every language's package puts on the error it raises, as the error's `code`; the error's message explains it and is not fixed. The words: wrong-type (a value of the wrong type, or a required member absent); wrong-length (a hash that is not 32 bytes); bad-form (text or bytes not in their one written form); out-of-range (a whole number outside what its field holds); not-json (text that is not JSON, or bytes that are not UTF-8); inexact-number (a whole number too large to be held exactly); byte-order-mark (a byte-order mark before JSON text); duplicate-member (an object that names a member twice); high-s (a signature in its high-s form); unrecoverable (a signature that no account can have made); wrong-signer (a signature that recovers to another account than the one the act names as its signer); wrong-version (a message of another protocol version); already-placed (H or its link placed where a message already holds it); disagree (two values that must be the same are not); not-this-pairing (requirements for another scheme, network or transfer method). Conventions: bytes are written as lowercase hex without a prefix; where an argument is bytes, an object {\"notBytes\": X} passes X itself, unconverted, to test a refusal of a wrong type; integers wider than a JSON number can hold are written as decimal strings. A runner that meets a function, a refusal word or a key it does not know fails.",
+  "cases": [
+    {
+      "name": "where H rides",
+      "function": "H_PLACE",
+      "input": {},
+      "output": {
+        "primaryType": "TransferWithAuthorization",
+        "field": "nonce"
+      }
+    },
+    {
+      "name": "the EIP-712 types of an EIP-3009 authorization",
+      "function": "TRANSFER_WITH_AUTHORIZATION_TYPES",
+      "input": {},
+      "output": {
+        "EIP712Domain": [
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          },
+          {
+            "name": "chainId",
+            "type": "uint256"
+          },
+          {
+            "name": "verifyingContract",
+            "type": "address"
+          }
+        ],
+        "TransferWithAuthorization": [
+          {
+            "name": "from",
+            "type": "address"
+          },
+          {
+            "name": "to",
+            "type": "address"
+          },
+          {
+            "name": "value",
+            "type": "uint256"
+          },
+          {
+            "name": "validAfter",
+            "type": "uint256"
+          },
+          {
+            "name": "validBefore",
+            "type": "uint256"
+          },
+          {
+            "name": "nonce",
+            "type": "bytes32"
+          }
+        ]
+      }
+    },
+    {
+      "name": "build: H as the nonce",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "output": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "TransferWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "primaryType": "TransferWithAuthorization",
+        "message": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      }
+    },
+    {
+      "name": "build: checksummed addresses are written in lowercase",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+        },
+        "authorization": {
+          "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "output": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "TransferWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "primaryType": "TransferWithAuthorization",
+        "message": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      }
+    },
+    {
+      "name": "build: the largest uint256 value and a long name",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "A token whose EIP-712 name is longer than one ABI word",
+          "version": "2",
+          "chainId": "8453",
+          "verifyingContract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "authorization": {
+          "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "validAfter": "1765704600",
+          "validBefore": "1765705200"
+        },
+        "h": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+      },
+      "output": {
+        "types": {
+          "EIP712Domain": [
+            {
+              "name": "name",
+              "type": "string"
+            },
+            {
+              "name": "version",
+              "type": "string"
+            },
+            {
+              "name": "chainId",
+              "type": "uint256"
+            },
+            {
+              "name": "verifyingContract",
+              "type": "address"
+            }
+          ],
+          "TransferWithAuthorization": [
+            {
+              "name": "from",
+              "type": "address"
+            },
+            {
+              "name": "to",
+              "type": "address"
+            },
+            {
+              "name": "value",
+              "type": "uint256"
+            },
+            {
+              "name": "validAfter",
+              "type": "uint256"
+            },
+            {
+              "name": "validBefore",
+              "type": "uint256"
+            },
+            {
+              "name": "nonce",
+              "type": "bytes32"
+            }
+          ]
+        },
+        "domain": {
+          "name": "A token whose EIP-712 name is longer than one ABI word",
+          "version": "2",
+          "chainId": "8453",
+          "verifyingContract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "primaryType": "TransferWithAuthorization",
+        "message": {
+          "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "validAfter": "1765704600",
+          "validBefore": "1765705200",
+          "nonce": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        }
+      }
+    },
+    {
+      "name": "build: H of 31 bytes",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd"
+      },
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "build: value of 2^256",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: negative validAfter",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "-1",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: to of 19 bytes",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: verifyingContract without 0x",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: domain not an object",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": null,
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: the authorization a list",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": [],
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: the authorization without its from",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: domain name not a string",
+      "function": "buildTransferWithAuthorization",
+      "input": {
+        "domain": {
+          "name": 1,
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "authorization": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000"
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: a signed act",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "encode: a signed act with a name longer than one word",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "A token whose EIP-712 name is longer than one ABI word",
+            "version": "2",
+            "chainId": "8453",
+            "verifyingContract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+          },
+          "message": {
+            "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+            "validAfter": "1765704600",
+            "validBefore": "1765705200",
+            "nonce": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+          },
+          "signature": "0x090593a5179d41a984d30f59266531a4fa0f600e7a62ebfc359f9673c997f5363452213fcc334bbd8efcbeab206b62aaac92cc5fe4866388e7e971cfcd747b381b"
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002105000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000693e839800000000000000000000000000000000000000000000000000000000693e85f0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688000000000000000000000000000000000000000000000000000000000000001b090593a5179d41a984d30f59266531a4fa0f600e7a62ebfc359f9673c997f5363452213fcc334bbd8efcbeab206b62aaac92cc5fe4866388e7e971cfcd747b3800000000000000000000000000000000000000000000000000000000000000364120746f6b656e2077686f7365204549502d373132206e616d65206973206c6f6e676572207468616e206f6e652041424920776f72640000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "encode: checksummed addresses and uppercase hex give the same bytes",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+          },
+          "message": {
+            "from": "0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xAA981BEDF8088C991597222E540344C32A50AAE0964204A973F919F89371FD78"
+          },
+          "signature": "0x9A830F98FE63B55F7B22BCA1B82F836651F0447B687C1A9AF86437B9CDEEB2293194F6486EF549D54FAA921EB2C1B636663C3FE4FFF1EE61539AC4533CF1D0DA1B"
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "encode: a 64-byte signature",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: signature without 0x",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b00"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: v of 29",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1d"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: s of exactly half the curve order is low-s",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2297fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a01b"
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2297fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a00000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "encode: s of one more than half the curve order",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2297fffffffffffffffffffffffffffffff5d576e7357a4501ddfe92f46681b20a11b"
+        }
+      },
+      "refusal": "high-s"
+    },
+    {
+      "name": "encode: s of 0",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb22900000000000000000000000000000000000000000000000000000000000000001b"
+        }
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "encode: r of 0",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x00000000000000000000000000000000000000000000000000000000000000003194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "encode: r equal to the curve order",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd03641413194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "encode: r that is no point's x",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x00000000000000000000000000000000000000000000000000000000000000053194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "encode: a signature that recovers to no account is written",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817986403bd1de06cd3a42031ad689176f19450a483d188f818c0586e8e3dece483431c"
+        }
+      },
+      "output": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001c79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817986403bd1de06cd3a42031ad689176f19450a483d188f818c0586e8e3dece483430000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+    },
+    {
+      "name": "encode: the act not an object",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": null
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: the act without its domain",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: the domain a list",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": [],
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: a signature in its high-s form",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb229ce6b09b7910ab62ab0556de14d3e49c854729d01af56b1da6c379a39934470671c"
+        }
+      },
+      "refusal": "high-s"
+    },
+    {
+      "name": "encode: v of 0",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: nonce of 31 bytes",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: nonce without 0x",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: chainId of 2^256",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "115792089237316195423570985008687907853269984665640564039457584007913129639936",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "encode: from of 21 bytes",
+      "function": "encodeSignedAct",
+      "input": {
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": "84532",
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "message": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb9226600",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a signed act",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "output": {
+        "domain": {
+          "name": "USDC",
+          "version": "2",
+          "chainId": "84532",
+          "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+        },
+        "message": {
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+      }
+    },
+    {
+      "name": "decode: a signed act with a name longer than one word",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002105000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000693e839800000000000000000000000000000000000000000000000000000000693e85f0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688000000000000000000000000000000000000000000000000000000000000001b090593a5179d41a984d30f59266531a4fa0f600e7a62ebfc359f9673c997f5363452213fcc334bbd8efcbeab206b62aaac92cc5fe4866388e7e971cfcd747b3800000000000000000000000000000000000000000000000000000000000000364120746f6b656e2077686f7365204549502d373132206e616d65206973206c6f6e676572207468616e206f6e652041424920776f72640000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "output": {
+        "domain": {
+          "name": "A token whose EIP-712 name is longer than one ABI word",
+          "version": "2",
+          "chainId": "8453",
+          "verifyingContract": "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        },
+        "message": {
+          "from": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "to": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "value": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+          "validAfter": "1765704600",
+          "validBefore": "1765705200",
+          "nonce": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        },
+        "signature": "0x090593a5179d41a984d30f59266531a4fa0f600e7a62ebfc359f9673c997f5363452213fcc334bbd8efcbeab206b62aaac92cc5fe4866388e7e971cfcd747b381b"
+      }
+    },
+    {
+      "name": "decode: one byte short",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: the head alone",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: no bytes",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": ""
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: one byte more",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da000000000000000000000000000000000000000000000000000000000000000455534443000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001320000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: one zero word more",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: an address word with a high byte set",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e010000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: the name placed one word later than its one encoding",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001c000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a name that is not UTF-8",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004fffefdfc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: v of 0 inside a canonical encoding",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd7800000000000000000000000000000000000000000000000000000000000000009a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a signature in its high-s form",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001c9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb229ce6b09b7910ab62ab0556de14d3e49c854729d01af56b1da6c379a39934470670000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "high-s"
+    },
+    {
+      "name": "decode: s of 0",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb22900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "decode: not bytes",
+      "function": "decodeSignedAct",
+      "input": {
+        "bytes": {
+          "notBytes": "0x00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read: H, the signer and the account named",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+      }
+    },
+    {
+      "name": "read: account 1's act on another domain",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000002105000000000000000000000000833589fcd6edb6e08f4c7c32d4f71b54bda0291300000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb92266ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff00000000000000000000000000000000000000000000000000000000693e839800000000000000000000000000000000000000000000000000000000693e85f0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688000000000000000000000000000000000000000000000000000000000000001b090593a5179d41a984d30f59266531a4fa0f600e7a62ebfc359f9673c997f5363452213fcc334bbd8efcbeab206b62aaac92cc5fe4866388e7e971cfcd747b3800000000000000000000000000000000000000000000000000000000000000364120746f6b656e2077686f7365204549502d373132206e616d65206973206c6f6e676572207468616e206f6e652041424920776f72640000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "output": {
+        "hash": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688",
+        "signer": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "named": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      }
+    },
+    {
+      "name": "read: from names one account and another signed",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e00000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c800000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b064d7a8ece9a42b09ef9ac915f55eca4152bf65a99e6806d5242ce7795bdb6d87d3ab648cbded6774a80ff0165d9dbf2bdef2187c2b9a3760e9fae434a4cc07f0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "read: one bit of s changed",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0db0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "read: the signature of one chain on another chain's act",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000002105000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da0000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "read: the high-s twin of a signature that reads",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001c9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb229ce6b09b7910ab62ab0556de14d3e49c854729d01af56b1da6c379a39934470670000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "high-s"
+    },
+    {
+      "name": "read: s of 0",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb22900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "read: a signature that recovers to no account",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001c79be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f817986403bd1de06cd3a42031ad689176f19450a483d188f818c0586e8e3dece483430000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "unrecoverable"
+    },
+    {
+      "name": "read: one byte short",
+      "function": "readSignedAct",
+      "input": {
+        "bytes": "00000000000000000000000000000000000000000000000000000000000001a000000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78000000000000000000000000000000000000000000000000000000000000001b9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da00000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000"
+      },
+      "refusal": "bad-form"
+    }
+  ]
+}

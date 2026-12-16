@@ -1,0 +1,8 @@
+{
+  "files": [],
+  "references": [
+    { "path": "src/rails/evm" },
+    { "path": "src/protocols/x402" },
+    { "path": "src/pairings/x402-exact-evm" }
+  ]
+}

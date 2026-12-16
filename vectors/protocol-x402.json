@@ -1,0 +1,2736 @@
+{
+  "about": "The x402 protocol (version 2): H and the link to the ATR ride as atrHash and legalContextUrl in every accepts[].extra of a PaymentRequired (echoed in a PaymentPayload's accepted.extra) and as the legalContext entry of the top-level extensions map, with an inlined schema. placeLegalContext places them; readPaymentRequired and readPaymentPayload read them back and refuse places that are missing or disagree (LCP §8.1: two slots on one document must not disagree; LCP §2.5: hashes compare as decoded bytes); a legalContext of a type the reader does not recognise is ignored, and the read gives null (LCP §8.2). The header functions give and read the PAYMENT-REQUIRED and PAYMENT-SIGNATURE values; a header is refused for a byte-order mark at its start, a whole number too large to be held exactly, or a member named twice. h follows the bytes convention.",
+  "basis": "The message members, the extension entry's info and schema, and the headers are x402 version 2's, as LCP §C.4 shows them. The header names and the message members match the x402 specification (x402-foundation/x402 at f6d2fd33cf0ba7420cb24654b0da96eaf4ddb550: specs/x402-specification-v2.md, specs/transports-v2/http.md, specs/schemes/exact/scheme_exact_evm.md). Expected messages were built here by separate code; header values are base64 (Python's base64) of the JSON with keys sorted and no spaces (Python's json), which is RFC 8785 for these values. That a header is written canonically, and that a message holding a place already is refused, rest on the two packages agreeing.",
+  "format": "Each file is one JSON object: `about` says what the file covers, `basis` says where its expected values come from, `format` is this text, and `cases` is a list. Each case has a `name`, a `function` (the exported name, as the TypeScript package spells it; a constant is named as a function with no input), an `input` object holding the function's arguments by name, and exactly one of `output` (the expected result; null where the function gives no value, as for a reference of a type it does not recognise) or `refusal`. A refusal is named by one fixed word, which every language's package puts on the error it raises, as the error's `code`; the error's message explains it and is not fixed. The words: wrong-type (a value of the wrong type, or a required member absent); wrong-length (a hash that is not 32 bytes); bad-form (text or bytes not in their one written form); out-of-range (a whole number outside what its field holds); not-json (text that is not JSON, or bytes that are not UTF-8); inexact-number (a whole number too large to be held exactly); byte-order-mark (a byte-order mark before JSON text); duplicate-member (an object that names a member twice); high-s (a signature in its high-s form); unrecoverable (a signature that no account can have made); wrong-signer (a signature that recovers to another account than the one the act names as its signer); wrong-version (a message of another protocol version); already-placed (H or its link placed where a message already holds it); disagree (two values that must be the same are not); not-this-pairing (requirements for another scheme, network or transfer method). Conventions: bytes are written as lowercase hex without a prefix; where an argument is bytes, an object {\"notBytes\": X} passes X itself, unconverted, to test a refusal of a wrong type; integers wider than a JSON number can hold are written as decimal strings. A runner that meets a function, a refusal word or a key it does not know fails.",
+  "cases": [
+    {
+      "name": "the x402 version",
+      "function": "X402_VERSION",
+      "input": {},
+      "output": 2
+    },
+    {
+      "name": "where H and the link ride",
+      "function": "PLACES",
+      "input": {},
+      "output": {
+        "extra": {
+          "hash": "atrHash",
+          "legalContextUrl": "legalContextUrl"
+        },
+        "extension": "legalContext"
+      }
+    },
+    {
+      "name": "the schema of the legalContext extension",
+      "function": "LEGAL_CONTEXT_SCHEMA",
+      "input": {},
+      "output": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "legalContextUrl": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "type",
+          "value",
+          "legalContextUrl"
+        ]
+      }
+    },
+    {
+      "name": "the headers",
+      "function": "HEADERS",
+      "input": {},
+      "output": {
+        "paymentRequired": "PAYMENT-REQUIRED",
+        "paymentSignature": "PAYMENT-SIGNATURE"
+      }
+    },
+    {
+      "name": "place: one requirement",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepts": [
+          {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          }
+        ],
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "place: in every requirement, one without extra, and beside another extension",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              },
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepts": [
+          {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          {
+            "scheme": "exact",
+            "network": "eip155:8453",
+            "amount": "10000",
+            "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 60,
+            "extra": {
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          }
+        ],
+        "extensions": {
+          "bazaar": {
+            "info": {
+              "input": {
+                "type": "http"
+              }
+            },
+            "schema": {
+              "type": "object"
+            }
+          },
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "place: extra already holds atrHash",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "already-placed"
+    },
+    {
+      "name": "place: the second extra already holds legalContextUrl",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60,
+              "extra": {
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              },
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "already-placed"
+    },
+    {
+      "name": "place: extensions already hold legalContext",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {},
+              "schema": {}
+            }
+          }
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "already-placed"
+    },
+    {
+      "name": "place: x402Version 1",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 1,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-version"
+    },
+    {
+      "name": "place: x402Version as a string",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": "2",
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-version"
+    },
+    {
+      "name": "place: no resource",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: accepts not an array",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: maxTimeoutSeconds as a string",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": "300",
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: payTo missing",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: an extension without schema",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              }
+            }
+          }
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: H of 31 bytes",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      },
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "place: link not a string",
+      "function": "placeLegalContext",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2"
+              }
+            }
+          ]
+        },
+        "h": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": null
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: one requirement",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read required: two requirements and another extension",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60,
+              "extra": {
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              },
+              "schema": {
+                "type": "object"
+              }
+            },
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read required: uppercase hex in extra is the same H",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xAA981BEDF8088C991597222E540344C32A50AAE0964204A973F919F89371FD78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read required: no extensions",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ]
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: no legalContext extension",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {},
+              "schema": {}
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: extra without atrHash",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: the second requirement without extra",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              },
+              "schema": {
+                "type": "object"
+              }
+            },
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: extra holds another H",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "read required: the second extra holds another link",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            },
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "10000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 60,
+              "extra": {
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-gx"
+              }
+            }
+          ],
+          "extensions": {
+            "bazaar": {
+              "info": {
+                "input": {
+                  "type": "http"
+                }
+              },
+              "schema": {
+                "type": "object"
+              }
+            },
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "read required: a legalContext of type ipfs is ignored (LCP §8.2)",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "ipfs",
+                "value": "bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "read required: a legalContext of type url is ignored (LCP §8.2)",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "url",
+                "value": "https://example.com/terms",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "read required: a legalContext with no type",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read required: extra atrHash without 0x",
+      "function": "readPaymentRequired",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read payload",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read payload: without resource",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": {
+        "hash": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read payload: accepted.extra without legalContextUrl",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read payload: accepted.extra holds another H",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "read payload: the extension holds another H",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "disagree"
+    },
+    {
+      "name": "read payload: no accepted",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read payload: payload not an object",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": "0x00",
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read payload: no extensions",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read payload: a legalContext of type ipfs is ignored (LCP §8.2)",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "ipfs",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": null
+    },
+    {
+      "name": "read payload: x402Version 1",
+      "function": "readPaymentPayload",
+      "input": {
+        "message": {
+          "x402Version": 1,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-version"
+    },
+    {
+      "name": "PAYMENT-REQUIRED: base64 of the canonical JSON",
+      "function": "encodePaymentRequiredHeader",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
+    },
+    {
+      "name": "PAYMENT-REQUIRED: x402Version 1 is not encoded",
+      "function": "encodePaymentRequiredHeader",
+      "input": {
+        "message": {
+          "x402Version": 1,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:84532",
+              "amount": "10000",
+              "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+              "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "maxTimeoutSeconds": 300,
+              "extra": {
+                "name": "USDC",
+                "version": "2",
+                "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              }
+            }
+          ],
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-version"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepts": [
+          {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          }
+        ],
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "read PAYMENT-REQUIRED whose JSON is not canonical",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "ewogICJ4NDAyVmVyc2lvbiI6IDIsCiAgInJlc291cmNlIjogewogICAgInVybCI6ICJodHRwczovL3NlbGxlci5leGFtcGxlL3JlcG9ydCIsCiAgICAiZGVzY3JpcHRpb24iOiAiT25lIHJlcG9ydCIsCiAgICAibWltZVR5cGUiOiAiYXBwbGljYXRpb24vanNvbiIKICB9LAogICJhY2NlcHRzIjogWwogICAgewogICAgICAic2NoZW1lIjogImV4YWN0IiwKICAgICAgIm5ldHdvcmsiOiAiZWlwMTU1Ojg0NTMyIiwKICAgICAgImFtb3VudCI6ICIxMDAwMCIsCiAgICAgICJhc3NldCI6ICIweDAzNkNiRDUzODQyYzU0MjY2MzRlNzkyOTU0MWVDMjMxOGYzZENGN2UiLAogICAgICAicGF5VG8iOiAiMHg3MDk5Nzk3MGM1MTgxMmRjM2EwMTBjN2QwMWI1MGUwZDE3ZGM3OWM4IiwKICAgICAgIm1heFRpbWVvdXRTZWNvbmRzIjogMzAwLAogICAgICAiZXh0cmEiOiB7CiAgICAgICAgIm5hbWUiOiAiVVNEQyIsCiAgICAgICAgInZlcnNpb24iOiAiMiIsCiAgICAgICAgImF0ckhhc2giOiAiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwKICAgICAgICAibGVnYWxDb250ZXh0VXJsIjogImh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciCiAgICAgIH0KICAgIH0KICBdLAogICJleHRlbnNpb25zIjogewogICAgImxlZ2FsQ29udGV4dCI6IHsKICAgICAgImluZm8iOiB7CiAgICAgICAgInR5cGUiOiAic2hhMjU2IiwKICAgICAgICAidmFsdWUiOiAiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwKICAgICAgICAibGVnYWxDb250ZXh0VXJsIjogImh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciCiAgICAgIH0sCiAgICAgICJzY2hlbWEiOiB7CiAgICAgICAgInR5cGUiOiAib2JqZWN0IiwKICAgICAgICAicHJvcGVydGllcyI6IHsKICAgICAgICAgICJ0eXBlIjogewogICAgICAgICAgICAidHlwZSI6ICJzdHJpbmciCiAgICAgICAgICB9LAogICAgICAgICAgInZhbHVlIjogewogICAgICAgICAgICAidHlwZSI6ICJzdHJpbmciCiAgICAgICAgICB9LAogICAgICAgICAgImxlZ2FsQ29udGV4dFVybCI6IHsKICAgICAgICAgICAgInR5cGUiOiAic3RyaW5nIiwKICAgICAgICAgICAgImZvcm1hdCI6ICJ1cmkiCiAgICAgICAgICB9CiAgICAgICAgfSwKICAgICAgICAicmVxdWlyZWQiOiBbCiAgICAgICAgICAidHlwZSIsCiAgICAgICAgICAidmFsdWUiLAogICAgICAgICAgImxlZ2FsQ29udGV4dFVybCIKICAgICAgICBdCiAgICAgIH0KICAgIH0KICB9Cn0="
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepts": [
+          {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          }
+        ],
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: base64 without its padding",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9IA"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: URL-safe base64",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJ4NDAyVmVyc2lvbiI6Mn0-Pj4_Pw=="
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: not JSON",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eDQwMlZlcnNpb246IDI="
+      },
+      "refusal": "not-json"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: a byte-order mark at the start",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "77u/eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
+      },
+      "refusal": "byte-order-mark"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: a byte-order mark before a short message",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "77u/eyJ4NDAyVmVyc2lvbiI6IDIsICJyZXNvdXJjZSI6IHsidXJsIjogInUifSwgImFjY2VwdHMiOiBbXX0="
+      },
+      "refusal": "byte-order-mark"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: maxTimeoutSeconds of 2^53 - 1",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo5MDA3MTk5MjU0NzQwOTkxLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwicGF5VG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJzY2hlbWUiOiJleGFjdCJ9XSwiZXh0ZW5zaW9ucyI6eyJsZWdhbENvbnRleHQiOnsiaW5mbyI6eyJsZWdhbENvbnRleHRVcmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL2F0ci9rN1ZkWXFadzF1Sm1INmNuUjBhQS1nIiwidHlwZSI6InNoYTI1NiIsInZhbHVlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4In0sInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImxlZ2FsQ29udGV4dFVybCI6eyJmb3JtYXQiOiJ1cmkiLCJ0eXBlIjoic3RyaW5nIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJ2YWx1ZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0eXBlIiwidmFsdWUiLCJsZWdhbENvbnRleHRVcmwiXSwidHlwZSI6Im9iamVjdCJ9fX0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepts": [
+          {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 9007199254740991,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          }
+        ],
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: maxTimeoutSeconds of 2^53 + 1",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo5MDA3MTk5MjU0NzQwOTkzLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwicGF5VG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJzY2hlbWUiOiJleGFjdCJ9XSwiZXh0ZW5zaW9ucyI6eyJsZWdhbENvbnRleHQiOnsiaW5mbyI6eyJsZWdhbENvbnRleHRVcmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL2F0ci9rN1ZkWXFadzF1Sm1INmNuUjBhQS1nIiwidHlwZSI6InNoYTI1NiIsInZhbHVlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4In0sInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImxlZ2FsQ29udGV4dFVybCI6eyJmb3JtYXQiOiJ1cmkiLCJ0eXBlIjoic3RyaW5nIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJ2YWx1ZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0eXBlIiwidmFsdWUiLCJsZWdhbENvbnRleHRVcmwiXSwidHlwZSI6Im9iamVjdCJ9fX0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+      },
+      "refusal": "inexact-number"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: a whole number too large in a member not read",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwic2l6ZSI6OTAwNzE5OTI1NDc0MDk5MiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
+      },
+      "refusal": "inexact-number"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: atrHash named twice",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4MjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMiIsImF0ckhhc2giOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgiLCJsZWdhbENvbnRleHRVcmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL2F0ci9rN1ZkWXFadzF1Sm1INmNuUjBhQS1nIiwibmFtZSI6IlVTREMiLCJ2ZXJzaW9uIjoiMiJ9LCJtYXhUaW1lb3V0U2Vjb25kcyI6MzAwLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwicGF5VG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJzY2hlbWUiOiJleGFjdCJ9XSwiZXh0ZW5zaW9ucyI6eyJsZWdhbENvbnRleHQiOnsiaW5mbyI6eyJsZWdhbENvbnRleHRVcmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL2F0ci9rN1ZkWXFadzF1Sm1INmNuUjBhQS1nIiwidHlwZSI6InNoYTI1NiIsInZhbHVlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4In0sInNjaGVtYSI6eyJwcm9wZXJ0aWVzIjp7ImxlZ2FsQ29udGV4dFVybCI6eyJmb3JtYXQiOiJ1cmkiLCJ0eXBlIjoic3RyaW5nIn0sInR5cGUiOnsidHlwZSI6InN0cmluZyJ9LCJ2YWx1ZSI6eyJ0eXBlIjoic3RyaW5nIn19LCJyZXF1aXJlZCI6WyJ0eXBlIiwidmFsdWUiLCJsZWdhbENvbnRleHRVcmwiXSwidHlwZSI6Im9iamVjdCJ9fX0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+      },
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: not UTF-8",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJ4Ijoi/yJ9"
+      },
+      "refusal": "not-json"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: a JSON array",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "WzJd"
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read PAYMENT-REQUIRED: x402Version 1",
+      "function": "decodePaymentRequiredHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjF9"
+      },
+      "refusal": "wrong-version"
+    },
+    {
+      "name": "PAYMENT-SIGNATURE: base64 of the canonical JSON",
+      "function": "encodePaymentSignatureHeader",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "payload": {
+            "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+            "authorization": {
+              "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+              "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+              "value": "10000",
+              "validAfter": "0",
+              "validBefore": "1893456000",
+              "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "output": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In0sImV4dGVuc2lvbnMiOnsibGVnYWxDb250ZXh0Ijp7ImluZm8iOnsibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInR5cGUiOiJzaGEyNTYiLCJ2YWx1ZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCJ9LCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJsZWdhbENvbnRleHRVcmwiOnsiZm9ybWF0IjoidXJpIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidmFsdWUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSIsInZhbHVlIiwibGVnYWxDb250ZXh0VXJsIl0sInR5cGUiOiJvYmplY3QifX19LCJwYXlsb2FkIjp7ImF1dGhvcml6YXRpb24iOnsiZnJvbSI6IjB4ZjM5ZmQ2ZTUxYWFkODhmNmY0Y2U2YWI4ODI3Mjc5Y2ZmZmI5MjI2NiIsIm5vbmNlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwidG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTg5MzQ1NjAwMCIsInZhbHVlIjoiMTAwMDAifSwic2lnbmF0dXJlIjoiMHg5YTgzMGY5OGZlNjNiNTVmN2IyMmJjYTFiODJmODM2NjUxZjA0NDdiNjg3YzFhOWFmODY0MzdiOWNkZWViMjI5MzE5NGY2NDg2ZWY1NDlkNTRmYWE5MjFlYjJjMWI2MzY2NjNjM2ZlNGZmZjFlZTYxNTM5YWM0NTMzY2YxZDBkYTFiIn0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+    },
+    {
+      "name": "PAYMENT-SIGNATURE: payload missing is not encoded",
+      "function": "encodePaymentSignatureHeader",
+      "input": {
+        "message": {
+          "x402Version": 2,
+          "resource": {
+            "url": "https://seller.example/report",
+            "description": "One report",
+            "mimeType": "application/json"
+          },
+          "accepted": {
+            "scheme": "exact",
+            "network": "eip155:84532",
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "maxTimeoutSeconds": 300,
+            "extra": {
+              "name": "USDC",
+              "version": "2",
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            }
+          },
+          "extensions": {
+            "legalContext": {
+              "info": {
+                "type": "sha256",
+                "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+                "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+              },
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "type": {
+                    "type": "string"
+                  },
+                  "value": {
+                    "type": "string"
+                  },
+                  "legalContextUrl": {
+                    "type": "string",
+                    "format": "uri"
+                  }
+                },
+                "required": [
+                  "type",
+                  "value",
+                  "legalContextUrl"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In0sImV4dGVuc2lvbnMiOnsibGVnYWxDb250ZXh0Ijp7ImluZm8iOnsibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInR5cGUiOiJzaGEyNTYiLCJ2YWx1ZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCJ9LCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJsZWdhbENvbnRleHRVcmwiOnsiZm9ybWF0IjoidXJpIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidmFsdWUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSIsInZhbHVlIiwibGVnYWxDb250ZXh0VXJsIl0sInR5cGUiOiJvYmplY3QifX19LCJwYXlsb2FkIjp7ImF1dGhvcml6YXRpb24iOnsiZnJvbSI6IjB4ZjM5ZmQ2ZTUxYWFkODhmNmY0Y2U2YWI4ODI3Mjc5Y2ZmZmI5MjI2NiIsIm5vbmNlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwidG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTg5MzQ1NjAwMCIsInZhbHVlIjoiMTAwMDAifSwic2lnbmF0dXJlIjoiMHg5YTgzMGY5OGZlNjNiNTVmN2IyMmJjYTFiODJmODM2NjUxZjA0NDdiNjg3YzFhOWFmODY0MzdiOWNkZWViMjI5MzE5NGY2NDg2ZWY1NDlkNTRmYWE5MjFlYjJjMWI2MzY2NjNjM2ZlNGZmZjFlZTYxNTM5YWM0NTMzY2YxZDBkYTFiIn0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+      },
+      "output": {
+        "x402Version": 2,
+        "resource": {
+          "url": "https://seller.example/report",
+          "description": "One report",
+          "mimeType": "application/json"
+        },
+        "accepted": {
+          "scheme": "exact",
+          "network": "eip155:84532",
+          "amount": "10000",
+          "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+          "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "maxTimeoutSeconds": 300,
+          "extra": {
+            "name": "USDC",
+            "version": "2",
+            "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+          }
+        },
+        "payload": {
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b",
+          "authorization": {
+            "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+            "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "value": "10000",
+            "validAfter": "0",
+            "validBefore": "1893456000",
+            "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+            },
+            "schema": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                },
+                "legalContextUrl": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE: a byte-order mark at the start",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "77u/eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In0sImV4dGVuc2lvbnMiOnsibGVnYWxDb250ZXh0Ijp7ImluZm8iOnsibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInR5cGUiOiJzaGEyNTYiLCJ2YWx1ZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCJ9LCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJsZWdhbENvbnRleHRVcmwiOnsiZm9ybWF0IjoidXJpIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidmFsdWUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSIsInZhbHVlIiwibGVnYWxDb250ZXh0VXJsIl0sInR5cGUiOiJvYmplY3QifX19LCJwYXlsb2FkIjp7ImF1dGhvcml6YXRpb24iOnsiZnJvbSI6IjB4ZjM5ZmQ2ZTUxYWFkODhmNmY0Y2U2YWI4ODI3Mjc5Y2ZmZmI5MjI2NiIsIm5vbmNlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwidG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTg5MzQ1NjAwMCIsInZhbHVlIjoiMTAwMDAifSwic2lnbmF0dXJlIjoiMHg5YTgzMGY5OGZlNjNiNTVmN2IyMmJjYTFiODJmODM2NjUxZjA0NDdiNjg3YzFhOWFmODY0MzdiOWNkZWViMjI5MzE5NGY2NDg2ZWY1NDlkNTRmYWE5MjFlYjJjMWI2MzY2NjNjM2ZlNGZmZjFlZTYxNTM5YWM0NTMzY2YxZDBkYTFiIn0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ=="
+      },
+      "refusal": "byte-order-mark"
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE: a value too large to be held exactly",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjo5MDA3MTk5MjU0NzQwOTkzLCJuZXR3b3JrIjoiZWlwMTU1Ojg0NTMyIiwicGF5VG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJzY2hlbWUiOiJleGFjdCJ9LCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicGF5bG9hZCI6eyJhdXRob3JpemF0aW9uIjp7ImZyb20iOiIweGYzOWZkNmU1MWFhZDg4ZjZmNGNlNmFiODgyNzI3OWNmZmZiOTIyNjYiLCJub25jZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsInRvIjoiMHg3MDk5Nzk3MGM1MTgxMmRjM2EwMTBjN2QwMWI1MGUwZDE3ZGM3OWM4IiwidmFsaWRBZnRlciI6IjAiLCJ2YWxpZEJlZm9yZSI6IjE4OTM0NTYwMDAiLCJ2YWx1ZSI6IjEwMDAwIn0sInNpZ25hdHVyZSI6IjB4OWE4MzBmOThmZTYzYjU1ZjdiMjJiY2ExYjgyZjgzNjY1MWYwNDQ3YjY4N2MxYTlhZjg2NDM3YjljZGVlYjIyOTMxOTRmNjQ4NmVmNTQ5ZDU0ZmFhOTIxZWIyYzFiNjM2NjYzYzNmZTRmZmYxZWU2MTUzOWFjNDUzM2NmMWQwZGExYiJ9LCJyZXNvdXJjZSI6eyJkZXNjcmlwdGlvbiI6Ik9uZSByZXBvcnQiLCJtaW1lVHlwZSI6ImFwcGxpY2F0aW9uL2pzb24iLCJ1cmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL3JlcG9ydCJ9LCJ4NDAyVmVyc2lvbiI6Mn0="
+      },
+      "refusal": "inexact-number"
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE: x402Version named twice",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In0sImV4dGVuc2lvbnMiOnsibGVnYWxDb250ZXh0Ijp7ImluZm8iOnsibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInR5cGUiOiJzaGEyNTYiLCJ2YWx1ZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCJ9LCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJsZWdhbENvbnRleHRVcmwiOnsiZm9ybWF0IjoidXJpIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidmFsdWUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSIsInZhbHVlIiwibGVnYWxDb250ZXh0VXJsIl0sInR5cGUiOiJvYmplY3QifX19LCJwYXlsb2FkIjp7ImF1dGhvcml6YXRpb24iOnsiZnJvbSI6IjB4ZjM5ZmQ2ZTUxYWFkODhmNmY0Y2U2YWI4ODI3Mjc5Y2ZmZmI5MjI2NiIsIm5vbmNlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwidG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTg5MzQ1NjAwMCIsInZhbHVlIjoiMTAwMDAifSwic2lnbmF0dXJlIjoiMHg5YTgzMGY5OGZlNjNiNTVmN2IyMmJjYTFiODJmODM2NjUxZjA0NDdiNjg3YzFhOWFmODY0MzdiOWNkZWViMjI5MzE5NGY2NDg2ZWY1NDlkNTRmYWE5MjFlYjJjMWI2MzY2NjNjM2ZlNGZmZjFlZTYxNTM5YWM0NTMzY2YxZDBkYTFiIn0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyLCJ4NDAyVmVyc2lvbiI6Mn0="
+      },
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE: a trailing newline",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "eyJhY2NlcHRlZCI6eyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In0sImV4dGVuc2lvbnMiOnsibGVnYWxDb250ZXh0Ijp7ImluZm8iOnsibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInR5cGUiOiJzaGEyNTYiLCJ2YWx1ZSI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCJ9LCJzY2hlbWEiOnsicHJvcGVydGllcyI6eyJsZWdhbENvbnRleHRVcmwiOnsiZm9ybWF0IjoidXJpIiwidHlwZSI6InN0cmluZyJ9LCJ0eXBlIjp7InR5cGUiOiJzdHJpbmcifSwidmFsdWUiOnsidHlwZSI6InN0cmluZyJ9fSwicmVxdWlyZWQiOlsidHlwZSIsInZhbHVlIiwibGVnYWxDb250ZXh0VXJsIl0sInR5cGUiOiJvYmplY3QifX19LCJwYXlsb2FkIjp7ImF1dGhvcml6YXRpb24iOnsiZnJvbSI6IjB4ZjM5ZmQ2ZTUxYWFkODhmNmY0Y2U2YWI4ODI3Mjc5Y2ZmZmI5MjI2NiIsIm5vbmNlIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwidG8iOiIweDcwOTk3OTcwYzUxODEyZGMzYTAxMGM3ZDAxYjUwZTBkMTdkYzc5YzgiLCJ2YWxpZEFmdGVyIjoiMCIsInZhbGlkQmVmb3JlIjoiMTg5MzQ1NjAwMCIsInZhbHVlIjoiMTAwMDAifSwic2lnbmF0dXJlIjoiMHg5YTgzMGY5OGZlNjNiNTVmN2IyMmJjYTFiODJmODM2NjUxZjA0NDdiNjg3YzFhOWFmODY0MzdiOWNkZWViMjI5MzE5NGY2NDg2ZWY1NDlkNTRmYWE5MjFlYjJjMWI2MzY2NjNjM2ZlNGZmZjFlZTYxNTM5YWM0NTMzY2YxZDBkYTFiIn0sInJlc291cmNlIjp7ImRlc2NyaXB0aW9uIjoiT25lIHJlcG9ydCIsIm1pbWVUeXBlIjoiYXBwbGljYXRpb24vanNvbiIsInVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvcmVwb3J0In0sIng0MDJWZXJzaW9uIjoyfQ==\n"
+      },
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read PAYMENT-SIGNATURE: a PaymentRequired is not a PaymentPayload",
+      "function": "decodePaymentSignatureHeader",
+      "input": {
+        "value": "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
+      },
+      "refusal": "wrong-type"
+    }
+  ]
+}
