@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { globSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
+import { read, written } from "./cases.mjs";
 
 const here = import.meta.dirname;
 const { exports } = JSON.parse(readFileSync(join(here, "package.json"), "utf8"));
@@ -12,27 +13,6 @@ const asked = process.env.UNITS?.split(",");
 const units = Object.keys(exports)
   .map((name) => name.slice("./".length))
   .filter((unit) => asked === undefined || asked.includes(unit));
-
-// What JSON has no form for is written as an object of one member: { "bytes": "<hex>" } and { "whole": "<decimal>" }.
-const HEX = /^([0-9a-f]{2})*$/;
-function read(value) {
-  if (Array.isArray(value)) return value.map(read);
-  if (typeof value !== "object" || value === null) return value;
-  const [[name, only] = [], ...more] = Object.entries(value);
-  if (more.length === 0 && name === "bytes" && typeof only === "string") {
-    assert.match(only, HEX, "bytes are lowercase hex");
-    return Uint8Array.from(Buffer.from(only, "hex"));
-  }
-  if (more.length === 0 && name === "whole") return BigInt(only);
-  return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, read(each)]));
-}
-function written(value) {
-  if (value instanceof Uint8Array) return { bytes: Buffer.from(value).toString("hex") };
-  if (typeof value === "bigint") return { whole: value.toString() };
-  if (Array.isArray(value)) return value.map(written);
-  if (typeof value !== "object" || value === null) return value;
-  return Object.fromEntries(Object.entries(value).map(([key, each]) => [key, written(each)]));
-}
 
 /** What every rail's unit has, under these names. */
 const SHAPE = [

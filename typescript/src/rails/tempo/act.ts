@@ -48,10 +48,16 @@ export interface Terms {
   token: Hex;
   to: Hex;
   amount: bigint;
-  maxPriorityFeePerGas: bigint;
+  /**
+   * The most that its fee's payer gives for each unit of gas, and how much of that at the most is the block's maker's.
+   */
   maxFeePerGas: bigint;
+  maxPriorityFeePerGas: bigint;
+  /** The most gas it may use. */
   gasLimit: bigint;
+  /** What it says beforehand that it will read of the ledger. It may be empty. */
   accessList: { address: Hex; storageKeys: Hex[] }[];
+  /** The one of the sender's counters that it uses, and the next number of that one. */
   nonceKey: bigint;
   nonce: bigint;
   /** The times between which it can land, in seconds since 1970, or null where it sets none. */
@@ -260,8 +266,9 @@ function feePayerSignatureIn(value: Rlp | undefined): Terms["feePayerSignature"]
 const FIELDS = 14;
 
 /**
- * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one transferWithMemo
- * call is refused: one with several calls, with another, with a key authorization or an authorization list.
+ * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one
+ * transferWithMemo call is refused: one with several calls, with another, with a key authorization or an authorization
+ * list.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const given = actBytes(bytes);

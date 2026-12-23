@@ -147,7 +147,10 @@ function asTokensTakeIt(act: Act, signature: Hex): Hex {
   return v !== undefined && keyBehind(act, written) === act.from ? written : signature;
 }
 
-/** A signed act's bytes, in the byte form described above, which is Integra's own and no outside protocol's. */
+/**
+ * A signed act's bytes, in a form that is this package's own and no outside protocol's: the ABI encoding of the token's
+ * domain, member by member, and then of the arguments of `transferWithAuthorization` with the signature as `bytes`.
+ */
 export function encodeSignedAct(act: Terms & { hash: Uint8Array }, signature: string): Uint8Array {
   object(act, "the act");
   const { domain, hash, ...terms } = actOf(act, act.hash);
@@ -170,8 +173,8 @@ export function encodeSignedAct(act: Terms & { hash: Uint8Array }, signature: st
 }
 
 /**
- * What a signed act's bytes say of the payment, in the byte form described above. No signature is checked. Bytes that are not
- * exactly the encoding of the act they hold are refused.
+ * What a signed act's bytes say of the payment, in the form that `encodeSignedAct` gives. No signature is checked.
+ * Bytes that are not exactly the encoding of the act they hold are refused.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const given = actBytes(bytes);

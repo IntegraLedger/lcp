@@ -217,9 +217,9 @@ export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Ar
 }
 
 /**
- * What a signed act's bytes say of the payment: one authorization, of one transfer that its own signer makes, with H under it,
- * signed by the one key that the signer's account is named by. No signature is checked. Anything else is refused, an
- * authorization of anything more among them.
+ * What a signed act's bytes say of the payment: one authorization, of one transfer that its own signer makes, with H
+ * under it, signed by the one key that the signer's account is named by. No signature is checked. Anything else is
+ * refused, an authorization of anything more among them.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const { said, signature } = read(actBytes(bytes));

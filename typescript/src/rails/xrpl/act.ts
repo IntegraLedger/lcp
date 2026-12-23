@@ -241,8 +241,8 @@ function readPayment(bytes: Uint8Array, must: readonly string[]): Terms & { hash
 }
 
 /**
- * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one Payment with H in
- * it is refused.
+ * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one Payment
+ * with H in it is refused.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const own = actBytes(bytes, LONGEST);

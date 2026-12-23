@@ -43,10 +43,29 @@ them all.
 | `algorand` | `algorand-msgpack` | The lease of an asset's transfer | Bytes, as they stand |
 
 What an act can say differs between the ledgers, and so do its `terms`: your editor shows them, with a word on each. A
-member by a name that the ledger's terms have not is passed over. Three points cost most time when they are missed. On
-`solana`, `from`, `to` and `named` are token accounts, which `tokenAccountOf(owner, mint)` gives, and never wallets; and
-an act is exactly a compute limit and a compute price, then one `transferChecked`, then one memo. On `cardano`,
-`signers` and `named` are lists. On `evm` and `tempo`, addresses come back in lower case.
+member by a name that the ledger's terms have not is passed over. On `solana`, `from`, `to` and `named` are token
+accounts, which `tokenAccountOf(owner, mint)` gives, and never wallets; and an act is exactly a compute limit and a
+compute price, then one `transferChecked`, then one memo. On `cardano`, `signers` and `named` are lists. On `evm` and
+`tempo`, addresses come back in lower case.
+
+## The buyer's side: before you sign
+
+`buildAct` builds what it is told to, and reads no agreement. Before the key signs, see that:
+
+1. **The ATR is the one that the offer names.** `readPaymentRequired` for x402, and `readChallenge` for MPP, give H and
+   the link. Fetch the ATR, hash it, and compare. The link may point to any https host: the hash vouches for the ATR,
+   and not the host.
+2. **The offer asks for what the ATR says:** the amount, the asset, the payee and the network. How long your payment
+   stays good is the seller's wish too. Set a limit of your own.
+3. **A client of another make signs that same H,** where you pay with one. An ordinary client copies it from the
+   seller's message on `solana`, by x402 and by MPP, and on `tempo`, by MPP, and does not know what it is. On x402's
+   `solana`, `networkOf(accepted)` refuses an offer that has it sign another H than it names. For MPP,
+   `termsOf(request).hash` is the H that it signs. On MPP's `evm` it makes its nonce of the challenge's `id` and
+   `realm`: these must be `challengeFor(h, "charge", network, token)`. In every other pairing an ordinary client knows
+   of no H: build the payment here, or put `hashInPlace(h)` in its place with the ledger's own library.
+
+Whoever builds a payment for MPP's `evm` here gives `buildAct` the 32 bytes of `nonceFor(h, "charge", network, token)`
+in the place of H: that method has none for H itself.
 
 ## The seller's side: reading is not judging
 
@@ -54,34 +73,40 @@ an act is exactly a compute limit and a compute price, then one `transferChecked
 someone else, or pays a hundredth of the price, reads as well as the right one. Before you give anything for an act, see
 that:
 
-1. **`hash` is your H, and no other sale has had it.** An ATR is made for one sale. On MPP's `evm`, `hash` is
-   `nonceFor(h, …)`, which stands for H there.
-2. **`named` is the account you are to be paid at:** in lower case on `evm` and `tempo`, your token account on `solana`,
-   and one of the list on `cardano`, where the output says how much of it is yours. On `xrpl` see to the
-   `destinationTag` too.
+1. **`hash` is your H, made for this one sale.** Keep H for an act while that one is landing, and count the sale as paid
+   when it has: one that never lands must not use the sale up. On MPP's `evm`, `hash` is the `nonceFor` of your H.
+2. **`named` is the account you are to be paid at:** your token account on `solana`, and one of the list on `cardano`,
+   where the output says how much of it is yours. On `xrpl` see to the `destinationTag` too.
 3. **The asset, the amount and the time are what you asked for.** `decodeSignedAct` gives them. On `xrpl` compare
-   amounts as numbers: `10.00` comes back as `10`.
-4. **The fee is one that you would pay,** where your side pays it. The act says how high it may be, and the buyer has
-   written that: `computeUnitLimit` times `microLamportsPerComputeUnit` on `solana`, `maxFee` on `hedera`,
-   `feePayer.fee` on `algorand`, `gasLimit` times `maxFeePerGas` on `tempo`. On all of them but `tempo` it names who
-   pays, too: `feePayer`.
+   amounts as numbers, for `10.00` comes back as `10`. On `solana` the time is a blockhash, and on `stellar`, `xrpl` and
+   `algorand` the ledger's own count: ask the ledger.
+4. **The fee is one that you would pay,** where your side pays it. The buyer has written it: `computeUnitLimit` times
+   `microLamportsPerComputeUnit` on `solana`, in millionths of a lamport and beside the ledger's fee for each signature;
+   `maxFee` on `hedera`; `feePayer.fee` on `algorand`; `gasLimit` times `maxFeePerGas` on `tempo`. See that `feePayer`
+   is yours, and that the act takes nothing from it: on `hedera` your signature for the fee would be good for that too.
+   On `tempo`, where you offered to pay no fee, `feePayerSignature` is `"none"`.
 5. **The signature is the payer's.** `proved: false` says that nobody is shown to have signed: a forgery reads the same
-   as a good signature that only the ledger can judge. Ask the ledger, or refuse:
+   as a good signature that only the ledger can judge. Ask before you sign for a fee, or refuse:
 
    | `rails/` | `proved` | What to ask the ledger |
    |---|---|---|
    | `stellar` | Always true: any other signature is refused | Nothing more |
+   | `solana` | The same | Whether `signer` may spend from `from`. Its own token account is `tokenAccountOf(signer, mint)` |
    | `tempo` | Always true. The act names no account but by its signature: any other signature is some other account's | Nothing more. Where you expect one buyer, compare `signer` |
-   | `solana` | Always true, as on `stellar` | Whether `signer` may spend from `from`. Its own token account is `tokenAccountOf(signer, mint)` |
-   | `evm` | False for all but the signature of the account's own key, in the one form that tokens take | Whether the account is a contract that takes the signature: `isValidSignature` of `signer` answers `0x1626ba7e` to the EIP-712 hash of `buildAct(act, act.hash).toSign` and to `act.signature`, where `act` is what `decodeSignedAct` gives. An account with no code answers nothing: refuse |
+   | `evm` | True for the signature of the account's own key in the form that tokens take, and false for all else | Whether the account is a contract that takes the signature: its `isValidSignature`, given the EIP-712 hash of `buildAct(act, act.hash).toSign` and `act.signature`, answers `0x1626ba7e`. An account with no code answers nothing: refuse |
    | `xrpl` | False where another key signed than the account's own | Whether the account lets `addressOf(act.publicKey)` sign |
    | `algorand` | The same | Whether the account lets `act.signedBy` sign |
-   | `hedera` | Never true | The account's key, which `readKey` reads: `isSignedBy` must hold for every body |
+   | `hedera` | Never true | The account's key. `readKey` reads it in the ledger's own encoding, and `isSignedBy` must then hold for every body |
    | `cardano` | Always true, and only of the keys in `signers` | Whether those keys hold what the act spends. Anybody can sign for what is another's |
 
-   An account can have barred its own key since, on ledgers that let it: that too is the ledger's to say.
-6. **The ledger took it, on your network, and paid you.** Its own record says what moved. Reading an act shows what was
-   agreed, and not that anyone was paid.
+   `act` is what `decodeSignedAct` gives. An account can have barred its own key since, or carry code that a token asks
+   whatever key signed: that too is the ledger's to say.
+6. **The ledger takes it, on your network, and pays you.** Where the buyer pays the fee, as always on `xrpl` and
+   `cardano`, the act is sent as it stands. Where another account does, on `solana`, `hedera`, `tempo` and `algorand`,
+   it waits for that one's signature; and on `evm` and `stellar` for a transaction around it. Have the ledger try it
+   before you sign for that: an act can be made to fail, and you would pay for it. Then the ledger's own record says
+   what moved.
+7. **You give to the right one.** An act is public once it is on its way. Whoever shows it need not be its signer.
 
 An act shows for which network it was signed, and is refused for another. Four do not: on `solana`, `hedera` and `xrpl`
 the bytes do not say, and on `cardano` they say no more than whether it is the main network. An act of `evm` in x402 or
@@ -103,22 +128,12 @@ protocol's payment.
 | The act into a payment | `payloadFromSignedAct(bytes, …)` | `payloadFromSignedAct(bytes, …)` |
 | And out of it | `signedActFromPayload(payload, …)` | `signedActFromPayload(payload, …)` |
 
-**From the header, and back into it.** For x402, `encodePaymentRequiredHeader` and `decodePaymentSignatureHeader` are
-the seller's, and their two counterparts the buyer's. For MPP a challenge holds `encodeRequest(requestFor(…))`;
-`placeLegalContext` puts H and the link into it, `encodeChallengeHeader` writes it, and `decodeCredentialHeader` reads
-what comes back.
-
-**A buyer's client must know of H.** An ordinary client copies H from the seller's message into what it signs on
-`solana`, by x402 and by MPP, and on `tempo`, by MPP. Such a client signs what the message tells it to, and does not
-know what H is: before it pays, see that `extra.memo` is `hashInPlace(h)` of the H that you agreed to, and for MPP that
-`termsOf(request).hash` is that H.
-
-MPP's `evm` method has no place for H in its request, and its client makes the nonce of the challenge's id and realm: so
-those two are made from H (`challengeFor`), and the nonce stands for it. Whoever builds that payment here gives
-`buildAct` the 32 bytes of `nonceFor(h, "charge", network, token)` in the place of H.
-
-For every other pairing the buyer builds its payment with this package, or puts `hashInPlace(h)` in its place with the
-ledger's own library.
+**From the header, and back into it.** `HEADERS` has each protocol's names. For x402, `encodePaymentRequiredHeader` and
+`decodePaymentSignatureHeader` are the seller's, and their two counterparts the buyer's. For MPP the seller makes a
+challenge that holds `encodeRequest(requestFor(…))`; `placeLegalContext` puts H and the link into it,
+`encodeChallengeHeader` writes it, and `decodeCredentialHeader` reads what comes back. The buyer has
+`decodeChallengeHeader`, `decodeRequest` and `encodeCredentialHeader`. `readPaymentPayload` and `readCredential` give
+the H and the link that a buyer's message names, to find the sale by.
 
 ## An example: a buyer pays by x402 on Base, and the seller reads it
 
@@ -131,6 +146,7 @@ import {
   encodePaymentRequiredHeader,
   encodePaymentSignatureHeader,
   placeLegalContext,
+  readPaymentRequired,
 } from "@integraledger/lcp/protocols/x402";
 import { buildAct, decodeSignedAct, encodeSignedAct, readSignedAct } from "@integraledger/lcp/rails/evm";
 import { privateKeyToAccount } from "viem/accounts";
@@ -157,10 +173,13 @@ const resource = { url: "https://seller.example/report" };
 const link = "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g";
 const offer = encodePaymentRequiredHeader(placeLegalContext({ x402Version: 2, resource, accepts: [asked] }, h, link));
 
-// The buyer has fetched the ATR, checked that its hash is the offer's, and agrees: it signs a payment that carries H.
+// The buyer reads the offer, and fetches the ATR that it names. What it asks for must be what the ATR says.
+const offered = decodePaymentRequiredHeader(offer);
+const named = readPaymentRequired(offered);
+const fetched = atr; // from named.legalContextUrl
+if (named === null || !hashesEqual(hashAtr(fetched), named.hash)) throw new Error("it names another agreement");
+const [accepted] = offered.accepts;
 const buyer = privateKeyToAccount("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80");
-const { accepts, extensions } = decodePaymentRequiredHeader(offer);
-const [accepted] = accepts;
 const { act, toSign } = buildAct(
   {
     domain: domainOf(accepted),
@@ -170,48 +189,43 @@ const { act, toSign } = buildAct(
     validAfter: 0n,
     validBefore: now + BigInt(accepted.maxTimeoutSeconds),
   },
-  h,
+  named.hash,
 );
 const signed = encodeSignedAct(act, await buyer.signTypedData(toSign));
 const payment = encodePaymentSignatureHeader({
   x402Version: 2,
   accepted,
   payload: payloadFromSignedAct(signed, accepted),
-  extensions,
+  extensions: offered.extensions,
 });
 
 // The seller reads who agreed to what, and holds each point to what it asked for itself.
 const { payload } = decodePaymentSignatureHeader(payment);
 const bytes = signedActFromPayload(payload, asked);
-const { hash, signer, named, proved } = await readSignedAct(bytes, asked.network);
+const read = await readSignedAct(bytes, asked.network);
 const { value, validAfter, validBefore } = decodeSignedAct(bytes);
 const asAsked =
-  hashesEqual(hash, h) &&
-  named === asked.payTo.toLowerCase() &&
+  hashesEqual(read.hash, h) &&
+  read.named === asked.payTo.toLowerCase() &&
   value === BigInt(asked.amount) &&
   validAfter < now &&
   now < validBefore;
-console.log(asAsked, proved, signer);
+console.log(asAsked, read.proved, read.signer);
 ```
 
 ```text
 true true 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
 ```
 
-What is left is not the package's: that no other sale has had this H, and that the ledger takes the act and pays you.
+The rest is the ledger's to say.
 
-## What it does not do
+## What it leaves to you
 
-- **Nothing here reads a ledger, calls a service, reads a clock or holds a key.** The same input always gives the same
-  output.
-- **It does not look for what a ledger would refuse.** An act that ends before it begins, or spends what is not there,
-  may read as well as another.
-- **It leaves the length to you.** What strangers send is read in time that grows with its length: at the worst about
-  two thousandths of a second for each signature in it. Bound the header first: honest ones have some 2,000 characters,
-  and Node.js takes no more than 16,384 of all headers together.
-- **One H is one sale.** Not every ledger refuses a second payment with the same H. Whoever sells counts each H once.
-- **The link to an ATR is carried as it is given.** It may point to any https host, for its hash vouches for it and not
-  the host: whoever follows it fetches the ATR, hashes it, and compares.
+Nothing here reads a ledger, calls a service, reads a clock or holds a key. The same input always gives the same output.
+
+What strangers send is read in time that grows with its length: at the worst about two thousandths of a second for each
+signature in it. Bound the header first: honest ones have some 2,000 characters, and Node.js takes no more than 16,384
+of all headers together.
 
 ## Refusals
 
@@ -224,7 +238,7 @@ fixed.
 | `bad-form` | Text or bytes are not in their one written form |
 | `out-of-range` | A whole number is outside what its field holds |
 | `not-this-act` | The bytes are something other than one payment, or do more |
-| `no-hash` | What stands in H's place is no H, or nothing stands there |
+| `no-hash` | What stands in H's place in an act or a charge is no H, or nothing stands there |
 | `wrong-signer` | The signature is not that of the key or the account that the act names for it |
 | `unsupported-signature` | The signature is of a kind whose account is not read here |
 | `wrong-network` | The network is none of this ledger's, or the act shows that it is for another |

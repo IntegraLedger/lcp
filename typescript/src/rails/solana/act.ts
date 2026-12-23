@@ -38,12 +38,17 @@ export interface Terms {
   /** The token accounts the value moves between. An owner's is the one that `tokenAccountOf` gives. */
   from: string;
   to: string;
+  /** The token. */
   mint: string;
   /** In the mint's smallest unit, beside the number of the mint's decimals. */
   amount: bigint;
   decimals: number;
   /** The blockhash the act names: it can land only while the ledger holds that one as recent. */
   lifetime: string;
+  /**
+   * The most units of the ledger's work it may use, and what its fee's payer gives for each, in millionths of a
+   * lamport.
+   */
   computeUnitLimit: number;
   microLamportsPerComputeUnit: bigint;
 }

@@ -10,8 +10,8 @@ Versions 0.1.0 to 0.9.1 were released from the repository
 
 ## [Unreleased]
 
-This is a breaking release. Every rail now has the same names, seven rails are new, and code written for 0.10.0 needs the
-changes listed under "Changed".
+This is a breaking release. Every rail now has the same names, seven rails are new, and code written for 0.10.0 needs
+the changes listed under "Changed".
 
 ### Added
 
@@ -20,8 +20,8 @@ changes listed under "Changed".
 - **The protocol MPP,** the `Payment` HTTP authentication scheme: `protocols/mpp`.
 - **Pairings:** x402's `exact` on every one of those rails but Tempo, and MPP's `charge` on `evm`, `tempo` and `solana`.
 - **One shape for every rail:** `H_PLACE`, `hashInPlace`, `buildAct`, `encodeSignedAct`, `decodeSignedAct`,
-  `readSignedAct` and `isNetwork`. `buildAct` gives what the buyer signs, and `hashInPlace` gives H as it is written in its
-  place, for whoever builds payments with a ledger's own library.
+  `readSignedAct` and `isNetwork`. `buildAct` gives what the buyer signs, and `hashInPlace` gives H as it is written in
+  its place, for whoever builds payments with a ledger's own library.
 - **Accounts that are contracts** (ERC-1271) on `rails/evm`. A signature can be of any length. `readSignedAct` answers
   `proved`: whether the bytes alone show that the account's own key signed. Where it is false, only the ledger can say.
 - Every x402 pairing carries a signed act into a payload, and not only out of one.
@@ -29,24 +29,26 @@ changes listed under "Changed".
 
 ### Changed
 
-- `rails/evm`: `buildTransferWithAuthorization(domain, authorization, h)` is `buildAct({ domain, ...authorization }, h)`,
-  and gives `{ act, toSign }`. `encodeSignedAct` takes the act and the signature. An act's members stand side by side, with
-  H as `hash`; `Eip3009Domain` is `Domain`. `readSignedAct` takes the network's name too, and refuses an act for another.
-- `rails/evm`: the byte form of a signed act holds the signature's bytes, and no longer `v`, `r` and `s`. That form is this
-  package's own and stands in no protocol.
-- `rails/evm`: `signer` is the account that the act names. A signature that another key made is no refusal any more, since
-  that key can own the contract at the account: `proved` is false.
+- `rails/evm`: `buildTransferWithAuthorization(domain, authorization, h)` is `buildAct({ domain, ...authorization },
+  h)`, and gives `{ act, toSign }`. `encodeSignedAct` takes the act and the signature. An act's members stand side by
+  side, with H as `hash`; `Eip3009Domain` is `Domain`. `readSignedAct` takes the network's name too, and refuses an act
+  for another.
+- `rails/evm`: the byte form of a signed act holds the signature's bytes, and no longer `v`, `r` and `s`. That form is
+  this package's own and stands in no protocol.
+- `rails/evm`: `signer` is the account that the act names. A signature that another key made is no refusal any more,
+  since that key can own the contract at the account: `proved` is false.
 - `rails/evm`: a key's signature whose `v` is written as 0 or 1 is written with 27 or 28, as tokens take it.
 - `pairings/x402-exact-evm`: `domainFromRequirements` is `domainOf`. `NETWORK_NAMESPACE` and `REQUIRED_EXTRA` are gone:
   `networkOf` reads the network, and `extraFor` gives the members of `extra`.
-- The refusal words `high-s` and `unrecoverable` are gone. A signature in its second form is `bad-form`, and one that no key
-  can have made is `wrong-signer`.
+- The refusal words `high-s` and `unrecoverable` are gone. A signature in its second form is `bad-form`, and one that no
+  key can have made is `wrong-signer`.
 - Addresses and signatures of `rails/evm` are taken as `string` and given back as `0x…` in lower case. `0X` is refused.
-- The chain's number of an `eip155` name has 32 digits at the most, and where MPP writes it as a number of JSON, 53 bits.
+- The chain's number of an `eip155` name has 32 digits at the most, and where MPP writes it as a number of JSON, 53
+  bits.
 - **A ledger's library is installed by whoever uses that ledger.** Each is an optional peer dependency: for `rails/evm`
   install `viem` beside this package.
-- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it. The bytes of an act are copied
-  before they are read.
+- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it. The bytes of an act
+  are copied before they are read.
 - The page says what a seller must see to beside what the package reads, and what to ask each ledger.
 - The vectors have one file for each entry point, in a folder for each kind, and one form for bytes and whole numbers.
 

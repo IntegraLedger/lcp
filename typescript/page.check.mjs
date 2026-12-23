@@ -1,5 +1,5 @@
-// What README.md says, held to the built package: its example compiles, runs as it stands and prints what the page says,
-// and the page names every entry point and every word of a refusal.
+// What README.md says, held to the built package: its example compiles, runs as it stands and prints what the page
+// says, and the page names every entry point and every word of a refusal.
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
@@ -20,6 +20,12 @@ const run = (...args) => execFileSync(process.execPath, args, { encoding: "utf8"
 
 test("the example runs and prints what the page says", () => {
   assert.equal(run(example), said);
+});
+
+test("the example is in the form that the source has", async () => {
+  const { check, resolveConfig } = await import("prettier");
+  const form = await resolveConfig(join(here, "README.md"));
+  assert.ok(await check(code, { ...form, parser: "typescript" }));
 });
 
 test("the example compiles, with every check of types that a developer may have on", () => {

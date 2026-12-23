@@ -27,8 +27,8 @@ are in [lcp-core](https://github.com/IntegraLedger/lcp-core), which both package
 | TypeScript | [`@integraledger/lcp`](https://www.npmjs.com/package/@integraledger/lcp) | [`typescript/`](./typescript) |
 | Python | [`integraledger-lcp`](https://pypi.org/project/integraledger-lcp/) | [`python/`](./python) |
 
-Every ledger is a rail with the same seven names, so who has read one knows them all. The page of each package says where H
-goes on each, and has an example that runs.
+Every ledger is a rail with the same seven names, so who has read one knows them all. The page of each package says
+where H goes on each, and has an example that runs.
 
 | Kind | Units | In TypeScript | In Python |
 |---|---|---|---|
@@ -43,9 +43,9 @@ goes on each, and has an example that runs.
 The build of each package refuses it if a unit crosses a boundary: a rail imports no protocol, a protocol imports no
 rail, a pairing imports exactly one rail and one protocol, and any of them may import lcp-core. It refuses it too if a
 unit imports a package outside its short list, or names a network call, a clock, a timer, a read of the environment, a
-file read or write, or randomness. In TypeScript the check is [`typescript/boundaries.mjs`](./typescript/boundaries.mjs),
-run by `pnpm run build`; in Python it is [`python/hatch_build.py`](./python/hatch_build.py), run by every build of the
-package.
+file read or write, or randomness. In TypeScript the check is
+[`typescript/boundaries.mjs`](./typescript/boundaries.mjs), run by `pnpm run build`; in Python it is
+[`python/hatch_build.py`](./python/hatch_build.py), run by every build of the package.
 
 ## The vectors
 

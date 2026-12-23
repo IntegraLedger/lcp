@@ -87,11 +87,11 @@ function isOf(key: Key, { kind, publicKey }: Signature): boolean {
   return key.kind === kind && sameBytes(bytes(key.publicKey, "the key's publicKey"), publicKey);
 }
 
-// Whether these signatures, each of them its key's, satisfy an account's key. A list of no keys is never satisfied.
+// Whether these signatures, each of them its key's, satisfy an account's key. No list is satisfied by none of its keys.
 function satisfied(key: Key, signatures: readonly Signature[]): boolean {
   if (key.kind === "list") {
     const keys = listed(key.keys);
-    return keys.length > 0 && keys.filter((each) => satisfied(each, signatures)).length >= Math.max(1, key.needed);
+    return keys.filter((each) => satisfied(each, signatures)).length >= Math.max(1, key.needed);
   }
   return signatures.some((each) => isOf(key, each));
 }

@@ -324,8 +324,8 @@ function readBodies(bodies: readonly Uint8Array[]): Terms & { hash: Uint8Array }
 }
 
 /**
- * What a signed act's bytes say of the payment: the rail's own list of transactions, which its buyer has signed for each of one or
- * more nodes. Its bodies must say the same but for the node. The signatures are read, and not checked.
+ * What a signed act's bytes say of the payment: the rail's own list of transactions, which its buyer has signed for
+ * each of one or more nodes. Its bodies must say the same but for the node. The signatures are read, and not checked.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const own = actBytes(bytes);

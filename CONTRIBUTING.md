@@ -53,6 +53,10 @@ uv build
   `vectors/` that their package has a unit for, and fail unless every export of every unit has a case, every case's
   function is exported, and every rail has the names that all rails have. A refusal passes only when the error's `code`
   is the word the case names.
+- **What a stranger sends.** The same two files give every function junk in every place of its good input: it answers,
+  or refuses by a word. And they give every rail odd terms: what it builds says what was asked for.
+- **The pages.** The example of each package's page runs, and prints what the page says. In Python that is part of the
+  same file; in TypeScript it is `typescript/page.check.mjs`, which compiles the example too.
 
 ## The rules the code follows
 
