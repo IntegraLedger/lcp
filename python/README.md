@@ -1,135 +1,139 @@
 # integraledger-lcp
 
-The rail units, protocol units and pairings of the Legal Context Protocol, in
-Python.
+Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the
+[Legal Context Protocol](https://github.com/IntegraLedger/lcp).
 
-Under the protocol, a buyer agrees to an Agentic Transaction Record (ATR), and H, the SHA-256 of the ATR's exact bytes,
-is carried in the payment. The protocol does not say where H goes on a given rail or in a given outside protocol. Each
-module of this package answers that one question for one rail, one protocol, or one protocol's payment on one rail,
-and gives the functions that put H there and read it back.
-
-Every function is deterministic. None reads a ledger, calls a service, reads a clock or holds a key. The ATR and H
-themselves are [`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core)'s, which this package depends on.
+A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
+buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says
+that H is carried. This package says where, for each ledger and each protocol it covers, and does the three things that
+follow: it builds what the buyer signs, it writes the signed act, and it reads H back with who signed and who is paid.
 
 ```sh
 pip install integraledger-lcp
 ```
 
-Python 3.12 or later. The import name is `integraledger_lcp`.
+Python 3.12 or later. The import name is `integraledger_lcp`. The ATR and H themselves are
+[`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core)'s. The TypeScript package,
+[`@integraledger/lcp`](https://github.com/IntegraLedger/lcp/tree/main/typescript), covers more ledgers. What both cover
+they do alike: both pass the same vectors.
 
-## Modules
+## Every ledger, the same way
 
-There are three kinds, and no others: a rail, a protocol, and a pairing of one protocol with one rail. A rail imports no
-protocol, a protocol imports no rail, and a pairing imports exactly one of each. The build refuses a package that
-crosses these lines.
+Each ledger is one module, `integraledger_lcp.rails.<name>`, and each has the same names. Who has read one knows them
+all.
 
-| Module | What it holds |
+| Name | What it is |
 |---|---|
-| `integraledger_lcp.rails.evm` | The EVM rail: H as the nonce of an EIP-3009 `TransferWithAuthorization` |
-| `integraledger_lcp.protocols.x402` | x402 version 2: H and the link to the ATR in a `PaymentRequired` and a `PaymentPayload` |
-| `integraledger_lcp.pairings.x402_exact_evm` | x402's `exact` scheme on the EVM rail's EIP-3009 authorization |
+| `H_PLACE` | Where H goes |
+| `hash_in_place(h)` | H as it is written there, to give to the ledger's own library if you build payments with that |
+| `build_act(terms, h)` | `{"act", "toSign"}`: a payment that carries H, and what the buyer's key or wallet is given to sign |
+| `encode_signed_act(act, signature)` | The signed payment's bytes |
+| `decode_signed_act(data)` | All that those bytes say. No signature is checked |
+| `read_signed_act(data, network)` | `{"hash", "signer", "named", "proved"}`: H, the account that signed, the account paid, and whether the bytes alone prove the signature |
+| `is_network(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name is one of this ledger's networks |
 
-### `integraledger_lcp.rails.evm`
+| Module | Where H goes | `proved` |
+|---|---|---|
+| `rails.evm` | The nonce of an EIP-3009 `TransferWithAuthorization` | Where the account's own key signed. Else the account can be a contract, which its ledger must be asked about (ERC-1271) |
+| `rails.tempo` | The memo of a TIP-20 `transferWithMemo` | Always. Signatures of other kinds than secp256k1 are refused |
 
-H rides whole, unchanged, as the authorization's `nonce` (`H_PLACE`).
+An act shows for which network it was signed, and is refused for another.
 
-- `build_transfer_with_authorization(domain, authorization, h)` gives the EIP-712 typed data the buyer signs: a
-  transfer authorization on the token's domain, with H as its nonce. `TRANSFER_WITH_AUTHORIZATION_TYPES` are its types.
-- `encode_signed_act(act)` and `decode_signed_act(data)` give a signed act (the domain, the authorization and the
-  65-byte signature) in one byte form and back. The form is the ABI encoding of the domain followed by the arguments of
-  `transferWithAuthorization(from, to, value, validAfter, validBefore, nonce, v, r, s)`. This byte form is Integra's
-  own. It is no part of EIP-3009 or of x402, and it appears on no ledger and in no message of an outside protocol.
-- `read_signed_act(data)` gives H, the account that signed, recovered from the signature, and the account the act
-  names.
+## Protocols, and a protocol on a ledger
 
-A signature in its high-s form, or one that no account can have made, is refused wherever one is read or written.
-`chainId`, `value`, `validAfter` and `validBefore` are `int`s.
+A protocol's module puts H and the link to the ATR into its messages and reads them back: `protocols.x402` (version 2)
+and `protocols.mpp` (the `Payment` HTTP authentication scheme). A pairing carries one ledger's signed act in one
+protocol's payment.
 
-### `integraledger_lcp.protocols.x402`
+| | `pairings.x402_exact_evm` | `pairings.mpp_charge_evm`, `pairings.mpp_charge_tempo` |
+|---|---|---|
+| Names | `SCHEME` | `METHOD`, `INTENT` |
+| The seller's side | `extra_for(…)`: what `extra` must hold | `request_for(terms, …)` |
+| Reading that | `network_of(accepted)` | `terms_of(request)` |
+| The act into a payment | `payload_from_signed_act(data, …)` | `payload_from_signed_act(data, …)` |
+| And out of it | `signed_act_from_payload(payload, …)` | `signed_act_from_payload(payload, …)` |
 
-H and the link to the ATR ride as `atrHash` and `legalContextUrl` in every `accepts[].extra` of a `PaymentRequired`,
-echoed in a `PaymentPayload`'s `accepted.extra`, and as the `legalContext` entry of the top-level `extensions` map
-(`PLACES`, `LEGAL_CONTEXT_SCHEMA`).
+A client of MPP's method `evm` makes the act's nonce by itself, from the challenge's id and realm. `challenge_for(h, …)`
+makes those two from H, and the act's `hash` is then `nonce_for(h, …)`, which stands for H.
 
-- `place_legal_context(message, h, legal_context_url)` gives a copy of a `PaymentRequired` with H and the link in
-  every place. A message that already holds any of them is refused.
-- `read_payment_required(message)` and `read_payment_payload(message)` give `{"hash", "legalContextUrl"}`. Every place
-  must hold them, and all must agree. Where the `legalContext` entry holds a reference of a type not recognised, it is
-  ignored (LCP §8.2) and the result is `None`.
-- `encode_payment_required_header`, `decode_payment_required_header`, `encode_payment_signature_header` and
-  `decode_payment_signature_header` give and read the `PAYMENT-REQUIRED` and `PAYMENT-SIGNATURE` header values
-  (`HEADERS`). A header is refused for a byte-order mark at its start, a whole number too large to be held exactly, or a
-  member named twice.
-
-### `integraledger_lcp.pairings.x402_exact_evm`
-
-`SCHEME`, `NETWORK_NAMESPACE`, `ASSET_TRANSFER_METHOD` and `REQUIRED_EXTRA` name what the pairing joins.
-
-- `domain_from_requirements(accepted)` gives the token's EIP-712 domain from the accepted requirements.
-- `payload_from_signed_act(signed_act, accepted)` carries a signed act's bytes as `PaymentPayload.payload`.
-  Requirements whose domain is not the act's are refused.
-- `signed_act_from_payload(payload, accepted)` gives the act's bytes back.
-
-## Example
+## An example: a buyer pays by x402 on Base, and the seller reads it
 
 ```python
-from integraledger_lcp.protocols.x402 import encode_payment_required_header, place_legal_context, read_payment_required
-from integraledger_lcp.rails.evm import build_transfer_with_authorization
+from eth_account import Account
+from integraledger_lcp.pairings.x402_exact_evm import domain_of, payload_from_signed_act, signed_act_from_payload
+from integraledger_lcp.protocols.x402 import place_legal_context
+from integraledger_lcp.rails.evm import build_act, encode_signed_act, read_signed_act
+from integraledger_lcp_core import hash_atr
 
-h = bytes.fromhex("aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78")
-
-required = place_legal_context(
-    {
-        "x402Version": 2,
-        "resource": {"url": "https://seller.example/report", "description": "One report", "mimeType": "application/json"},
-        "accepts": [
-            {
-                "scheme": "exact",
-                "network": "eip155:84532",
-                "amount": "10000",
-                "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
-                "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-                "maxTimeoutSeconds": 300,
-                "extra": {"name": "USDC", "version": "2"},
-            }
-        ],
-    },
+# The seller offers an agreement.
+atr = b"The seller's report on tides, for 0.01 USDC. No refunds."
+h = hash_atr(atr)
+accepted = {
+    "scheme": "exact",
+    "network": "eip155:84532",
+    "amount": "10000",
+    "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+    "payTo": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "maxTimeoutSeconds": 60,
+    "extra": {"name": "USDC", "version": "2"},
+}
+resource = {"url": "https://seller.example/report"}
+offer = place_legal_context(
+    {"x402Version": 2, "resource": resource, "accepts": [accepted]},
     h,
     "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
 )
-header = encode_payment_required_header(required)
-print(read_payment_required(required)["legalContextUrl"])
 
-typed_data = build_transfer_with_authorization(
-    {"name": "USDC", "version": "2", "chainId": 84532, "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"},
+# The buyer has fetched the ATR, checked that its hash is the offer's, and agrees: it signs a payment that carries H.
+buyer = Account.from_key("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
+[required] = offer["accepts"]
+built = build_act(
     {
-        "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
-        "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "value": 10000,
+        "domain": domain_of(required),
+        "from": buyer.address,
+        "to": required["payTo"],
+        "value": int(required["amount"]),
         "validAfter": 0,
         "validBefore": 1893456000,
     },
     h,
 )
-print(typed_data["message"]["nonce"])
+signature = buyer.sign_typed_data(full_message=built["toSign"]).signature
+signed = encode_signed_act(built["act"], signature.to_0x_hex())
+payload = payload_from_signed_act(signed, required)
+
+# The seller reads back who agreed to what.
+read = read_signed_act(signed_act_from_payload(payload, required), required["network"])
+print(read["hash"] == h, read["signer"], read["named"], read["proved"])
 ```
 
 ```text
-https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g
-0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78
+True 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 0x70997970c51812dc3a010c7d01b50e0d17dc79c8 True
 ```
+
+## What it does not say
+
+- **Reading H shows what was agreed, and not that anyone was paid.** Whether an act pays enough, whether its ledger
+  would take it and whether it has landed are for whoever sells to find out. Nothing here reads a ledger, calls a
+  service, reads a clock or holds a key: the same input always gives the same output.
+- **One H is one sale.** Not every ledger refuses a second payment with the same H. Whoever sells counts each H once.
+- **The link to an ATR may point to any https host.** Its hash vouches for it, and not the host: fetch it, hash it, and
+  compare.
 
 ## Refusals
 
-A function refuses an input by raising an exception whose `code` attribute is one fixed word naming the refusal, such
-as `wrong-type`, `bad-form`, `high-s` or `disagree`. A refusal raised by `integraledger-lcp-core` carries that
-package's word. The message explains the refusal and is not fixed. Act on the `code`.
+A function refuses what it is given by an exception whose `code` is one fixed word, such as `bad-form`, `not-this-act`
+or `wrong-signer`. Its message explains it and is not fixed. All of the words are in
+[`_shared/refusal.py`](./src/integraledger_lcp/_shared/refusal.py); a refusal that `integraledger-lcp-core` raises
+carries that package's own.
 
 ## Vectors
 
-The wheel ships a copy of the shared vectors in `integraledger_lcp/vectors/`: language-independent cases for every
-exported function and constant of each module. The TypeScript package, `@integraledger/lcp`, is checked against the
-same files.
+[`vectors/`](../vectors) has one file for each module: cases for every function and every refusal, with acts that landed
+on public ledgers among them. They are independent of any language. A case is `{ name, function, input, output }`, or
+`refusal` in the place of `output`; bytes are written `{ "bytes": "<hex>" }` and whole numbers past what JSON holds
+`{ "whole": "<decimal>" }`. The wheel holds a copy, `integraledger_lcp/vectors/`, with the files of the ledgers that
+only the TypeScript package covers.
 
 ## License
 

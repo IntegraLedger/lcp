@@ -1,129 +1,112 @@
-import re
+"""x402's `exact` scheme on the networks of Ethereum's kind, by its transfer method for tokens that have EIP-3009."""
+
 from typing import TypedDict
 
+from integraledger_lcp_core import read_hash_hex
+
+from integraledger_lcp._shared.ethereum import chain_of
+from integraledger_lcp._shared.members import decimal, record, string
+from integraledger_lcp._shared.refusal import refused
 from integraledger_lcp.protocols.x402 import PaymentRequirements
-from integraledger_lcp.rails.evm import Eip3009Domain, decode_signed_act, encode_signed_act
+from integraledger_lcp.rails.evm import Domain, decode_signed_act, encode_signed_act, hash_in_place
+
+__all__ = [
+    "ASSET_TRANSFER_METHOD",
+    "SCHEME",
+    "ExactEvmAuthorization",
+    "ExactEvmPayload",
+    "domain_of",
+    "extra_for",
+    "network_of",
+    "payload_from_signed_act",
+    "signed_act_from_payload",
+]
 
 SCHEME = "exact"
 """The x402 scheme this pairing joins."""
 
-NETWORK_NAMESPACE = "eip155"
-"""The CAIP-2 namespace of the networks this pairing runs on; the reference is the decimal chain id."""
-
 ASSET_TRANSFER_METHOD = "eip3009"
-"""The x402 asset transfer method this pairing joins: the rail's EIP-3009 transfer authorization."""
-
-REQUIRED_EXTRA = ("name", "version")
-"""The `extra` members x402 requires for this method: the token's EIP-712 domain name and version."""
+"""Its asset transfer method, which holds where none is named."""
 
 ExactEvmAuthorization = TypedDict(
     "ExactEvmAuthorization",
     {"from": str, "to": str, "value": str, "validAfter": str, "validBefore": str, "nonce": str},
 )
-"""The authorization as it travels in an x402 payload: every value a string."""
+"""The authorization as it travels in a payload: every value a string."""
 
 
 class ExactEvmPayload(TypedDict):
-    """`PaymentPayload.payload` for this pairing."""
+    """`PaymentPayload.payload` for this pairing: the authorization, and its signature."""
 
     signature: str
     authorization: ExactEvmAuthorization
 
 
-_NETWORK_FORM = re.compile(r"eip155:(0|[1-9][0-9]*)")
-_DECIMAL_FORM = re.compile(r"0|[1-9][0-9]*")
+def extra_for(name: str, version: str) -> dict[str, str]:
+    """The `extra` members the scheme needs: the name and the version of the token's EIP-712 domain."""
+    return {"name": name, "version": version}
 
 
-def _refused(code: str, message: str, kind: type[Exception] = ValueError) -> Exception:
-    """An error whose `code` is the fixed word that names the refusal. A refusal raised by LCP-Core carries LCP-Core's
-    word. The message explains it and is not fixed."""
-    error = kind(message)
-    error.code = code  # type: ignore[attr-defined]
-    return error
+def network_of(accepted: PaymentRequirements) -> str:
+    """The network that accepted requirements name. Requirements of another scheme, rail or transfer method are
+    refused."""
+    members = record(accepted, "accepted")
+    if members.get("scheme") != SCHEME:
+        raise refused("not-this-pairing", f"accepted.scheme is {members.get('scheme')!r}, not {SCHEME}")
+    network = string(members.get("network"), "accepted.network")
+    chain_of(network, "not-this-pairing")
+    method = record(members.get("extra", {}), "accepted.extra").get("assetTransferMethod", ASSET_TRANSFER_METHOD)
+    if method != ASSET_TRANSFER_METHOD:
+        raise refused(
+            "not-this-pairing", f"accepted.extra.assetTransferMethod is {method!r}, not {ASSET_TRANSFER_METHOD}"
+        )
+    return network
 
 
-def _object(value: object, path: str) -> dict:
-    if not isinstance(value, dict):
-        raise _refused("wrong-type", f"{path} is not an object")
-    return value
-
-
-def _string(value: object, path: str) -> str:
-    if not isinstance(value, str):
-        raise _refused("wrong-type", f"{path} is not a string")
-    return value
-
-
-def _decimal(value: object, path: str) -> int:
-    text = _string(value, path)
-    if _DECIMAL_FORM.fullmatch(text) is None:
-        raise _refused("bad-form", f"{path} is not a decimal integer: {text}")
-    return int(text)
-
-
-def domain_from_requirements(accepted: PaymentRequirements) -> Eip3009Domain:
-    """The token's EIP-712 domain, from the payment requirements this pairing accepts."""
-    requirements = _object(accepted, "accepted")
-    if requirements.get("scheme") != SCHEME:
-        raise _refused("not-this-pairing", f"accepted.scheme is {requirements.get('scheme')!r}, not {SCHEME}")
-    network = _NETWORK_FORM.fullmatch(_string(requirements.get("network"), "accepted.network"))
-    if network is None:
-        raise _refused("not-this-pairing", f"accepted.network is not {NETWORK_NAMESPACE}:<chain id>: {requirements.get('network')}")
-    extra = _object(requirements.get("extra"), "accepted.extra")
-    if "assetTransferMethod" in extra and extra["assetTransferMethod"] != ASSET_TRANSFER_METHOD:
-        raise _refused("not-this-pairing", f"accepted.extra.assetTransferMethod is {extra['assetTransferMethod']!r}, not {ASSET_TRANSFER_METHOD}")
+def domain_of(accepted: PaymentRequirements) -> Domain:
+    """The token's EIP-712 domain, which accepted requirements give and a payload does not."""
+    network = network_of(accepted)
+    extra = record(accepted.get("extra"), "accepted.extra")
     return {
-        "name": _string(extra.get("name"), "accepted.extra.name"),
-        "version": _string(extra.get("version"), "accepted.extra.version"),
-        "chainId": int(network.group(1)),
-        "verifyingContract": _string(requirements.get("asset"), "accepted.asset"),
+        "name": string(extra.get("name"), "accepted.extra.name"),
+        "version": string(extra.get("version"), "accepted.extra.version"),
+        "chainId": chain_of(network, "not-this-pairing"),
+        "verifyingContract": string(accepted.get("asset"), "accepted.asset").lower(),
     }
 
 
-def _same_domain(a: Eip3009Domain, b: Eip3009Domain) -> bool:
-    return (
-        a["name"] == b["name"]
-        and a["version"] == b["version"]
-        and a["chainId"] == b["chainId"]
-        and a["verifyingContract"].lower() == b["verifyingContract"].lower()
-    )
-
-
 def payload_from_signed_act(signed_act: bytes, accepted: PaymentRequirements) -> ExactEvmPayload:
-    """`PaymentPayload.payload` carrying a signed act. The act's domain must be the one the accepted requirements give,
-    because the payload carries the domain only through them."""
+    """`PaymentPayload.payload` with a signed act in it. The act must be on the domain that the accepted requirements
+    give."""
     act = decode_signed_act(signed_act)
-    if not _same_domain(act["domain"], domain_from_requirements(accepted)):
-        raise _refused("disagree", "the signed act's domain is not the one the accepted requirements give")
-    message = act["message"]
+    if act["domain"] != domain_of(accepted):
+        raise refused("disagree", "the signed act's domain is not the one that the accepted requirements give")
     return {
         "signature": act["signature"],
         "authorization": {
-            "from": message["from"],
-            "to": message["to"],
-            "value": str(message["value"]),
-            "validAfter": str(message["validAfter"]),
-            "validBefore": str(message["validBefore"]),
-            "nonce": message["nonce"],
+            "from": act["from"],
+            "to": act["to"],
+            "value": str(act["value"]),
+            "validAfter": str(act["validAfter"]),
+            "validBefore": str(act["validBefore"]),
+            "nonce": hash_in_place(act["hash"]),
         },
     }
 
 
 def signed_act_from_payload(payload: object, accepted: PaymentRequirements) -> bytes:
-    """A signed act's bytes, from `PaymentPayload.payload` and the requirements it accepted."""
-    carried = _object(payload, "payload")
-    authorization = _object(carried.get("authorization"), "payload.authorization")
+    """A signed act's bytes, from `PaymentPayload.payload` and the requirements that the buyer accepted."""
+    carried = record(payload, "payload")
+    authorization = record(carried.get("authorization"), "payload.authorization")
     return encode_signed_act(
         {
-            "domain": domain_from_requirements(accepted),
-            "message": {
-                "from": _string(authorization.get("from"), "payload.authorization.from"),
-                "to": _string(authorization.get("to"), "payload.authorization.to"),
-                "value": _decimal(authorization.get("value"), "payload.authorization.value"),
-                "validAfter": _decimal(authorization.get("validAfter"), "payload.authorization.validAfter"),
-                "validBefore": _decimal(authorization.get("validBefore"), "payload.authorization.validBefore"),
-                "nonce": _string(authorization.get("nonce"), "payload.authorization.nonce"),
-            },
-            "signature": _string(carried.get("signature"), "payload.signature"),
-        }
+            "domain": domain_of(accepted),
+            "from": string(authorization.get("from"), "payload.authorization.from"),
+            "to": string(authorization.get("to"), "payload.authorization.to"),
+            "value": decimal(authorization.get("value"), "payload.authorization.value"),
+            "validAfter": decimal(authorization.get("validAfter"), "payload.authorization.validAfter"),
+            "validBefore": decimal(authorization.get("validBefore"), "payload.authorization.validBefore"),
+            "hash": read_hash_hex(string(authorization.get("nonce"), "payload.authorization.nonce")),
+        },
+        string(carried.get("signature"), "payload.signature"),
     )

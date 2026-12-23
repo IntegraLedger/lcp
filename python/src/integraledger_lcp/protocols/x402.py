@@ -1,5 +1,7 @@
+"""x402, version 2 (coinbase/x402): where H and the link to the ATR ride in a PaymentRequired and a PaymentPayload."""
+
 import copy
-from typing import Literal, NotRequired, TypedDict
+from typing import Any, Literal, NotRequired, TypedDict, cast
 
 from integraledger_lcp_core import (
     canonical_json,
@@ -13,15 +15,39 @@ from integraledger_lcp_core import (
     write_legal_context,
 )
 
+from integraledger_lcp._shared.legal_context import ReadLegalContext, json_text
+from integraledger_lcp._shared.members import record, string
+from integraledger_lcp._shared.refusal import refused
+
+__all__ = [
+    "HEADERS",
+    "LEGAL_CONTEXT_SCHEMA",
+    "PLACES",
+    "X402_VERSION",
+    "Extension",
+    "PaymentPayload",
+    "PaymentRequired",
+    "PaymentRequirements",
+    "ReadLegalContext",
+    "ResourceInfo",
+    "decode_payment_required_header",
+    "decode_payment_signature_header",
+    "encode_payment_required_header",
+    "encode_payment_signature_header",
+    "place_legal_context",
+    "read_payment_payload",
+    "read_payment_required",
+]
+
 X402_VERSION = 2
 """The x402 version these messages are."""
 
-PLACES = {
-    "extra": {"hash": "atrHash", "legalContextUrl": "legalContextUrl"},
-    "extension": "legalContext",
-}
-"""Where H and the link to the ATR ride in an x402 message: members of every `accepts[].extra` of a PaymentRequired
-(echoed in a PaymentPayload's `accepted.extra`), and the entry under this key in the top-level `extensions` map."""
+_HASH, _LINK, _EXTENSION = "atrHash", "legalContextUrl", "legalContext"
+
+PLACES = {"extra": {"hash": _HASH, "legalContextUrl": _LINK}, "extension": _EXTENSION}
+"""Where H and the link to the ATR ride in an x402 message: members of every `accepts[].extra` of a PaymentRequired,
+echoed in a PaymentPayload's `accepted.extra`, and the entry under this key in the top-level `extensions` map of
+both."""
 
 LEGAL_CONTEXT_SCHEMA = {
     "type": "object",
@@ -54,12 +80,12 @@ class PaymentRequirements(TypedDict):
     asset: str
     payTo: str
     maxTimeoutSeconds: int | float
-    extra: NotRequired[dict]
+    extra: NotRequired[dict[str, Any]]
 
 
 class Extension(TypedDict):
-    info: dict
-    schema: dict
+    info: dict[str, Any]
+    schema: dict[str, Any]
 
 
 class PaymentRequired(TypedDict):
@@ -74,135 +100,97 @@ class PaymentPayload(TypedDict):
     x402Version: Literal[2]
     resource: NotRequired[ResourceInfo]
     accepted: PaymentRequirements
-    payload: dict
+    payload: dict[str, Any]
     extensions: NotRequired[dict[str, Extension]]
 
 
-class ReadLegalContext(TypedDict):
-    """H and the link to the ATR, as read from a message."""
-
-    hash: bytes
-    legalContextUrl: str
+def _version(message: dict[str, Any], path: str) -> None:
+    if message.get("x402Version") != X402_VERSION:
+        raise refused("wrong-version", f"{path}.x402Version is {message.get('x402Version')!r}, not {X402_VERSION}")
 
 
-def _refused(code: str, message: str, kind: type[Exception] = ValueError) -> Exception:
-    """An error whose `code` is the fixed word that names the refusal. A refusal raised by LCP-Core carries LCP-Core's
-    word. The message explains it and is not fixed."""
-    error = kind(message)
-    error.code = code  # type: ignore[attr-defined]
-    return error
-
-
-def _object(value: object, path: str) -> dict:
-    if not isinstance(value, dict):
-        raise _refused("wrong-type", f"{path} is not an object")
-    return value
-
-
-def _string(value: object, path: str) -> str:
-    if not isinstance(value, str):
-        raise _refused("wrong-type", f"{path} is not a string")
-    return value
-
-
-def _version(message: dict, path: str) -> None:
-    version = message.get("x402Version")
-    if isinstance(version, bool) or version != X402_VERSION:
-        raise _refused("wrong-version", f"{path}.x402Version is {version!r}, not {X402_VERSION}")
-
-
-def _requirements(value: object, path: str) -> PaymentRequirements:
-    entry = _object(value, path)
+def _requirements(value: object, path: str) -> None:
+    entry = record(value, path)
     for name in ("scheme", "network", "amount", "asset", "payTo"):
-        _string(entry.get(name), f"{path}.{name}")
+        string(entry.get(name), f"{path}.{name}")
     timeout = entry.get("maxTimeoutSeconds")
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)):
-        raise _refused("wrong-type", f"{path}.maxTimeoutSeconds is not a number")
+    if not isinstance(timeout, int | float) or isinstance(timeout, bool):
+        raise refused("wrong-type", f"{path}.maxTimeoutSeconds is not a number")
     if "extra" in entry:
-        _object(entry["extra"], f"{path}.extra")
-    return entry  # type: ignore[return-value]
+        record(entry["extra"], f"{path}.extra")
 
 
-def _extensions(message: dict, path: str) -> None:
-    if "extensions" in message:
-        for key, entry in _object(message["extensions"], f"{path}.extensions").items():
-            extension = _object(entry, f"{path}.extensions.{key}")
-            _object(extension.get("info"), f"{path}.extensions.{key}.info")
-            _object(extension.get("schema"), f"{path}.extensions.{key}.schema")
+def _extensions(message: dict[str, Any], path: str) -> None:
+    for key, entry in record(message.get("extensions", {}), f"{path}.extensions").items():
+        extension = record(entry, f"{path}.extensions.{key}")
+        record(extension.get("info"), f"{path}.extensions.{key}.info")
+        record(extension.get("schema"), f"{path}.extensions.{key}.schema")
 
 
 def _resource(value: object, path: str) -> None:
-    _string(_object(value, path).get("url"), f"{path}.url")
+    string(record(value, path).get("url"), f"{path}.url")
 
 
 def _payment_required(value: object) -> PaymentRequired:
-    message = _object(value, "PaymentRequired")
+    message = record(value, "PaymentRequired")
     _version(message, "PaymentRequired")
     _resource(message.get("resource"), "PaymentRequired.resource")
     accepts = message.get("accepts")
     if not isinstance(accepts, list):
-        raise _refused("wrong-type", "PaymentRequired.accepts is not an array")
+        raise refused("wrong-type", "PaymentRequired.accepts is not a list")
     for i, entry in enumerate(accepts):
         _requirements(entry, f"PaymentRequired.accepts[{i}]")
     _extensions(message, "PaymentRequired")
-    return message  # type: ignore[return-value]
+    return cast(PaymentRequired, message)
 
 
 def _payment_payload(value: object) -> PaymentPayload:
-    message = _object(value, "PaymentPayload")
+    message = record(value, "PaymentPayload")
     _version(message, "PaymentPayload")
     if "resource" in message:
         _resource(message["resource"], "PaymentPayload.resource")
     _requirements(message.get("accepted"), "PaymentPayload.accepted")
-    _object(message.get("payload"), "PaymentPayload.payload")
+    record(message.get("payload"), "PaymentPayload.payload")
     _extensions(message, "PaymentPayload")
-    return message  # type: ignore[return-value]
+    return cast(PaymentPayload, message)
 
 
-def _from_extension(message: dict, path: str) -> ReadLegalContext | None:
+def _from_extension(message: PaymentRequired | PaymentPayload, path: str) -> ReadLegalContext | None:
     """H and the link from the legalContext extension, or None where its reference is of a type not recognised."""
-    extensions = _object(message.get("extensions"), f"{path}.extensions")
-    entry = _object(extensions.get(PLACES["extension"]), f"{path}.extensions.{PLACES['extension']}")
+    extensions = record(message.get("extensions"), f"{path}.extensions")
+    entry = record(extensions.get(_EXTENSION), f"{path}.extensions.{_EXTENSION}")
     found = read_legal_context(entry["info"])
     return None if found is None else {"hash": found[0], "legalContextUrl": found[1]}
 
 
 def _agree_with_extra(found: ReadLegalContext, extra: object, path: str) -> None:
-    members = _object(extra, path)
-    hash_name, url_name = PLACES["extra"]["hash"], PLACES["extra"]["legalContextUrl"]
-    h = read_hash_hex(_string(members.get(hash_name), f"{path}.{hash_name}"))
-    url = _string(members.get(url_name), f"{path}.{url_name}")
+    members = record(extra, path)
+    h = read_hash_hex(string(members.get(_HASH), f"{path}.{_HASH}"))
+    link = string(members.get(_LINK), f"{path}.{_LINK}")
     if not hashes_equal(h, found["hash"]):
-        raise _refused("disagree", f"{path}.{hash_name} is not the H in the legalContext extension")
-    if url != found["legalContextUrl"]:
-        raise _refused("disagree", f"{path}.{url_name} is not the link in the legalContext extension")
+        raise refused("disagree", f"{path}.{_HASH} is not the H in the legalContext extension")
+    if link != found["legalContextUrl"]:
+        raise refused("disagree", f"{path}.{_LINK} is not the link in the legalContext extension")
 
 
 def place_legal_context(message: PaymentRequired, h: bytes, legal_context_url: str) -> PaymentRequired:
     """A copy of the PaymentRequired with H and the link to the ATR placed in every `accepts[].extra` and in the
     `legalContext` extension. A message that already holds any of those members is refused."""
     # Each level the placing changes is copied, and nothing deeper is: the message is never changed, at any depth.
-    placed = dict(_payment_required(message))
-    placed["accepts"] = [dict(entry) for entry in placed["accepts"]]
+    checked = _payment_required(message)
     info = write_legal_context(h, legal_context_url)
-    for i, entry in enumerate(placed["accepts"]):
+    accepts: list[PaymentRequirements] = []
+    for i, entry in enumerate(checked["accepts"]):
         extra = entry.get("extra", {})
-        for name in PLACES["extra"].values():
+        for name in (_HASH, _LINK):
             if name in extra:
-                raise _refused("already-placed", f"PaymentRequired.accepts[{i}].extra already holds {name}")
-        entry["extra"] = {
-            **extra,
-            PLACES["extra"]["hash"]: write_hash_hex(h),
-            PLACES["extra"]["legalContextUrl"]: legal_context_url,
-        }
-    extensions = placed.get("extensions", {})
-    if PLACES["extension"] in extensions:
-        raise _refused("already-placed", f"PaymentRequired.extensions already holds {PLACES['extension']}")
-    placed["extensions"] = {
-        **extensions,
-        PLACES["extension"]: {"info": dict(info), "schema": copy.deepcopy(LEGAL_CONTEXT_SCHEMA)},
-    }
-    return placed
+                raise refused("already-placed", f"PaymentRequired.accepts[{i}].extra already holds {name}")
+        accepts.append({**entry, "extra": {**extra, _HASH: write_hash_hex(h), _LINK: legal_context_url}})
+    extensions = checked.get("extensions", {})
+    if _EXTENSION in extensions:
+        raise refused("already-placed", f"PaymentRequired.extensions already holds {_EXTENSION}")
+    placed: Extension = {"info": {**info}, "schema": copy.deepcopy(LEGAL_CONTEXT_SCHEMA)}
+    return {**checked, "accepts": accepts, "extensions": {**extensions, _EXTENSION: placed}}
 
 
 def read_payment_required(message: object) -> ReadLegalContext | None:
@@ -231,17 +219,13 @@ def read_payment_payload(message: object) -> ReadLegalContext | None:
 
 
 def _encode_header(message: object) -> str:
-    return encode_base64(canonical_json(message).encode("utf-8"))
+    return encode_base64(canonical_json(message).encode())
 
 
 def _decode_header(value: str) -> object:
-    """The message in a header value. Its JSON is read as LCP-Core's read_json reads it, so a byte-order mark at its
+    """The message in a header value. Its JSON is read as LCP-Core's `read_json` reads it, so a byte-order mark at its
     start, a whole number too large to be held exactly and a member named twice are refused."""
-    try:
-        text = decode_base64(value).decode("utf-8")
-    except UnicodeDecodeError as error:
-        raise _refused("not-json", "the header's bytes are not UTF-8") from error
-    return read_json(text)
+    return read_json(json_text(decode_base64(value), "the header"))
 
 
 def encode_payment_required_header(message: PaymentRequired) -> str:

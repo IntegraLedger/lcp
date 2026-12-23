@@ -442,13 +442,17 @@ version = "0.10.0"
 source = { editable = "." }
 dependencies = [
     { name = "eth-account" },
+    { name = "eth-keys" },
     { name = "integraledger-lcp-core" },
+    { name = "pycryptodome" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "eth-account", specifier = "==0.14.0" },
+    { name = "eth-keys", specifier = "==0.8.0" },
     { name = "integraledger-lcp-core", specifier = "==0.1.0" },
+    { name = "pycryptodome", specifier = "==3.24.1" },
 ]
 
 [[package]]

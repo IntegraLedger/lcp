@@ -1,0 +1,32 @@
+from typing import TypedDict
+
+from integraledger_lcp._shared.refusal import refused
+
+
+class ReadSignedAct(TypedDict):
+    """What a signed act says, alike on every rail."""
+
+    hash: bytes
+    """H, the hash of the ATR that the act agrees to."""
+    signer: str
+    """The account that signed, as the act names it."""
+    named: str
+    """The account the act pays."""
+    proved: bool
+    """Whether the bytes alone show that the signer's own key signed. Where they do not, the ledger alone can say who
+    may sign for that account, and nothing is claimed here."""
+
+
+class BuiltAct[Act, ToSign](TypedDict):
+    """An act not yet signed. `act` is what `encode_signed_act` takes, and `toSign` is what a key or a wallet of the
+    rail is given to sign."""
+
+    act: Act
+    toSign: ToSign
+
+
+def act_bytes(value: object) -> bytes:
+    """The bytes a signed act is read from."""
+    if not isinstance(value, bytes):
+        raise refused("wrong-type", "a signed act is read from bytes")
+    return value

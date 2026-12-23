@@ -4,6 +4,45 @@ Every release of `integraledger-lcp`, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may remove or
 rename modules and their names and change a function's arguments or answers; a patch release does not.
 
+## [Unreleased]
+
+Every rail has one shape, and every pairing another. What 0.10.0 had is there under these names:
+
+| 0.10.0 | Now |
+|---|---|
+| `build_transfer_with_authorization(domain, authorization, h)` | `build_act(terms, h)`, which gives `{"act", "toSign"}`: `toSign` is the typed data |
+| `TRANSFER_WITH_AUTHORIZATION_TYPES` | `toSign["types"]` |
+| `encode_signed_act(act)` | `encode_signed_act(act, signature)` |
+| `decode_signed_act(data)`, with the members `domain`, `message` and `signature` | The same name. The members of `message` stand beside `domain`, and `hash` is H, in bytes, in the place of `nonce` |
+| `read_signed_act(data)` | `read_signed_act(data, network)`, which gives `proved` too |
+| `domain_from_requirements(accepted)` | `domain_of(accepted)` |
+| `REQUIRED_EXTRA`, `NETWORK_NAMESPACE` | `extra_for(name, version)`, `network_of(accepted)` |
+| The types `Eip3009Domain`, `Authorization`, `TransferWithAuthorization`, `TransferWithAuthorizationTypedData` | `Domain`, `Terms`, `Act`, `TypedData` |
+
+### Changed
+
+- **On EVM, `read_signed_act` answers for a signature that is not the payer's own key's, where 0.10.0 refused it.** The
+  account can be a contract, whose signature only its ledger can judge. `proved` says whether the account's own key
+  signed. Whoever took an answer for proof must look at `proved`.
+- **The bytes of a signed act on EVM are others**: the signature stands in them whole, whatever its length, and not as
+  `v`, `r` and `s`. Bytes that 0.10.0 wrote are refused. An act in an x402 payload is what it was.
+- `encode_signed_act` on EVM writes a key's `v` of 0 or 1 as 27 or 28.
+- An act for another network than the one asked about is refused.
+- The words `high-s` and `unrecoverable` are gone, and `not-this-act`, `unsupported-signature` and `wrong-network` are
+  new.
+- `eip155:0` is the name of no network.
+- The vectors stand in a folder for each kind, `integraledger_lcp/vectors/rails/evm.json`, and in one form, which the
+  README describes.
+
+### Added
+
+- `integraledger_lcp.rails.tempo`: H as the memo of a TIP-20 `transferWithMemo`, in a Tempo Transaction.
+- `integraledger_lcp.protocols.mpp`: H and the link to the ATR in the `Payment` HTTP authentication scheme.
+- `integraledger_lcp.pairings.mpp_charge_evm` and `integraledger_lcp.pairings.mpp_charge_tempo`: MPP's `charge` by the
+  methods `evm` and `tempo`.
+- On every rail, `hash_in_place(h)` and `is_network(name)`.
+- Dependencies on `eth-keys` 0.8.0 and `pycryptodome` 3.24.1, both of which `eth-account` already brought.
+
 ## [0.10.0] - 2026-12-16
 
 The first release on PyPI. Its version is that of the TypeScript package, `@integraledger/lcp` 0.10.0, which passes the
