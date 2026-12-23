@@ -1,5 +1,4 @@
 export { NETWORKS, isNetwork, readAddress, writeAddress, type Address } from "./address.js";
-export { isSignatureOver } from "./message.js";
 export {
   COIN,
   H_PLACE,

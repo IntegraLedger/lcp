@@ -37,7 +37,8 @@ Run these before you open a pull request:
 ```sh
 cd typescript
 pnpm run build   # the boundary check, then the build
-pnpm run test    # the build, then every case of the shared vectors
+pnpm run test    # the build, the boundary check, the linter, the form, then every case of the shared vectors
+node breaks.mjs  # each refusal taken out of the source in turn, and which of them no case notices
 cd ../python
 uv run --locked python -m unittest -v test_vectors   # the build, with the boundary check, then every case of the vectors
 uv build

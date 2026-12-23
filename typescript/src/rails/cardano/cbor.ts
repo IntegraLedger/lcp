@@ -13,7 +13,7 @@ export type Cbor = { raw: Uint8Array } & (
   | { kind: "simple"; value: number }
 );
 /** The simple values this rail writes. */
-export const SIMPLE = { false: 20, true: 21, null: 22 } as const;
+export const SIMPLE = { false: 20, true: 21 } as const;
 
 const DEEPEST = 32;
 const BREAK = 0xff;
@@ -24,8 +24,8 @@ const BREAK = 0xff;
  */
 export const givesLength = ({ raw }: Cbor): boolean => ((raw[0] ?? 0) & 31) !== 31;
 
-/** The items that the bytes hold, one after the other, and nothing left over. */
-export function readCborSequence(bytes: Uint8Array): Cbor[] {
+/** The one item that the bytes hold. */
+export function readCbor(bytes: Uint8Array): Cbor {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let at = 0;
   const need = (count: number): number => {
@@ -117,17 +117,8 @@ export function readCborSequence(bytes: Uint8Array): Cbor[] {
     }
     return { kind: "integer", value: major === 0 ? n : -1n - n, raw: raw() };
   };
-  const items: Cbor[] = [];
-  while (at < bytes.length) items.push(item(0));
-  return items;
-}
-
-/** The one item that the bytes hold. */
-export function readCbor(bytes: Uint8Array): Cbor {
-  const [one, ...more] = readCborSequence(bytes);
-  if (one === undefined || more.length > 0) {
-    throw refused("bad-form", `the bytes hold ${more.length + (one === undefined ? 0 : 1)} CBOR items, not one`);
-  }
+  const one = item(0);
+  if (at < bytes.length) throw refused("bad-form", `${bytes.length - at} byte(s) stand behind the CBOR item`);
   return one;
 }
 

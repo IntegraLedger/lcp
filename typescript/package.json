@@ -127,7 +127,7 @@
   ],
   "scripts": {
     "build": "node boundaries.mjs && tsc -p .",
-    "test": "pnpm run build && node vectors.mjs && node --test vectors.check.mjs page.check.mjs",
+    "test": "node vectors.mjs && node check.mjs",
     "prepack": "node vectors.mjs"
   },
   "dependencies": {
@@ -142,10 +142,13 @@
     "@stellar/stellar-sdk": "17.5.0",
     "@types/node": "26.6.12",
     "algorand-msgpack": "1.1.0",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
     "prettier": "3.10.3",
     "ripple-address-codec": "6.0.0",
     "ripple-binary-codec": "3.0.0",
-    "typescript": "7.0.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
     "viem": "2.58.13"
   },
   "peerDependencies": {

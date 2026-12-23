@@ -4,3 +4,7 @@ strictDepBuilds: true
 
 minimumReleaseAgeExclude:
   - '@integraledger/lcp-core@0.1.0'
+
+# It fetches its program again where that is missing, and it is not.
+allowBuilds:
+  esbuild: false
