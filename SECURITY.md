@@ -28,7 +28,8 @@ messages. A vulnerability is anything that breaks it:
   was given, or carries it somewhere other than the place the unit names;
 - a function that reads H, a link, a signer or a named account back giving one that the bytes or the message do not
   hold;
-- a read that accepts a message whose places disagree, or a signed act whose signature does not recover to its signer;
+- a read that accepts a message whose places disagree, or one that says `proved` of an act that its signer's own key did not
+  sign;
 - two different byte forms accepted for one signed act, or one header value read two ways;
 - a crafted input that makes a function use unbounded memory or time, or fail other than by the refusal the vectors
   name.

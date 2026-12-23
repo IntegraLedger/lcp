@@ -18,7 +18,8 @@ export const PAYLOAD_TYPE = "authorization";
 
 /**
  * What an act is for, by the number that a challenge's id has for it. A charge that carries H is itself the proof of
- * the agreement. Where a sale is paid by something that carries none, an agreement for zero lands first.
+ * the agreement. Where a sale is paid by something that carries none, an agreement for zero lands first. The numbers say
+ * nothing but which of the two it is, and never change: nonces that stand on ledgers are made with them.
  */
 export const POSITIONS = { charge: 0, agreement: 16 } as const;
 export type Role = keyof typeof POSITIONS;

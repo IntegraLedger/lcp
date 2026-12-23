@@ -29,7 +29,7 @@ them all.
 | `encodeSignedAct(act, signature)` | The signed payment's bytes |
 | `decodeSignedAct(bytes)` | What those bytes say of the payment. No signature is checked |
 | `readSignedAct(bytes, network)` | `{ hash, signer, named, proved }`: H, the account that the act names as its signer, the account paid, and whether the bytes alone prove that this signer's own key signed |
-| `isNetwork(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name can be one of this ledger's networks |
+| `isNetwork(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name can be one of this ledger's networks. On `cardano` they are the names that x402 uses, such as `cardano:mainnet` |
 
 | `rails/` | Install beside | Where H goes | What the key signs: `toSign` |
 |---|---|---|---|
@@ -47,6 +47,10 @@ member by a name that the ledger's terms have not is passed over. On `solana`, `
 accounts, which `tokenAccountOf(owner, mint)` gives, and never wallets; and an act is exactly a compute limit and a
 compute price, then one `transferChecked`, then one memo. On `cardano`, `signers` and `named` are lists. On `evm` and
 `tempo`, addresses come back in lower case.
+
+Where a signature by itself does not give whose it is, the ledger's own rule for one is there too, for a message that is
+no payment, such as a proof that its sender holds the key: `isSignatureOver(message, by, signature)` on `solana`,
+`stellar`, `algorand` and `xrpl`, where `by` is the key itself, and `isSignedBy(key, message, signatures)` on `hedera`.
 
 ## The buyer's side: before you sign
 
