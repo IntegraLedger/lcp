@@ -2,8 +2,8 @@
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3";
 import { fromHex, toHex } from "./bytes.js";
-import { string } from "./members.js";
-import { refused } from "./refusal.js";
+import { isWritten, string, uint } from "./members.js";
+import { refused, shown } from "./refusal.js";
 
 export type Hex = `0x${string}`;
 
@@ -12,22 +12,34 @@ export const bytesOf = (hex: Hex): Uint8Array => fromHex(hex.slice(2));
 
 /** Whole bytes as 0x-prefixed hex digits, given in lower case: so many of them, or one at the least. */
 export function hexIn(value: unknown, path: string, length?: number): Hex {
-  const text = string(value, path).toLowerCase();
-  if (!/^0x([0-9a-f]{2})+$/.test(text) || (length !== undefined && text.length !== 2 + 2 * length)) {
+  const text = string(value, path);
+  if (
+    !/^0x[0-9a-fA-F]+$/.test(text) ||
+    text.length % 2 !== 0 ||
+    (length !== undefined && text.length !== 2 + 2 * length)
+  ) {
     throw refused("bad-form", `${path} is not ${length ?? "whole"} bytes of 0x-prefixed hex`);
   }
-  return text as Hex;
+  return text.toLowerCase() as Hex;
 }
 
 /** An account's address, in lower case. */
 export const address = (value: unknown, path: string): Hex => hexIn(value, path, 20);
 
-/** The network's number in its CAIP-2 name. */
-export function chainIn(network: string): bigint | undefined {
-  const [, number] = /^eip155:([1-9][0-9]*)$/.exec(network) ?? [];
-  return number === undefined ? undefined : BigInt(number);
-}
+/** The network's number in its CAIP-2 name, which has 32 digits at the most. */
+const NETWORK = /^eip155:([1-9][0-9]{0,31})$/;
+export const chainIn = (network: string): bigint | undefined =>
+  isWritten(network, NETWORK) ? BigInt(network.slice(network.indexOf(":") + 1)) : undefined;
 export const isNetwork = (name: string): boolean => chainIn(name) !== undefined;
+
+/** The network's number as MPP's methods write it, which is a number of JSON: so one that JSON holds exactly. */
+export function chainNumber(network: unknown): number {
+  const chain = chainIn(string(network, "the network"));
+  if (chain === undefined) {
+    throw refused("not-this-pairing", `${shown(network)} is not a network of this pairing`);
+  }
+  return Number(uint(chain, 53, "the network's number"));
+}
 
 const SIGNATURE_LENGTH = 65;
 

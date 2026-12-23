@@ -9,6 +9,7 @@ export {
   hashInPlace,
   isToken,
   readSignedAct,
+  readWitnessSet,
   type Holds,
   type Output,
   type ReadSignedAct,

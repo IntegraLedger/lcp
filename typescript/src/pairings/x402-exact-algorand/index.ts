@@ -5,8 +5,8 @@ import type { PaymentRequirements } from "../../protocols/x402/index.js";
 import { decodeSignedAct, isNetwork } from "../../rails/algorand/index.js";
 import { networkAccepted } from "../../shared/accepted.js";
 import { joined, toHex } from "../../shared/bytes.js";
-import { object, string } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { list, object, string } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /** The x402 scheme this pairing joins. */
 export const SCHEME = "exact";
@@ -25,10 +25,7 @@ export function networkOf(accepted: PaymentRequirements): string {
 }
 
 /** `PaymentPayload.payload`: each transaction of the group by itself, and which of them pays. */
-export interface ExactAlgorandPayload {
-  paymentGroup: string[];
-  paymentIndex: number;
-}
+export type ExactAlgorandPayload = { paymentGroup: string[]; paymentIndex: number };
 
 // A transaction that is not signed yet stands in the act as a map of one member, "txn", and in the payload by itself.
 const UNSIGNED = Uint8Array.of(0x81, 0xa3, 0x74, 0x78, 0x6e);
@@ -52,18 +49,15 @@ export function payloadFromSignedAct(signedAct: Uint8Array): ExactAlgorandPayloa
 /** A signed act's bytes, from `PaymentPayload.payload`. */
 export function signedActFromPayload(payload: unknown): Uint8Array {
   const { paymentGroup, paymentIndex } = object(payload, "payload");
-  if (!Array.isArray(paymentGroup)) {
-    throw refused("wrong-type", "payload.paymentGroup is not a list");
-  }
   const bytes = joined(
-    paymentGroup.map((each, i) => {
+    list(paymentGroup, "payload.paymentGroup").map((each, i) => {
       const member = decodeBase64(string(each, `payload.paymentGroup[${i}]`));
       return MEMBER.test(toHex(member.subarray(0, 6))) ? member : joined([UNSIGNED, member]);
     }),
   );
   const { place } = decodeSignedAct(bytes);
   if (paymentIndex !== place) {
-    throw refused("disagree", `payload.paymentIndex is ${String(paymentIndex)}, and the transfer stands at ${place}`);
+    throw refused("disagree", `payload.paymentIndex is ${shown(paymentIndex)}, and the transfer stands at ${place}`);
   }
   return bytes;
 }

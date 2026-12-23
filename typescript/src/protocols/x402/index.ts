@@ -12,7 +12,7 @@ import {
 } from "@integraledger/lcp-core";
 import type { ReadLegalContext } from "../../shared/legal-context.js";
 import { object, string } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { jsonText } from "../../shared/text.js";
 
 export type { ReadLegalContext };
@@ -86,7 +86,7 @@ type JsonObject = Record<string, unknown>;
 
 function version(message: JsonObject, path: string): void {
   if (message["x402Version"] !== X402_VERSION) {
-    throw refused("wrong-version", `${path}.x402Version is ${String(message["x402Version"])}, not ${X402_VERSION}`);
+    throw refused("wrong-version", `${path}.x402Version is ${shown(message["x402Version"])}, not ${X402_VERSION}`);
   }
 }
 

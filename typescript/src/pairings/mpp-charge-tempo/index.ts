@@ -1,11 +1,12 @@
 // MPP's `charge` by the method `tempo`, in pull mode: the buyer signs a transaction, and the seller's side sends it.
-import { writeHashHex } from "@integraledger/lcp-core";
+import { readHashHex, writeHashHex } from "@integraledger/lcp-core";
 import { fromRlp, toRlp } from "viem";
 import type { Credential } from "../../protocols/mpp/index.js";
-import { decodeSignedAct, isNetwork, type Hex } from "../../rails/tempo/index.js";
-import { bytesOf, hexIn, hexOf } from "../../shared/ethereum.js";
-import { object, string, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { decodeSignedAct, type Hex } from "../../rails/tempo/index.js";
+import { detailsOf, placeOfHash } from "../../shared/charge.js";
+import { bytesOf, chainNumber, hexIn, hexOf } from "../../shared/ethereum.js";
+import { isWritten, list, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /** The Payment method and intent this pairing joins. */
 export const METHOD = "tempo";
@@ -17,7 +18,7 @@ export const PAYLOAD_TYPE = "transaction";
 /**
  * The method's one mode in which a request can set the memo: the buyer hands its transaction over, and sends nothing.
  */
-const MODES = ["pull"];
+const MODE = "pull";
 
 /** What a charge asks for. */
 export interface ChargeTerms {
@@ -35,33 +36,42 @@ export interface ChargeTerms {
 
 /** The request of a charge that carries H, as the memo that a client of this method puts in its transfer. */
 export function requestFor(terms: ChargeTerms, h: Uint8Array): Record<string, unknown> {
+  object(terms, "the terms");
   const { amount, currency, recipient, network, feePayer } = terms;
-  if (!isNetwork(string(network, "the network"))) {
-    throw refused("not-this-pairing", `${network} is not a network of this pairing`);
+  if (typeof feePayer !== "boolean") {
+    throw refused("wrong-type", "feePayer is not true or false");
   }
-  const chainId = Number(network.slice(network.indexOf(":") + 1));
   const methodDetails = {
-    chainId,
+    chainId: chainNumber(network),
     ...(feePayer ? { feePayer } : {}),
     memo: writeHashHex(h),
-    supportedModes: [...MODES],
+    supportedModes: [MODE],
   };
-  return { amount, currency, recipient, methodDetails };
+  const request = { amount, currency, recipient, methodDetails };
+  termsOf(request);
+  return request;
 }
 
-/** What a charge's request asks for. */
-export function termsOf(request: Record<string, unknown>): ChargeTerms {
-  const details = object(request["methodDetails"], "request.methodDetails");
-  const network = `eip155:${uint(details["chainId"], 53, "request.methodDetails.chainId")}`;
-  if (!isNetwork(network)) {
-    throw refused("not-this-pairing", `${network} is not a network of this pairing`);
+/**
+ * What a charge's request asks for, and the H that a client of this method signs when it pays: that of the memo. The
+ * challenge names an H too (`readChallenge`). A buyer sees that the two are one.
+ */
+export function termsOf(request: Record<string, unknown>): ChargeTerms & { hash: Uint8Array } {
+  const details = detailsOf(request);
+  const memo = placeOfHash(details["memo"], "request.methodDetails.memo");
+  const [mode, ...more] = list(details["supportedModes"], "request.methodDetails.supportedModes");
+  if (mode !== MODE || more.length > 0) {
+    throw refused("not-this-pairing", `request.methodDetails.supportedModes is not ${MODE} alone`);
   }
+  const network = `eip155:${uint(details["chainId"], 53, "request.methodDetails.chainId")}`;
+  chainNumber(network);
   return {
     amount: string(request["amount"], "request.amount"),
     currency: string(request["currency"], "request.currency"),
     recipient: string(request["recipient"], "request.recipient"),
     network,
     feePayer: details["feePayer"] === true,
+    hash: readHashHex(string(memo, "request.methodDetails.memo")),
   };
 }
 
@@ -73,13 +83,13 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYL
 
 /**
  * A signed act's bytes, from a credential's `payload`. A client may send a transaction that asks for a fee payer in the
- * form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place. It
- * is given in the rail's own form, whichever was sent.
+ * form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place. That
+ * address is dropped, for the signature says whose the act is. It is given in the rail's own form, whichever was sent.
  */
 export function signedActFromPayload(payload: Credential["payload"]): Uint8Array {
   const { type, signature, hash } = object(payload, "payload");
   if (type !== PAYLOAD_TYPE) {
-    throw refused("not-this-pairing", `payload.type is ${String(type)}, not ${PAYLOAD_TYPE}`);
+    throw refused("not-this-pairing", `payload.type is ${shown(type)}, not ${PAYLOAD_TYPE}`);
   }
   if (hash !== undefined) {
     throw refused("bad-form", "payload holds a transaction, and a hash as if the buyer had sent it");
@@ -90,6 +100,7 @@ export function signedActFromPayload(payload: Credential["payload"]): Uint8Array
 }
 
 const [FEE_PAYERS_FORM, FEE_PAYERS_PLACE] = ["0x78", 11];
+const ADDRESS = /^0x[0-9a-f]{40}$/;
 
 function asTheRailWrites(sent: Hex): Hex {
   if (!sent.startsWith(FEE_PAYERS_FORM)) {
@@ -101,7 +112,7 @@ function asTheRailWrites(sent: Hex): Hex {
   } catch (error) {
     throw refused("bad-form", "payload.signature is not a transaction in the form that a fee payer signs", error);
   }
-  if (typeof fields === "string" || typeof fields[FEE_PAYERS_PLACE] !== "string") {
+  if (typeof fields === "string" || !isWritten(fields[FEE_PAYERS_PLACE], ADDRESS)) {
     throw refused("bad-form", "payload.signature does not name its sender in the fee payer's place");
   }
   return `0x76${toRlp(fields.map((field, at) => (at === FEE_PAYERS_PLACE ? "0x00" : field))).slice(2)}`;

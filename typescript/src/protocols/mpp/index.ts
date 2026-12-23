@@ -10,7 +10,7 @@ import {
 } from "@integraledger/lcp-core";
 import type { ReadLegalContext } from "../../shared/legal-context.js";
 import { object, string } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { jsonText } from "../../shared/text.js";
 
 export type { ReadLegalContext };
@@ -130,10 +130,10 @@ function challenge(value: unknown, path: string): Challenge {
     throw refused("bad-form", `${path}.id is empty`);
   }
   if (!METHOD_FORM.test(checked["method"] as string)) {
-    throw refused("bad-form", `${path}.method is not lowercase ASCII letters: ${String(checked["method"])}`);
+    throw refused("bad-form", `${path}.method is not lowercase ASCII letters: ${shown(checked["method"])}`);
   }
   if (!INTENT_FORM.test(checked["intent"] as string)) {
-    throw refused("bad-form", `${path}.intent is not ASCII letters, digits and hyphens: ${String(checked["intent"])}`);
+    throw refused("bad-form", `${path}.intent is not ASCII letters, digits and hyphens: ${shown(checked["intent"])}`);
   }
   object(decodeCanonical(checked["request"], `${path}.request`), `${path}.request`);
   if (checked["opaque"] !== undefined) {
@@ -143,10 +143,7 @@ function challenge(value: unknown, path: string): Challenge {
     dateTime(checked["expires"], `${path}.expires`);
   }
   if (checked["header"] !== undefined && checked["header"] !== HEADERS.alternateCredential) {
-    throw refused(
-      "bad-form",
-      `${path}.header is not ${HEADERS.alternateCredential}: ${JSON.stringify(checked["header"])}`,
-    );
+    throw refused("bad-form", `${path}.header is not ${HEADERS.alternateCredential}: ${shown(checked["header"])}`);
   }
   return checked as unknown as Challenge;
 }

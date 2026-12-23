@@ -1,5 +1,5 @@
-// CBOR (RFC 8949) as this rail writes it. What is read keeps its own bytes, since the ledger hashes the bytes a signer
-// wrote and not a form of them: to write them anew could change what was signed.
+// CBOR (RFC 8949) as this rail writes it. What is read keeps its own bytes, as a view of those it was read from, since
+// the ledger hashes the bytes a signer wrote and not a form of them: to write them anew could change what was signed.
 import { joined } from "../../shared/bytes.js";
 import { refused } from "../../shared/refusal.js";
 
@@ -86,7 +86,7 @@ export function readCborSequence(bytes: Uint8Array): Cbor[] {
     const from = at;
     const first = view.getUint8(need(1));
     const [major, info] = [first >> 5, first & 31];
-    const raw = (): Uint8Array => bytes.slice(from, at);
+    const raw = (): Uint8Array => bytes.subarray(from, at);
     if (major === 7) {
       if (info > 23) {
         throw refused("bad-form", "the CBOR holds a fraction, a simple value in two bytes, or an end of nothing");
@@ -163,7 +163,7 @@ export type Writable =
   | { tag: bigint; item: Writable }
   | { raw: Uint8Array };
 
-/** A value as CBOR, each number and each length in as few bytes as hold it. */
+/** A value as CBOR, each number and each length in as few bytes as hold it. A number has 64 bits at the most. */
 export function writeCbor(value: Writable): Uint8Array {
   const headed = (major: number, count: bigint, body: Uint8Array[] = []): Uint8Array => {
     const [info, length] =

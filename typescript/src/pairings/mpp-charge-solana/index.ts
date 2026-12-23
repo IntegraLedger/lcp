@@ -1,9 +1,10 @@
 // MPP's `charge` by the method `solana`: the buyer signs a transfer whose fee the seller's side pays.
-import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
+import { decodeBase64, decodeBase64Url, encodeBase64, readHashBytes } from "@integraledger/lcp-core";
 import type { Credential } from "../../protocols/mpp/index.js";
-import { PROGRAMS, hashInPlace } from "../../rails/solana/index.js";
-import { object, string, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { PROGRAMS, decodeSignedAct, hashInPlace } from "../../rails/solana/index.js";
+import { detailsOf, placeOfHash } from "../../shared/charge.js";
+import { isNamed, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /** The Payment method and intent this pairing joins. */
 export const METHOD = "solana";
@@ -38,10 +39,11 @@ export interface ChargeTerms {
  * memo, so that H is in what the buyer signs.
  */
 export function requestFor(terms: ChargeTerms, h: Uint8Array): Record<string, unknown> {
+  object(terms, "the terms");
   const { amount, currency, recipient, network, feePayer, decimals } = terms;
-  const word = NETWORKS[network];
+  const word = isNamed(network, NETWORKS) ? NETWORKS[network] : undefined;
   if (word === undefined) {
-    throw refused("not-this-pairing", `the method has no word for the network ${network}`);
+    throw refused("not-this-pairing", `the method has no word for the network ${shown(network)}`);
   }
   const methodDetails = {
     decimals,
@@ -50,12 +52,23 @@ export function requestFor(terms: ChargeTerms, h: Uint8Array): Record<string, un
     network: word,
     tokenProgram: PROGRAMS.token,
   };
-  return { amount, currency, recipient, externalId: hashInPlace(h), methodDetails };
+  const request = { amount, currency, recipient, externalId: hashInPlace(h), methodDetails };
+  termsOf(request);
+  return request;
 }
 
-/** What a charge's request asks for. */
-export function termsOf(request: Record<string, unknown>): ChargeTerms {
-  const details = object(request["methodDetails"], "request.methodDetails");
+/**
+ * What a charge's request asks for, and the H that a client of this method signs when it pays: that of `externalId`.
+ * The challenge names an H too (`readChallenge`). A buyer sees that the two are one. A charge whose fee the buyer is to
+ * pay, or whose token is of another program, is no act's.
+ */
+export function termsOf(request: Record<string, unknown>): ChargeTerms & { hash: Uint8Array } {
+  const details = detailsOf(request);
+  const memo = placeOfHash(request["externalId"], "request.externalId");
+  const { feePayer, tokenProgram = PROGRAMS.token } = details;
+  if (feePayer !== true || tokenProgram !== PROGRAMS.token) {
+    throw refused("not-this-pairing", "the request is of a fee that the buyer pays, or of another program's token");
+  }
   const word = string(details["network"], "request.methodDetails.network");
   const network = Object.keys(NETWORKS).find((name) => NETWORKS[name] === word);
   if (network === undefined) {
@@ -68,11 +81,13 @@ export function termsOf(request: Record<string, unknown>): ChargeTerms {
     network,
     feePayer: string(details["feePayerKey"], "request.methodDetails.feePayerKey"),
     decimals: Number(uint(details["decimals"], 8, "request.methodDetails.decimals")),
+    hash: readHashBytes(decodeBase64Url(string(memo, "request.externalId"))),
   };
 }
 
 /** A credential's `payload` with a signed act in it. */
 export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYLOAD_TYPE; transaction: string } {
+  decodeSignedAct(signedAct);
   return { type: PAYLOAD_TYPE, transaction: encodeBase64(signedAct) };
 }
 
@@ -80,7 +95,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYL
 export function signedActFromPayload(payload: Credential["payload"]): Uint8Array {
   const { type, transaction } = object(payload, "payload");
   if (type !== PAYLOAD_TYPE) {
-    throw refused("not-this-pairing", `payload.type is ${String(type)}, not ${PAYLOAD_TYPE}`);
+    throw refused("not-this-pairing", `payload.type is ${shown(type)}, not ${PAYLOAD_TYPE}`);
   }
   return decodeBase64(string(transaction, "payload.transaction"));
 }

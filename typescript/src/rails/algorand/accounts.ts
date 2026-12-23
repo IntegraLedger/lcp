@@ -4,7 +4,7 @@ import { sha512_256 } from "@noble/hashes/sha2";
 import { base32nopad } from "@scure/base";
 import { encodeBase64Url } from "@integraledger/lcp-core";
 import { joined } from "../../shared/bytes.js";
-import { string } from "../../shared/members.js";
+import { bytes, isWritten, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 const KEY = 32;
@@ -12,25 +12,26 @@ const CHECK = 4;
 
 /** The address of an account: its 32 bytes, which are its key, and the last four of their hash, in base32. */
 export function addressOf(publicKey: Uint8Array): string {
+  bytes(publicKey, "the key", KEY);
   return base32nopad.encode(joined([publicKey, sha512_256(publicKey).subarray(-CHECK)]));
 }
 
 /** The 32 bytes of an address, which has one written form. */
 export function accountIn(address: unknown, path: string): Uint8Array {
   const written = string(address, path);
-  let bytes: Uint8Array | undefined;
+  let decoded: Uint8Array | undefined;
   try {
-    bytes = base32nopad.decode(written);
+    decoded = base32nopad.decode(written);
   } catch {
     // It is not base32.
   }
-  if (bytes?.length !== KEY + CHECK || addressOf(bytes.subarray(0, KEY)) !== written) {
+  if (decoded?.length !== KEY + CHECK || addressOf(decoded.subarray(0, KEY)) !== written) {
     throw refused(
       "bad-form",
       `${path} is not an address: 32 bytes and their check, in 58 letters and digits: ${written}`,
     );
   }
-  return bytes.slice(0, KEY);
+  return decoded.slice(0, KEY);
 }
 
 /** Whether this is an account's address. */
@@ -51,7 +52,7 @@ export function networkOf(genesisHash: Uint8Array): string {
 
 /** Whether this is the CAIP-2 name of a network of this rail. */
 export function isNetwork(name: string): boolean {
-  return /^algorand:[A-Za-z0-9_-]{32}$/.test(name);
+  return isWritten(name, /^algorand:[A-Za-z0-9_-]{32}$/);
 }
 
 /**
@@ -60,6 +61,8 @@ export function isNetwork(name: string): boolean {
  * are multiplied by eight.
  */
 export function isSignatureOver(message: Uint8Array, address: string, signature: Uint8Array): boolean {
+  bytes(message, "the message");
+  bytes(signature, "the signature");
   try {
     return ed25519.verify(signature, message, accountIn(address, "the address"), { zip215: false });
   } catch {

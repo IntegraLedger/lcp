@@ -1,5 +1,5 @@
 import { object, string } from "./members.js";
-import { refused } from "./refusal.js";
+import { refused, shown } from "./refusal.js";
 
 /**
  * The network that a buyer's accepted requirements name, where they are of this scheme and of one of a rail's networks.
@@ -14,7 +14,7 @@ export function networkAccepted(
 ): string {
   const members = object(accepted, "accepted");
   if (members["scheme"] !== scheme) {
-    throw refused("not-this-pairing", `accepted.scheme is ${JSON.stringify(members["scheme"])}, not ${scheme}`);
+    throw refused("not-this-pairing", `accepted.scheme is ${shown(members["scheme"])}, not ${scheme}`);
   }
   const network = string(members["network"], "accepted.network");
   if (!isNetwork(network)) {
@@ -25,7 +25,7 @@ export function networkAccepted(
   if (methods !== undefined && method !== undefined && !methods.some((each) => each === method)) {
     throw refused(
       "not-this-pairing",
-      `accepted.extra.assetTransferMethod is ${JSON.stringify(method)}, not ${methods.join(" or ")}`,
+      `accepted.extra.assetTransferMethod is ${shown(method)}, not ${methods.join(" or ")}`,
     );
   }
   return network;

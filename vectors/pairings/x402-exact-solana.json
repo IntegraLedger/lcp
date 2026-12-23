@@ -61,6 +61,81 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements that name an H by a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "atrHash": 7
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose extra members are a list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": []
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose network is a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": 7,
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements that name a way of transfer, of which the scheme has none here",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "assetTransferMethod": "default"
+          }
+        }
+      ],
+      "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
       "name": "requirements of another rail's",
       "function": "networkOf",
       "input": [
@@ -78,6 +153,65 @@
         }
       ],
       "refusal": "not-this-pairing"
+    },
+    {
+      "name": "the network accepted, where the memo is the H that is named",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "atrHash": "0x7dfa46ca3ee9ff3f47bfba530bcf38ede1d5ef65770f0021c736f17f2e56c26f"
+          }
+        }
+      ],
+      "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
+      "name": "requirements that name one H, and have a client sign another",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "atrHash": "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        }
+      ],
+      "refusal": "disagree"
+    },
+    {
+      "name": "requirements that name an H, and have a client sign none",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "atrHash": "0x7dfa46ca3ee9ff3f47bfba530bcf38ede1d5ef65770f0021c736f17f2e56c26f"
+          }
+        }
+      ],
+      "refusal": "disagree"
     },
     {
       "name": "requirements that are none",
@@ -136,6 +270,24 @@
         }
       ],
       "refusal": "bad-form"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload of what is no act",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "090909"
+        }
+      ],
+      "refusal": "not-this-act"
     }
   ]
 }

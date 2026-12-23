@@ -6,8 +6,8 @@ import { IntMode, decodeMulti, encode } from "algorand-msgpack";
 import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { joined, sameBytes } from "../../shared/bytes.js";
-import { decimal, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, decimal, object, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { accountIn, addressOf, isNetwork, isSignatureOver, networkOf } from "./accounts.js";
 
 /**
@@ -58,16 +58,35 @@ export interface SignedAct extends Terms {
 
 type Fields = Record<string, unknown>;
 const written = (value: unknown): Uint8Array => encode(value, { sortKeys: true });
-function read(bytes: Uint8Array): unknown[] {
+// The transfer, and the transaction that pays its fee.
+const MOST = 2;
+// The maps that the bytes hold, in the one form in which the ledger writes them, and none is read past what an act has.
+// An act holds no list, and the library would make room for as many items as one says it has.
+function read(bytes: Uint8Array): (Fields & { txn: Fields })[] {
+  const members: (Fields & { txn: Fields })[] = [];
+  let again: Uint8Array;
   try {
-    return [...decodeMulti(bytes, { intMode: IntMode.BIGINT })];
+    for (const member of decodeMulti(bytes, { intMode: IntMode.BIGINT, maxArrayLength: 0 })) {
+      if (!holdsOne(member)) break;
+      members.push(member);
+      if (members.length > MOST) break;
+    }
+    again = joined(members.map(written));
   } catch (error) {
     throw refused("bad-form", "the bytes are not transactions", error);
   }
+  if (members.length > MOST) {
+    throw refused("not-this-act", `an act is ${MOST} transactions at the most, and these are more`);
+  }
+  if (!sameBytes(again, bytes)) {
+    throw refused("bad-form", "the bytes are not transactions as the ledger writes them");
+  }
+  return members;
 }
 
 const isObject = (value: unknown): value is Fields =>
   typeof value === "object" && value !== null && !Array.isArray(value) && !(value instanceof Uint8Array);
+const holdsOne = (value: unknown): value is Fields & { txn: Fields } => isObject(value) && isObject(value["txn"]);
 
 // What a field holds. The ledger never writes one that holds nothing, and names a transaction as if it were not there.
 type Holds = (value: unknown) => boolean;
@@ -132,7 +151,7 @@ function groupOf(transactions: Fields[]): Uint8Array {
 
 const roundIn = (value: unknown): number => {
   if (!Number.isSafeInteger(Number(value))) {
-    throw refused("bad-form", `${String(value)} is no round`);
+    throw refused("bad-form", `${shown(value)} is no round`);
   }
   return Number(value);
 };
@@ -142,6 +161,7 @@ const roundIn = (value: unknown): number => {
  * what the buyer's key signs. Where another account pays the fee, its transaction moves nothing and stands first.
  */
 export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+  object(terms, "the terms");
   const { genesisHash, from, to, asset, amount, firstRound, lastRound, fee, feePayer } = terms;
   const [first, last] = [uint(firstRound, 53, "firstRound"), uint(lastRound, 53, "lastRound")];
   const each = { fv: first, lv: last, gh: writeHashBytes(genesisHash) };
@@ -158,6 +178,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
   };
   const transactions: Fields[] = [transfer];
   if (feePayer !== undefined) {
+    object(feePayer, "feePayer");
     const payer = accountIn(feePayer.address, "feePayer.address");
     const paid = uint(feePayer.fee, 64, "feePayer.fee");
     transactions.unshift({ ...each, type: "pay", snd: payer, rcv: payer, ...(paid === 0n ? {} : { fee: paid }) });
@@ -177,41 +198,34 @@ const NOTHING_SIGNED = new Uint8Array(64).fill(1);
  * where the buyer has let another account's key sign for its own.
  */
 export function encodeSignedAct(act: Uint8Array, signature: Uint8Array, signedBy?: string): Uint8Array {
-  const members = read(actBytes(act)).filter(isObject);
+  const members = read(actBytes(act));
+  const sig = bytes(signature, "the signature", 64);
   const signer = signedBy === undefined ? {} : { sgnr: accountIn(signedBy, "signedBy") };
-  const bytes = joined(
-    members.map(({ txn }) =>
-      written(isObject(txn) && txn["type"] === H_PLACE.transaction ? { ...signer, sig: signature, txn } : { txn }),
-    ),
+  const signed = joined(
+    members.map(({ txn }) => written(txn["type"] === H_PLACE.transaction ? { ...signer, sig, txn } : { txn })),
   );
-  decodeSignedAct(bytes);
-  return bytes;
+  decodeSignedAct(signed);
+  return signed;
 }
 
 /**
- * All that a signed act's bytes say: the signed transactions of one group, one after the other as a node takes them,
- * that of the fee's payer without a signature; or the transfer alone. No signature is checked. It does one thing: an
- * amount of one asset goes from the account that signs, or that lets another key sign for it, to another account. So
- * the transfer closes nothing, gives no authority away and takes from no third account; it is signed by one key, and by
- * no program; and its group holds nothing beside it but a transaction that moves nothing and pays the fee. Anything
- * else is refused. So are bytes that the ledger would write in another way.
+ * What a signed act's bytes say of the payment: the signed transactions of one group, one after the other as a node
+ * takes them, that of the fee's payer without a signature; or the transfer alone. No signature is checked. It does one
+ * thing: an amount of one asset goes from the account that signs, or that lets another key sign for it, to another
+ * account. So the transfer closes nothing, gives no authority away and takes from no third account; it is signed by one
+ * key, and by no program; and its group holds nothing beside it but a transaction that moves nothing and pays the fee.
+ * Anything else is refused. So are bytes that the ledger would write in another way. What stands in the transfer's
+ * note, and the network's own word for itself, are not given.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
-  actBytes(bytes);
-  const members = read(bytes);
-  if (
-    !members.every((member): member is Fields => isObject(member) && isObject(member["txn"])) ||
-    !sameBytes(joined(members.map(written)), bytes)
-  ) {
-    throw refused("bad-form", "the bytes are not signed transactions as the ledger writes them");
-  }
-  const transactions = members.map((member) => member["txn"] as Fields);
+  const members = read(actBytes(bytes));
+  const transactions = members.map(({ txn }) => txn);
   const place = transactions.findIndex(({ type }) => type === H_PLACE.transaction);
   const [transfer, signed] = [transactions[place], members[place]];
-  if (transfer === undefined || signed === undefined || members.length > 2) {
+  if (transfer === undefined || signed === undefined) {
     throw refused(
       "not-this-act",
-      `the act is one transfer of an asset, alone or beside one transaction that pays the fee, and these are ${transactions.map(({ type }) => String(type)).join(", ") || "none"}`,
+      `the act is one transfer of an asset, alone or beside one transaction that pays the fee, and these are ${transactions.map(({ type }) => shown(type)).join(", ") || "none"}`,
     );
   }
   if (transfer[H_PLACE.field] === undefined) {
@@ -249,7 +263,7 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
     genesisHash: transfer["gh"] as Uint8Array,
     from,
     to,
-    asset: String(transfer["xaid"]),
+    asset: (transfer["xaid"] as bigint).toString(),
     amount: transfer["aamt"] as bigint,
     // The rounds that all its transactions have in common.
     firstRound: Math.max(...transactions.map(({ fv }) => roundIn(fv))),

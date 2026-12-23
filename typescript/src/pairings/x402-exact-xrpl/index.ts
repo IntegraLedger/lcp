@@ -1,5 +1,5 @@
 // x402's `exact` scheme on the XRP Ledger: the buyer makes the whole Payment and pays its fee.
-import { isNetwork, type Amount } from "../../rails/xrpl/index.js";
+import { decodeSignedAct, isNetwork, type Amount } from "../../rails/xrpl/index.js";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
 import { networkAccepted } from "../../shared/accepted.js";
 import { fromHex, toHex } from "../../shared/bytes.js";
@@ -47,21 +47,24 @@ export function networkOf(accepted: PaymentRequirements): string {
  * The amount that accepted requirements ask for, as an act of this rail has it. Where it is of a currency that an
  * account issues, the scheme wants the act's `sendMax` too, in the same currency, and where it is XRP none.
  */
-export function amountOf({ asset, amount, extra }: PaymentRequirements): Amount {
+export function amountOf(accepted: PaymentRequirements): Amount {
+  object(accepted, "accepted");
+  const [asset, amount] = [string(accepted.asset, "accepted.asset"), string(accepted.amount, "accepted.amount")];
   return asset === "XRP"
     ? amount
-    : { currency: asset, issuer: string(extra?.["issuer"], "accepted.extra.issuer"), value: amount };
+    : { currency: asset, issuer: string(accepted.extra?.["issuer"], "accepted.extra.issuer"), value: amount };
 }
 
 /** `PaymentPayload.payload` with a signed act in it. */
 export function payloadFromSignedAct(signedAct: Uint8Array): { signedTxBlob: string } {
+  decodeSignedAct(signedAct);
   return { signedTxBlob: toHex(signedAct).toUpperCase() };
 }
 
 /** A signed act's bytes, from `PaymentPayload.payload`: the buyer's whole transaction, as it is to be sent. */
 export function signedActFromPayload(payload: unknown): Uint8Array {
   const digits = string(object(payload, "payload")["signedTxBlob"], "payload.signedTxBlob");
-  if (!/^([0-9a-f]{2})+$/i.test(digits)) {
+  if (!/^[0-9a-f]+$/i.test(digits) || digits.length % 2 !== 0) {
     throw refused("bad-form", "payload.signedTxBlob is not a string of hexadecimal digits, two for each byte");
   }
   return fromHex(digits);

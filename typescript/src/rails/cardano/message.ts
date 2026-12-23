@@ -2,6 +2,7 @@
 import { ed25519 } from "@noble/curves/ed25519.js";
 import { blake2b } from "@noble/hashes/blake2.js";
 import { sameBytes, toHex } from "../../shared/bytes.js";
+import { bytes } from "../../shared/members.js";
 import { readAddress } from "./address.js";
 import { SIMPLE, membersOf, readCbor, readCborSequence, writeCbor, type Cbor } from "./cbor.js";
 
@@ -20,6 +21,8 @@ function isNumber(members: Map<bigint | string, Cbor>, key: bigint, value: bigin
  */
 export function isSignatureOver(message: Uint8Array, address: string, signature: Uint8Array): boolean {
   const { payment } = readAddress(address);
+  bytes(message, "the message");
+  bytes(signature, "the signature");
   let given: Cbor[];
   try {
     given = readCborSequence(signature);

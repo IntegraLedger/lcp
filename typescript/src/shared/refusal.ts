@@ -33,3 +33,14 @@ export type Refusal =
 export function refused(code: Refusal, message: string, cause?: unknown): Error {
   return Object.assign(new Error(message, cause === undefined ? undefined : { cause }), { code });
 }
+
+/**
+ * A value as a refusal's message shows it: a plain one as it is, and of any other only its kind. What a stranger sent
+ * is never asked to write itself: it can fail at that.
+ */
+export function shown(value: unknown): string {
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "symbol" || typeof value === "function") return `a ${typeof value}`;
+  if (typeof value !== "object" || value === null) return `${value as number}`;
+  return Array.isArray(value) ? "a list" : "an object";
+}

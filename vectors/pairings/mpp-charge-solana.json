@@ -78,7 +78,36 @@
       "refusal": "not-this-pairing"
     },
     {
-      "name": "what a request asks for",
+      "name": "a name that every object has, which is no network",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "network": "constructor",
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "decimals": 6
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request for what is no charge",
+      "function": "requestFor",
+      "input": [
+        null,
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "what a request asks for, and the H that a client signs for it",
       "function": "termsOf",
       "input": [
         {
@@ -101,8 +130,96 @@
         "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
         "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
         "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
-        "decimals": 6
+        "decimals": 6,
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
       }
+    },
+    {
+      "name": "a request with no externalId",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "a request that pays others too",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "splits": [
+              {
+                "amount": "1",
+                "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi"
+              }
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request whose fee the buyer is to pay",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": false,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request of another program’s token",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
     },
     {
       "name": "a request on a network of no name",
@@ -158,6 +275,196 @@
       "refusal": "wrong-type"
     },
     {
+      "name": "a request with no currency",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": null,
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no recipient",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": null,
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose externalId is a number",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": 7,
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose externalId is no hash",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "xPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOQ",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "a request whose network is a number",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": 101,
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request that does not say who pays the fee",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": null,
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose decimals are a text",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": "6",
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with the most decimals there can be",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 255,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+        "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+        "decimals": 255,
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      }
+    },
+    {
+      "name": "a request with one decimal more",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 256,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+          }
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
       "name": "an act in a payload",
       "function": "payloadFromSignedAct",
       "input": [
@@ -203,6 +510,25 @@
         }
       ],
       "refusal": "wrong-type"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a transaction that is no base64",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "transaction": "*"
+        }
+      ],
+      "refusal": "bad-form"
     }
   ]
 }

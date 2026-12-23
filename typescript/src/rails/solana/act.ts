@@ -15,8 +15,8 @@ import {
 import { decodeBase64Url, encodeBase64Url, readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { joined, sameBytes } from "../../shared/bytes.js";
-import { uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, object, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { PROGRAMS, SIGNATURE_LENGTH, account, isNetwork, isSignatureOver } from "./accounts.js";
 
 /**
@@ -71,6 +71,7 @@ function littleEndian(value: bigint | number, bits: number, name: string): numbe
  * that make no act, such as a buyer that pays its own fee, are refused.
  */
 export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+  object(terms, "the terms");
   const instructions = [
     {
       programAddress: PROGRAMS.computeBudget,
@@ -101,13 +102,18 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
   ];
   // The ledger's block height is a client's own note and no part of what is signed.
   const lifetime = { blockhash: account(terms.lifetime, "lifetime") as string as Blockhash, lastValidBlockHeight: 0n };
-  const message = pipe(
+  const made = pipe(
     createTransactionMessage({ version: 0 }),
     (made) => setTransactionMessageFeePayer(account(terms.feePayer, "feePayer"), made),
     (made) => setTransactionMessageLifetimeUsingBlockhash(lifetime, made),
     (made) => appendTransactionMessageInstructions(instructions, made),
   );
-  const act = new Uint8Array(getCompiledTransactionMessageEncoder().encode(compileTransactionMessage(message)));
+  let act: Uint8Array;
+  try {
+    act = new Uint8Array(getCompiledTransactionMessageEncoder().encode(compileTransactionMessage(made)));
+  } catch (error) {
+    throw refused("not-this-act", "the terms make no transaction: one account stands in two places of it", error);
+  }
   readMessage(act);
   return { act, toSign: act };
 }
@@ -123,11 +129,10 @@ const isEmpty = (signature: Uint8Array): boolean => signature.every((byte) => by
  * empty.
  */
 export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
-  readMessage(act);
-  if (signature.length !== SIGNATURE_LENGTH) {
-    throw refused("bad-form", `the signature is ${signature.length} bytes, not ${SIGNATURE_LENGTH}`);
-  }
-  return joined([Uint8Array.of(SIGNERS), new Uint8Array(SIGNATURE_LENGTH), signature, act]);
+  const own = actBytes(act);
+  readMessage(own);
+  const signed = bytes(signature, "the signature", SIGNATURE_LENGTH);
+  return joined([Uint8Array.of(SIGNERS), new Uint8Array(SIGNATURE_LENGTH), signed, own]);
 }
 
 function hashIn(memo: Uint8Array): Uint8Array {
@@ -157,7 +162,7 @@ function readMessage(bytes: Uint8Array): Terms & { hash: Uint8Array } {
     throw refused("bad-form", "the bytes are not a transaction in its one encoding");
   }
   if (message.version !== 0) {
-    throw refused("not-this-act", `the transaction is of version ${String(message.version)}, not 0`);
+    throw refused("not-this-act", `the transaction is of version ${shown(message.version)}, not 0`);
   }
   if ((message.addressTableLookups ?? []).length !== 0) {
     throw refused("not-this-act", "the transaction looks accounts up in a table");
@@ -230,15 +235,17 @@ function readMessage(bytes: Uint8Array): Terms & { hash: Uint8Array } {
 }
 
 /**
- * All that a signed act's bytes say: the wire form of a transaction that its buyer has signed and its fee payer has
- * not. No signature is checked. A transaction that does anything beside the one transfer and its memo is refused.
+ * What a signed act's bytes say of the payment: the wire form of a transaction that its buyer has signed and its fee
+ * payer has not. No signature is checked. A transaction that does anything beside the one transfer and its memo is
+ * refused. An account that the message lists and no instruction names is not given.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
-  if (actBytes(bytes)[0] !== SIGNERS) {
+  const own = actBytes(bytes);
+  if (own[0] !== SIGNERS) {
     throw refused("not-this-act", `the transaction has not ${SIGNERS} signatures, its fee payer's and its buyer's`);
   }
-  const [feePayers, signature] = [bytes.slice(1, BUYERS_AT), bytes.slice(BUYERS_AT, MESSAGE_AT)];
-  const message = bytes.slice(MESSAGE_AT);
+  const [feePayers, signature] = [own.slice(1, BUYERS_AT), own.slice(BUYERS_AT, MESSAGE_AT)];
+  const message = own.slice(MESSAGE_AT);
   const said = readMessage(message);
   if (!isEmpty(feePayers)) {
     throw refused(

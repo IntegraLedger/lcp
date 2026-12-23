@@ -2,7 +2,7 @@
 // side pays.
 import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
-import { isNetwork } from "../../rails/hedera/index.js";
+import { decodeSignedAct, isNetwork } from "../../rails/hedera/index.js";
 import { networkAccepted } from "../../shared/accepted.js";
 import { object, string } from "../../shared/members.js";
 
@@ -25,6 +25,7 @@ export function networkOf(accepted: PaymentRequirements): string {
 
 /** `PaymentPayload.payload` with a signed act in it. */
 export function payloadFromSignedAct(signedAct: Uint8Array): { transaction: string } {
+  decodeSignedAct(signedAct);
   return { transaction: encodeBase64(signedAct) };
 }
 

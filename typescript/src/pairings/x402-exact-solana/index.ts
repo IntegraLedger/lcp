@@ -1,9 +1,10 @@
 // x402's `exact` scheme on Solana: the buyer signs a transfer whose fee the seller's side pays.
-import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
-import type { PaymentRequirements } from "../../protocols/x402/index.js";
-import { hashInPlace, isNetwork } from "../../rails/solana/index.js";
+import { decodeBase64, encodeBase64, readHashHex } from "@integraledger/lcp-core";
+import { PLACES, type PaymentRequirements } from "../../protocols/x402/index.js";
+import { decodeSignedAct, hashInPlace, isNetwork } from "../../rails/solana/index.js";
 import { networkAccepted } from "../../shared/accepted.js";
 import { object, string } from "../../shared/members.js";
+import { refused } from "../../shared/refusal.js";
 
 /** The x402 scheme this pairing joins. */
 export const SCHEME = "exact";
@@ -17,13 +18,22 @@ export function extraFor(feePayer: string, h: Uint8Array): { feePayer: string; m
   return { feePayer, memo: hashInPlace(h) };
 }
 
-/** The network that accepted requirements name. Requirements of another scheme or of another rail are refused. */
+/**
+ * The network that accepted requirements name. Requirements of another scheme or of another rail are refused. So are
+ * those that name an H and have a client sign something else: the memo is what it signs.
+ */
 export function networkOf(accepted: PaymentRequirements): string {
-  return networkAccepted(accepted, SCHEME, isNetwork);
+  const network = networkAccepted(accepted, SCHEME, isNetwork);
+  const { memo, [PLACES.extra.hash]: hash } = accepted.extra ?? {};
+  if (hash !== undefined && memo !== hashInPlace(readHashHex(string(hash, `accepted.extra.${PLACES.extra.hash}`)))) {
+    throw refused("disagree", `accepted.extra.memo is not the H in accepted.extra.${PLACES.extra.hash}`);
+  }
+  return network;
 }
 
 /** `PaymentPayload.payload` with a signed act in it. */
 export function payloadFromSignedAct(signedAct: Uint8Array): { transaction: string } {
+  decodeSignedAct(signedAct);
   return { transaction: encodeBase64(signedAct) };
 }
 

@@ -62,6 +62,87 @@
       }
     },
     {
+      "name": "a challenge on a chain whose number JSON does not hold",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:9007199254740993",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "a challenge on the last chain whose number JSON holds",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:9007199254740991",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "output": {
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.0.9007199254740991.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      }
+    },
+    {
+      "name": "a challenge on the first chain whose number JSON does not hold",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:9007199254740992",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "a challenge on a network that is no text",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        84532,
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a challenge for what no act is for",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "refund",
+        "eip155:84532",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a challenge for no token",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:84532",
+        "USDC"
+      ],
+      "refusal": "bad-form"
+    },
+    {
       "name": "a challenge on another rail's network",
       "function": "challengeFor",
       "input": [
@@ -178,6 +259,14 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "a request for what is no charge",
+      "function": "requestFor",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "what a request asks for",
       "function": "termsOf",
       "input": [
@@ -209,6 +298,45 @@
       }
     },
     {
+      "name": "a request that takes no authorization",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "hash"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request for terms whose amount is a number",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": 10000,
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:84532",
+          "decimals": 6,
+          "name": "USDC",
+          "version": "2"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "a request on the chain 0",
       "function": "termsOf",
       "input": [
@@ -237,6 +365,241 @@
       "input": [
         {
           "amount": "1"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose chain is a text",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": "84532",
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request that says nothing of the token",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": null
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose token has a number for its name",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": 5,
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose token has a number for its version",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": 2
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose decimals are a text",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": "6",
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with the most decimals there can be",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 255,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "output": {
+        "amount": "10000",
+        "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "network": "eip155:84532",
+        "decimals": 255,
+        "name": "USDC",
+        "version": "2"
+      }
+    },
+    {
+      "name": "a request with one decimal more",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 256,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "a request whose amount is a number",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": 10000,
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no currency",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": null,
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no recipient",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": null,
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
         }
       ],
       "refusal": "wrong-type"
@@ -426,6 +789,261 @@
         }
       ],
       "refusal": "bad-form"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null,
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload whose amount has 5,000 digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "99999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999999",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "a payload whose first time is in hexadecimal digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0x0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a payload whose last time is in hexadecimal digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "0x70dbd880",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a payload with no payer",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": null,
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no payee",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": null,
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no nonce",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": null,
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no signature",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": null
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "wrong-type"
     }
   ]
 }

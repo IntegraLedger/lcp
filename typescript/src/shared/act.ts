@@ -1,11 +1,11 @@
 import { string } from "./members.js";
-import { refused } from "./refusal.js";
+import { refused, shown } from "./refusal.js";
 
 /** What a signed act says, alike on every rail. */
 export interface ReadSignedAct {
   /** H, the hash of the ATR that the act agrees to. */
   hash: Uint8Array;
-  /** The account that signed, as the act names it. */
+  /** The account that the act names as its signer. */
   signer: string;
   /** The account the act pays. */
   named: string;
@@ -25,17 +25,26 @@ export interface BuiltAct<Act, ToSign = Uint8Array> {
   toSign: ToSign;
 }
 
-/** The bytes a signed act is read from. */
-export function actBytes(value: unknown): Uint8Array {
+/**
+ * The bytes an act is read from, as a copy: whoever gave them may write over their own while a signature is checked.
+ * `longest` is there on a rail whose own library takes far longer to read many bytes than few.
+ */
+export function actBytes(value: unknown, longest = Infinity): Uint8Array {
   if (!(value instanceof Uint8Array)) {
-    throw refused("wrong-type", "a signed act is read from bytes");
+    throw refused("wrong-type", "an act is read from bytes");
   }
-  return value;
+  if (value.length > longest) {
+    throw refused(
+      "not-this-act",
+      `these are ${value.length} bytes, and an act of this rail has ${longest} at the most`,
+    );
+  }
+  return new Uint8Array(value);
 }
 
 /** Refuses a network that is none of the rail's. */
 export function ownNetwork(network: unknown, isNetwork: (name: string) => boolean): void {
   if (!isNetwork(string(network, "the network"))) {
-    throw refused("wrong-network", `${String(network)} is not a network of this rail`);
+    throw refused("wrong-network", `${shown(network)} is not a network of this rail`);
   }
 }

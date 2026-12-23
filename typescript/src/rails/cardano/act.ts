@@ -5,7 +5,7 @@ import { blake2b } from "@noble/hashes/blake2.js";
 import { readHashLcpString, writeHashLcpString } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct } from "../../shared/act.js";
 import { fromHex, toHex } from "../../shared/bytes.js";
-import { uint } from "../../shared/members.js";
+import { bytes, decimal, isWritten, list, object, string, uint } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 import { NETWORKS, isNetwork, readAddress, writeAddress } from "./address.js";
 import { SIMPLE, givesLength, membersOf, readCbor, writeCbor, type Cbor, type Writable } from "./cbor.js";
@@ -29,7 +29,7 @@ export const COIN = "lovelace";
 
 /** Whether this is a token's name: its policy and its own name, in hex, with a point between. */
 export function isToken(name: string): boolean {
-  return /^[0-9a-f]{56}\.([0-9a-f]{2}){0,32}$/.test(name);
+  return isWritten(name, /^[0-9a-f]{56}\.([0-9a-f]{2}){0,32}$/);
 }
 
 /** What an output holds, by the asset's name: the coin, which every output holds, and each token. */
@@ -204,6 +204,8 @@ function hashIn(beside: Cbor): Uint8Array {
 // lets the ledger take the transaction and not do what it says.
 const BODY = { inputs: 0n, outputs: 1n, fee: 2n, until: 3n, metadataHash: 7n, from: 8n, network: 15n } as const;
 const SIGNATURES = 0n;
+// The ledger numbers the outputs of one transaction in so many bits.
+const PLACE_BITS = 16;
 
 /** What a body says, with the metadata that stands beside it. */
 function readBody(signed: Cbor, beside: Cbor): Omit<SignedAct, "signers" | "size"> & { network?: bigint } {
@@ -211,8 +213,9 @@ function readBody(signed: Cbor, beside: Cbor): Omit<SignedAct, "signers" | "size
   only(body, Object.values(BODY), "holds a member");
   const inputs = setOf(body.get(BODY.inputs), "inputs").map((input) => {
     const [of, place, ...more] = input.kind === "array" ? input.items : [];
-    if (more.length > 0) throw no("has an input that is no output of another");
-    return `${toHex(bytesOf(of, 32, "input's transaction"))}#${whole(place, "input's place")}`;
+    const at = whole(place, "input's place");
+    if (more.length > 0 || at >> BigInt(PLACE_BITS) !== 0n) throw no("has an input that is no output of another");
+    return `${toHex(bytesOf(of, 32, "input's transaction"))}#${at}`;
   });
   if (inputs.length === 0 || new Set(inputs).size !== inputs.length) throw no("spends nothing, or one thing twice");
   const outputs = listOf(body.get(BODY.outputs), "outputs").map(outputOf);
@@ -254,8 +257,14 @@ function signaturesIn(witnesses: Cbor): Signature[] {
   });
 }
 
-function outputToWrite({ address, holds }: Terms["outputs"][number], at: number): Writable {
-  const { [COIN]: coin = 0n, ...tokens } = holds;
+/** The signatures in what a wallet's `signTx` gives back (CIP-30), which is a set of witnesses and no transaction. */
+export function readWitnessSet(bytes: Uint8Array): Signature[] {
+  return signaturesIn(readCbor(actBytes(bytes)));
+}
+
+function outputToWrite(output: unknown, at: number): Writable {
+  const { address, holds } = object(output, `outputs[${at}]`);
+  const { [COIN]: coin, ...tokens } = object(holds, `outputs[${at}].holds`);
   const policies = new Map<string, Map<Uint8Array, bigint>>();
   for (const [token, amount] of Object.entries(tokens)) {
     if (!isToken(token)) throw refused("bad-form", `outputs[${at}] holds ${token}, which is no token's name`);
@@ -265,15 +274,15 @@ function outputToWrite({ address, holds }: Terms["outputs"][number], at: number)
   }
   const held = uint(coin, 64, `outputs[${at}]'s ${COIN}`);
   const assets = new Map([...policies].map(([policy, names]) => [fromHex(policy), names]));
-  return [readAddress(address).bytes, assets.size === 0 ? held : [held, assets]];
+  return [readAddress(string(address, `outputs[${at}].address`)).bytes, assets.size === 0 ? held : [held, assets]];
 }
 
 const INPUT = /^([0-9a-f]{64})#(0|[1-9][0-9]*)$/;
-function inputToWrite(input: string): Writable {
-  const [, id, place] = INPUT.exec(input) ?? [];
+function inputToWrite(input: unknown, at: number): Writable {
+  const [, id, place] = INPUT.exec(string(input, `inputs[${at}]`)) ?? [];
   if (id === undefined || place === undefined)
-    throw refused("bad-form", `${input} is not a transaction's id and an output's place`);
-  return [fromHex(id), BigInt(place)];
+    throw refused("bad-form", `inputs[${at}] is not a transaction's id and an output's place`);
+  return [fromHex(id), uint(decimal(place, `inputs[${at}]'s place`), PLACE_BITS, `inputs[${at}]'s place`)];
 }
 
 /**
@@ -281,12 +290,14 @@ function inputToWrite(input: string): Writable {
  * (CIP-30), and `toSign` is its id, which a key signs. What the inputs hold, how much the fee must be and how much coin
  * an output must hold are the ledger's to say, and are not looked at here.
  */
-export function buildAct({ inputs, outputs, fee, until, from }: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+  object(terms, "the terms");
+  const { inputs, outputs, fee, until, from } = terms;
   const metadata = writeCbor(new Map([[BigInt(H_PLACE.label), new Map([[H_PLACE.member, hashInPlace(h).msg]])]]));
   const body = writeCbor(
     new Map<bigint, Writable>([
-      [BODY.inputs, { tag: SET, item: inputs.map(inputToWrite) }],
-      [BODY.outputs, outputs.map(outputToWrite)],
+      [BODY.inputs, { tag: SET, item: list(inputs, "inputs").map(inputToWrite) }],
+      [BODY.outputs, list(outputs, "outputs").map(outputToWrite)],
       [BODY.fee, uint(fee, 64, "fee")],
       [BODY.until, uint(until, 64, "until")],
       [BODY.metadataHash, hashOf(metadata, 32)],
@@ -300,25 +311,29 @@ export function buildAct({ inputs, outputs, fee, until, from }: Terms, h: Uint8A
 /** A signed act's bytes: the transaction with the signatures of the keys that hold what it spends. */
 export function encodeSignedAct(act: Uint8Array, signatures: readonly Signature[]): Uint8Array {
   const [signed, , beside] = partsOf(actBytes(act));
-  const witnesses = new Map([[SIGNATURES, signatures.map(({ key, signature }) => [key, signature])]]);
-  const bytes = writeCbor([{ raw: signed.raw }, witnesses, true, { raw: beside.raw }]);
-  decodeSignedAct(bytes);
-  return bytes;
+  const pairs = list(signatures, "the signatures").map((each, i) => {
+    const { key, signature } = object(each, `signatures[${i}]`);
+    return [bytes(key, `signatures[${i}].key`, 32), bytes(signature, `signatures[${i}].signature`, 64)];
+  });
+  const made = writeCbor([{ raw: signed.raw }, new Map([[SIGNATURES, pairs]]), true, { raw: beside.raw }]);
+  decodeSignedAct(made);
+  return made;
 }
 
 function decoded(bytes: Uint8Array): SignedAct & { network?: bigint; signatures: Signature[] } {
-  const [signed, witnesses, beside] = partsOf(actBytes(bytes));
+  const own = actBytes(bytes);
+  const [signed, witnesses, beside] = partsOf(own);
   const signatures = signaturesIn(witnesses);
   const signers = signatures.map(({ key }) => toHex(hashOf(key, 28)));
   if (signers.length === 0 || new Set(signers).size !== signers.length)
     throw no("is signed by no key, or by one twice");
-  return { ...readBody(signed, beside), signers, size: bytes.length, signatures };
+  return { ...readBody(signed, beside), signers, size: own.length, signatures };
 }
 
 /**
- * All that a signed act's bytes say: a whole transaction that pays and does nothing else, with H in its metadata and a
- * time after which it can no longer land. No signature is checked. Who holds what it spends is on the ledger alone, and
- * is not said here.
+ * What a signed act's bytes say of the payment: a whole transaction that pays and does nothing else, with H in its
+ * metadata and a time after which it can no longer land. No signature is checked. Who holds what it spends is on the
+ * ledger alone, and is not said here. What the metadata holds beside H is not given.
  *
  * What is in a form that no node of this rail reads is no act: it could never land, and whoever counted on it would
  * wait for nothing. With a script the ledger can take a transaction, keep its id, and give what it pays to no one: so
@@ -339,7 +354,8 @@ function isSound(point: Uint8Array): boolean {
 
 /**
  * H, the keys that signed and the addresses that are paid, with every signature checked and everything that names a
- * network held to this one. That its signers hold what it spends is not checked: only the ledger says it.
+ * network held to this one. That names only whether it is the main network: an act for one test network reads as well
+ * for the other. That its signers hold what it spends is not checked: only the ledger says it.
  */
 export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
   ownNetwork(network, isNetwork);

@@ -53,6 +53,59 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements whose extra members are a list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "amount": "1000",
+          "asset": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "payTo": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "maxTimeoutSeconds": 60,
+          "extra": []
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose network is a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": 7,
+          "amount": "1000",
+          "asset": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "payTo": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": true
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements that name a way of transfer, of which the scheme has none here",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "stellar:testnet",
+          "amount": "1000",
+          "asset": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "payTo": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": true,
+            "assetTransferMethod": "default"
+          }
+        }
+      ],
+      "output": "stellar:testnet"
+    },
+    {
       "name": "requirements of another rail's",
       "function": "networkOf",
       "input": [
@@ -173,6 +226,14 @@
         }
       ],
       "refusal": "bad-form"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
     },
     {
       "name": "bytes that are no transaction",

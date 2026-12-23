@@ -5,7 +5,7 @@ import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { sameBytes } from "../../shared/bytes.js";
 import { address, bytesOf, chainIn, hexIn, hexOf, isNetwork, signerOf, type Hex } from "../../shared/ethereum.js";
-import { object, string, uint } from "../../shared/members.js";
+import { object, uint, unicode } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 /** Where H rides in a signed act on this rail: the whole of H, unchanged, as the authorization's nonce. */
@@ -21,14 +21,14 @@ export interface Domain {
   name: string;
   version: string;
   chainId: bigint;
-  verifyingContract: Hex;
+  verifyingContract: string;
 }
 
-/** What an act says beside H. */
+/** What an act says beside H. An address is taken with its letters in either case, and given in lower case. */
 export interface Terms {
   domain: Domain;
-  from: Hex;
-  to: Hex;
+  from: string;
+  to: string;
   /** In the token's smallest unit. */
   value: bigint;
   /** The times between which it can land, in seconds since 1970: after the one, and before the other. */
@@ -38,6 +38,9 @@ export interface Terms {
 
 /** An act not yet signed: its terms, and H. */
 export interface Act extends Terms {
+  domain: Domain & { verifyingContract: Hex };
+  from: Hex;
+  to: Hex;
   hash: Uint8Array;
 }
 
@@ -46,37 +49,41 @@ export interface SignedAct extends Act {
   signature: Hex;
 }
 
-const TYPES = {
-  EIP712Domain: [
-    { name: "name", type: "string" },
-    { name: "version", type: "string" },
-    { name: "chainId", type: "uint256" },
-    { name: "verifyingContract", type: "address" },
-  ],
-  TransferWithAuthorization: [
-    { name: "from", type: "address" },
-    { name: "to", type: "address" },
-    { name: "value", type: "uint256" },
-    { name: "validAfter", type: "uint256" },
-    { name: "validBefore", type: "uint256" },
-    { name: "nonce", type: "bytes32" },
-  ],
-} as const;
+/** Made for each act: a wallet's library can take a member out of what it is given. */
+const types = () =>
+  ({
+    EIP712Domain: [
+      { name: "name", type: "string" },
+      { name: "version", type: "string" },
+      { name: "chainId", type: "uint256" },
+      { name: "verifyingContract", type: "address" },
+    ],
+    TransferWithAuthorization: [
+      { name: "from", type: "address" },
+      { name: "to", type: "address" },
+      { name: "value", type: "uint256" },
+      { name: "validAfter", type: "uint256" },
+      { name: "validBefore", type: "uint256" },
+      { name: "nonce", type: "bytes32" },
+    ],
+  }) as const;
 
 /** What a buyer's wallet is given to sign, as EIP-712 typed data. */
 export interface TypedData {
-  domain: Domain;
-  types: typeof TYPES;
+  domain: Act["domain"];
+  types: ReturnType<typeof types>;
   primaryType: "TransferWithAuthorization";
-  message: Omit<Terms, "domain"> & { nonce: Hex };
+  message: Omit<Act, "domain" | "hash"> & { nonce: Hex };
 }
 
-function actOf({ domain, from, to, value, validAfter, validBefore }: Terms, hash: Uint8Array): Act {
+function actOf(terms: Terms, hash: Uint8Array): Act {
+  object(terms, "the terms");
+  const { domain, from, to, value, validAfter, validBefore } = terms;
   object(domain, "domain");
   return {
     domain: {
-      name: string(domain.name, "domain.name"),
-      version: string(domain.version, "domain.version"),
+      name: unicode(domain.name, "domain.name"),
+      version: unicode(domain.version, "domain.version"),
       chainId: uint(domain.chainId, 256, "domain.chainId"),
       verifyingContract: address(domain.verifyingContract, "domain.verifyingContract"),
     },
@@ -90,7 +97,7 @@ function actOf({ domain, from, to, value, validAfter, validBefore }: Terms, hash
 }
 
 function toSignOf({ domain, hash, ...terms }: Act): TypedData {
-  return { domain, types: TYPES, primaryType: H_PLACE.primaryType, message: { ...terms, nonce: hashInPlace(hash) } };
+  return { domain, types: types(), primaryType: H_PLACE.primaryType, message: { ...terms, nonce: hashInPlace(hash) } };
 }
 
 /** The act a buyer is to sign, and the typed data that its wallet is given: an authorization on the token's domain. */
@@ -141,7 +148,8 @@ function asTokensTakeIt(act: Act, signature: Hex): Hex {
 }
 
 /** A signed act's bytes, in the byte form described above, which is Integra's own and no outside protocol's. */
-export function encodeSignedAct(act: Act, signature: Hex): Uint8Array {
+export function encodeSignedAct(act: Terms & { hash: Uint8Array }, signature: string): Uint8Array {
+  object(act, "the act");
   const { domain, hash, ...terms } = actOf(act, act.hash);
   const written = asTokensTakeIt({ domain, hash, ...terms }, hexIn(signature, "the signature"));
   return bytesOf(
@@ -162,7 +170,7 @@ export function encodeSignedAct(act: Act, signature: Hex): Uint8Array {
 }
 
 /**
- * All that a signed act's bytes say, in the byte form described above. No signature is checked. Bytes that are not
+ * What a signed act's bytes say of the payment, in the byte form described above. No signature is checked. Bytes that are not
  * exactly the encoding of the act they hold are refused.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {

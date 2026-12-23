@@ -114,6 +114,40 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements whose extra members are a list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "hedera:testnet",
+          "asset": "0.0.0",
+          "payTo": "0.0.2001",
+          "amount": "1000",
+          "maxTimeoutSeconds": 120,
+          "extra": []
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose network is a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": 7,
+          "asset": "0.0.0",
+          "payTo": "0.0.2001",
+          "amount": "1000",
+          "maxTimeoutSeconds": 120,
+          "extra": {
+            "feePayer": "0.0.3001"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "requirements of another rail's",
       "function": "networkOf",
       "input": [
@@ -185,6 +219,24 @@
       "input": [
         {
           "transaction": "*"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload of what is no act",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "010203"
         }
       ],
       "refusal": "bad-form"

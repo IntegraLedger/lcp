@@ -95,7 +95,7 @@
       "refusal": "not-this-pairing"
     },
     {
-      "name": "what a request asks for",
+      "name": "what a request asks for, and the H that a client signs for it",
       "function": "termsOf",
       "input": [
         {
@@ -117,8 +117,379 @@
         "currency": "0x20c0000000000000000000000000000000000000",
         "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
         "network": "eip155:42431",
-        "feePayer": true
+        "feePayer": true,
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
       }
+    },
+    {
+      "name": "a request that has the buyer send its transaction itself",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "push"
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request that takes either",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull",
+              "push"
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request that does not say how",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request for terms whose amount is a number",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": 1000,
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:42431",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request for terms whose fee payer is a text",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:42431",
+          "feePayer": "false"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no memo",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "a request that pays others too",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ],
+            "splits": [
+              {
+                "amount": "1",
+                "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8"
+              }
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "no request",
+      "function": "termsOf",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a chain’s number that JSON does not hold",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:9007199254740993",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "a request on the last chain whose number JSON holds",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:9007199254740991",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "methodDetails": {
+          "chainId": 9007199254740991,
+          "feePayer": true,
+          "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "supportedModes": [
+            "pull"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a request on the first chain whose number JSON does not hold",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:9007199254740992",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "what a request on that last chain asks for",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 9007199254740991,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "network": "eip155:9007199254740991",
+        "feePayer": true,
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      }
+    },
+    {
+      "name": "a request for what is no charge",
+      "function": "requestFor",
+      "input": [
+        null,
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose chain is a text",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": "42431",
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose amount is a number",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": 1000,
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no currency",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": null,
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request with no recipient",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": null,
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose memo is a number",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": 7,
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request whose memo is 31 bytes",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0x981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "refusal": "bad-form"
     },
     {
       "name": "a request on the chain 0",
@@ -129,7 +500,12 @@
           "currency": "0x20c0000000000000000000000000000000000000",
           "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
           "methodDetails": {
-            "chainId": 0
+            "chainId": 0,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
           }
         }
       ],
@@ -308,6 +684,17 @@
       }
     },
     {
+      "name": "act: in that form, and the sender is no address",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78f9010082a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808083010203c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
       "name": "act: in that form with a list in the fee payer's place",
       "function": "signedActFromPayload",
       "input": [
@@ -328,6 +715,58 @@
         }
       ],
       "refusal": "bad-form"
+    },
+    {
+      "name": "act: in that form with a length that is not in its shortest form",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78fa00011182a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808094f39fd6e51aad88f6f4ce6ab8827279cfffb92266c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: in that form with one byte more",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78f9011182a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808094f39fd6e51aad88f6f4ce6ab8827279cfffb92266c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b00"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: in that form, and one text and no list",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x7886010203040506"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "act: a signature that is no text",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": 7
+        }
+      ],
+      "refusal": "wrong-type"
     }
   ]
 }

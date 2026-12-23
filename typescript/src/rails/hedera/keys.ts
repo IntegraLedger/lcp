@@ -5,7 +5,8 @@ import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3";
 import { sameBytes, toHex } from "../../shared/bytes.js";
 import { isExactlySigned } from "../../shared/ed25519.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, list, object } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /** One signature, beside the whole public key that made it: 32 bytes for ed25519, and 33 for ECDSA over secp256k1. */
 export interface Signature {
@@ -62,7 +63,9 @@ function keyOf(key: proto.Key.$Properties): Key {
  * whoever pays the fee pays for one that the ledger refuses. ECDSA signs the message's keccak-256, is 64 bytes, and may
  * have either of its two forms.
  */
-export function isSignatureOver(message: Uint8Array, { kind, publicKey, signature }: Signature): boolean {
+export function isSignatureOver(message: Uint8Array, one: Signature): boolean {
+  bytes(message, "the message");
+  const { kind, publicKey, signature } = signatureIn(one);
   return kind === "ed25519"
     ? isExactlySigned(message, publicKey, signature)
     : secp256k1.verify(signature, keccak_256(message), publicKey, { lowS: false, prehash: false, format: "compact" });
@@ -73,25 +76,29 @@ function addressOf(publicKey: Uint8Array): Uint8Array {
   return keccak_256(secp256k1.ProjectivePoint.fromHex(publicKey).toRawBytes(false).subarray(1)).subarray(12);
 }
 
+const listed = (keys: unknown): Key[] =>
+  list(keys, "the key's keys").map((each) => object(each, "one of the keys") as Key);
+
 // Whether a signature's public key is this one key.
 function isOf(key: Key, { kind, publicKey }: Signature): boolean {
   if (key.kind === "address") {
-    return kind === "ecdsaSecp256k1" && sameBytes(addressOf(publicKey), key.address);
+    return kind === "ecdsaSecp256k1" && sameBytes(addressOf(publicKey), bytes(key.address, "the key's address"));
   }
-  return key.kind === kind && sameBytes(key.publicKey, publicKey);
+  return key.kind === kind && sameBytes(bytes(key.publicKey, "the key's publicKey"), publicKey);
 }
 
 // Whether these signatures, each of them its key's, satisfy an account's key. A list of no keys is never satisfied.
 function satisfied(key: Key, signatures: readonly Signature[]): boolean {
   if (key.kind === "list") {
-    return key.keys.length > 0 && key.keys.filter((each) => satisfied(each, signatures)).length >= key.needed;
+    const keys = listed(key.keys);
+    return keys.length > 0 && keys.filter((each) => satisfied(each, signatures)).length >= Math.max(1, key.needed);
   }
   return signatures.some((each) => isOf(key, each));
 }
 
 // Whether a signature's public key is one of an account's, at any depth.
 function holds(key: Key, signature: Signature): boolean {
-  return key.kind === "list" ? key.keys.some((each) => holds(each, signature)) : isOf(key, signature);
+  return key.kind === "list" ? listed(key.keys).some((each) => holds(each, signature)) : isOf(key, signature);
 }
 
 /**
@@ -99,6 +106,8 @@ function holds(key: Key, signature: Signature): boolean {
  * body: each is signed by itself, and any can be sent.
  */
 export function isSignedBy(key: Key, message: Uint8Array, signatures: readonly Signature[]): boolean {
+  object(key, "the key");
+  list(signatures, "the signatures");
   return signatures.every((each) => isSignatureOver(message, each) && holds(key, each)) && satisfied(key, signatures);
 }
 
@@ -126,8 +135,20 @@ export function readSignatures(pairs: proto.SignaturePair.$Properties[] | null |
 }
 
 export function writeSignatures(signatures: readonly Signature[]): proto.SignaturePair.$Properties[] {
-  return signatures.map(({ kind, publicKey, signature }) => ({
-    pubKeyPrefix: publicKey,
-    [kind === "ed25519" ? "ed25519" : "ECDSASecp256k1"]: signature,
-  }));
+  return list(signatures, "the signatures over a body").map((each) => {
+    const { kind, publicKey, signature } = signatureIn(each);
+    return { pubKeyPrefix: publicKey, [kind === "ed25519" ? "ed25519" : "ECDSASecp256k1"]: signature };
+  });
+}
+
+function signatureIn(value: unknown): Signature {
+  const { kind, publicKey, signature } = object(value, "a signature");
+  if (kind !== "ed25519" && kind !== "ecdsaSecp256k1") {
+    throw refused("wrong-type", `a signature is of the kind ${shown(kind)}, not ed25519 or ecdsaSecp256k1`);
+  }
+  return {
+    kind,
+    publicKey: bytes(publicKey, "a signature's publicKey"),
+    signature: bytes(signature, "a signature's signature"),
+  };
 }

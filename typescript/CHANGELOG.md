@@ -25,6 +25,7 @@ changes listed under "Changed".
 - **Accounts that are contracts** (ERC-1271) on `rails/evm`. A signature can be of any length. `readSignedAct` answers
   `proved`: whether the bytes alone show that the account's own key signed. Where it is false, only the ledger can say.
 - Every x402 pairing carries a signed act into a payload, and not only out of one.
+- `termsOf` of MPP's pairings gives the H that a client signs for the request, beside what the charge asks for.
 
 ### Changed
 
@@ -40,8 +41,13 @@ changes listed under "Changed".
   `networkOf` reads the network, and `extraFor` gives the members of `extra`.
 - The refusal words `high-s` and `unrecoverable` are gone. A signature in its second form is `bad-form`, and one that no key
   can have made is `wrong-signer`.
+- Addresses and signatures of `rails/evm` are taken as `string` and given back as `0x…` in lower case. `0X` is refused.
+- The chain's number of an `eip155` name has 32 digits at the most, and where MPP writes it as a number of JSON, 53 bits.
 - **A ledger's library is installed by whoever uses that ledger.** Each is an optional peer dependency: for `rails/evm`
   install `viem` beside this package.
+- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it. The bytes of an act are copied
+  before they are read.
+- The page says what a seller must see to beside what the package reads, and what to ask each ledger.
 - The vectors have one file for each entry point, in a folder for each kind, and one form for bytes and whole numbers.
 
 ## [0.10.0] - 2026-12-16

@@ -4,8 +4,8 @@ import { proto } from "@hiero-ledger/proto";
 import { readHashLcpString, writeHashLcpString } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { sameBytes, toHex } from "../../shared/bytes.js";
-import { string, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, isWritten, list, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { fromWire, isSignatureOver, readSignatures, writeSignatures, type Signature } from "./keys.js";
 
 /**
@@ -34,7 +34,7 @@ const BITS = [10n, 16n, 38n];
 
 /** Whether this is an account's or a token's name in its one form, `shard.realm.num` in decimal. */
 export function isEntityId(name: string): boolean {
-  return ENTITY.test(name) && name.split(".").every((part, i) => BigInt(part) < 1n << (BITS[i] as bigint));
+  return isWritten(name, ENTITY) && name.split(".").every((part, i) => BigInt(part) < 1n << (BITS[i] as bigint));
 }
 
 /** What an act says beside H. Accounts and tokens are named as `isEntityId` has it. */
@@ -119,7 +119,9 @@ function place(id: string): bigint {
  * node. A key signs each body by itself, as its bytes stand.
  */
 export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array[], Uint8Array[]> {
+  object(terms, "the terms");
   const { nodes, feePayer, validStart, validDuration, maxFee, asset, from, to } = terms;
+  object(validStart, "validStart");
   const amount = uint(terms.amount, 63, "amount");
   const accountAmounts = [
     { accountID: account(from, "from"), amount: `-${amount}` },
@@ -144,7 +146,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array[], Ui
         ? { transfers: { accountAmounts } }
         : { transfers: {}, tokenTransfers: [{ token: token(asset, "asset"), transfers: accountAmounts }] },
   };
-  const bodies = nodes.map((node) => forNode(body, node));
+  const bodies = list(nodes, "nodes").map((node) => forNode(body, string(node, "a node")));
   readBodies(bodies);
   return { act: bodies, toSign: bodies };
 }
@@ -170,12 +172,14 @@ function listOf(bodies: Omit<Body, "node">[]): Uint8Array {
  * bodies, those over each. A wallet's are read with `readSignatureMap`.
  */
 export function encodeSignedAct(act: readonly Uint8Array[], signatures: readonly Signature[][]): Uint8Array {
-  if (signatures.length !== act.length) {
+  if (list(signatures, "signatures").length !== list(act, "the act").length) {
     throw refused("bad-form", `there are signatures over ${signatures.length} bodies, and the act has ${act.length}`);
   }
-  const bytes = listOf(act.map((bodyBytes, i) => ({ bodyBytes, signatures: signatures[i] as Signature[] })));
-  decodeSignedAct(bytes);
-  return bytes;
+  const signed = listOf(
+    act.map((each, i) => ({ bodyBytes: bytes(each, `act[${i}]`), signatures: signatures[i] as Signature[] })),
+  );
+  decodeSignedAct(signed);
+  return signed;
 }
 
 // The ledger's encoding leaves out a number that is 0.
@@ -291,10 +295,10 @@ function hashIn(memo: string): Uint8Array {
   try {
     hash = readHashLcpString(memo);
   } catch (error) {
-    throw refused("no-hash", `the memo is not H: ${JSON.stringify(memo)}`, error);
+    throw refused("no-hash", `the memo is not H: ${shown(memo)}`, error);
   }
   if (hash === null || hashInPlace(hash) !== memo) {
-    throw refused("no-hash", `the memo is not H as lcp:sha256:0x and 64 lowercase hex digits: ${JSON.stringify(memo)}`);
+    throw refused("no-hash", `the memo is not H as lcp:sha256:0x and 64 lowercase hex digits: ${shown(memo)}`);
   }
   return hash;
 }
@@ -320,11 +324,12 @@ function readBodies(bodies: readonly Uint8Array[]): Terms & { hash: Uint8Array }
 }
 
 /**
- * All that a signed act's bytes say: the rail's own list of transactions, which its buyer has signed for each of one or
+ * What a signed act's bytes say of the payment: the rail's own list of transactions, which its buyer has signed for each of one or
  * more nodes. Its bodies must say the same but for the node. The signatures are read, and not checked.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
-  const { transactionList } = decoded(proto.TransactionList, actBytes(bytes), "a list of transactions");
+  const own = actBytes(bytes);
+  const { transactionList } = decoded(proto.TransactionList, own, "a list of transactions");
   const signed = transactionList.map(({ signedTransactionBytes }) => {
     const one = new Uint8Array(signedTransactionBytes ?? []);
     const { bodyBytes, sigMap } = decoded(proto.SignedTransaction, one, "a signed transaction");
@@ -336,7 +341,7 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
     bodyBytes,
     signatures: readSignatures(sigMap?.sigPair),
   }));
-  if (!sameBytes(listOf(bodies), bytes)) {
+  if (!sameBytes(listOf(bodies), own)) {
     throw refused("bad-form", "the bytes are not a signed act in its one encoding");
   }
   return { ...said, bodies };

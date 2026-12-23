@@ -1,6 +1,6 @@
 import { bech32 } from "@scure/base";
 import { toHex } from "../../shared/bytes.js";
-import { string } from "../../shared/members.js";
+import { bytes, isNamed, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 /** The networks of this rail by the names that x402 gives them, each with the number that its addresses carry. */
@@ -12,7 +12,7 @@ export const NETWORKS: Readonly<Record<string, 0 | 1>> = {
 
 /** Whether this is the name of a network of this rail. */
 export function isNetwork(name: string): boolean {
-  return Object.hasOwn(NETWORKS, name);
+  return isNamed(name, NETWORKS);
 }
 
 const PREFIX = ["addr_test", "addr"] as const;
@@ -45,27 +45,28 @@ function parsed(bytes: Uint8Array): Address | undefined {
  */
 export function readAddress(written: string): Address {
   string(written, "the address");
-  let bytes: Uint8Array;
+  let held: Uint8Array;
   try {
-    bytes = bech32.fromWords(bech32.decode(written as `${string}1${string}`, false).words);
+    held = bech32.fromWords(bech32.decode(written as `${string}1${string}`, false).words);
   } catch (error) {
     throw refused("bad-form", `${written} is not an address of this rail: one is written in Bech32`, error);
   }
-  const address = parsed(bytes);
-  if (address === undefined || bech32.encode(PREFIX[address.network], bech32.toWords(bytes), false) !== written) {
+  const address = parsed(held);
+  if (address === undefined || bech32.encode(PREFIX[address.network], bech32.toWords(held), false) !== written) {
     throw refused("bad-form", `${written} is not an address of this rail that can be paid, in its one form`);
   }
   return address;
 }
 
 /** An address as it is written, from its bytes. */
-export function writeAddress(bytes: Uint8Array): string {
-  const address = parsed(bytes);
-  if (address === undefined) {
+export function writeAddress(address: Uint8Array): string {
+  bytes(address, "the address");
+  const read = parsed(address);
+  if (read === undefined) {
     throw refused(
       "bad-form",
-      `${toHex(bytes) || "nothing"} is not an address that is read here: a key's or a script's, with a stake's beside it or with none`,
+      `${toHex(address) || "nothing"} is not an address that is read here: a key's or a script's, with a stake's beside it or with none`,
     );
   }
-  return bech32.encode(PREFIX[address.network], bech32.toWords(bytes), false);
+  return bech32.encode(PREFIX[read.network], bech32.toWords(address), false);
 }

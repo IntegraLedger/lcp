@@ -18,10 +18,10 @@ export const SCHEME = "exact";
 export const ASSET_TRANSFER_METHOD = "eip3009";
 
 /** `PaymentPayload.payload` for this pairing: the authorization with every value a string, and its signature. */
-export interface ExactEvmPayload {
+export type ExactEvmPayload = {
   signature: Hex;
   authorization: { from: Hex; to: Hex; value: string; validAfter: string; validBefore: string; nonce: Hex };
-}
+};
 
 /** The `extra` members the scheme needs: the name and the version of the token's EIP-712 domain. */
 export function extraFor(name: string, version: string): { name: string; version: string } {
@@ -41,7 +41,7 @@ export function domainOf(accepted: PaymentRequirements): Domain {
     name: string(extra["name"], "accepted.extra.name"),
     version: string(extra["version"], "accepted.extra.version"),
     chainId: BigInt(chainId),
-    verifyingContract: string(accepted.asset, "accepted.asset").toLowerCase() as Hex,
+    verifyingContract: string(accepted.asset, "accepted.asset").toLowerCase(),
   };
 }
 
@@ -67,20 +67,23 @@ export function payloadFromSignedAct(signedAct: Uint8Array, accepted: PaymentReq
   };
 }
 
-/** A signed act's bytes, from `PaymentPayload.payload` and the requirements that the buyer accepted. */
+/**
+ * A signed act's bytes, from `PaymentPayload.payload` and the requirements that it answers. A seller gives those it
+ * offered, and never those that the message repeats: the network and the token's domain are taken from them.
+ */
 export function signedActFromPayload(payload: PaymentPayload["payload"], accepted: PaymentRequirements): Uint8Array {
   const { authorization, signature } = object(payload, "payload");
   const { from, to, value, validAfter, validBefore, nonce } = object(authorization, "payload.authorization");
   return encodeSignedAct(
     {
       domain: domainOf(accepted),
-      from: string(from, "payload.authorization.from") as Hex,
-      to: string(to, "payload.authorization.to") as Hex,
+      from: string(from, "payload.authorization.from"),
+      to: string(to, "payload.authorization.to"),
       value: decimal(value, "payload.authorization.value"),
       validAfter: decimal(validAfter, "payload.authorization.validAfter"),
       validBefore: decimal(validBefore, "payload.authorization.validBefore"),
       hash: readHashHex(string(nonce, "payload.authorization.nonce")),
     },
-    string(signature, "payload.signature") as Hex,
+    string(signature, "payload.signature"),
   );
 }

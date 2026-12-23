@@ -4,8 +4,8 @@ import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { decode, encode, encodeForSigning } from "ripple-binary-codec";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { fromHex, sameBytes, toHex } from "../../shared/bytes.js";
-import { object, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, decimal, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { KEY_LENGTH, account, addressOf, isNetwork, isSignatureOver } from "./accounts.js";
 
 /** Where H rides in a signed act on this rail: its 32 bytes, in the field a Payment has for what it pays. */
@@ -55,24 +55,36 @@ type Json = Record<string, unknown>;
 const digitsOf = (bytes: Uint8Array): string => toHex(bytes).toUpperCase();
 const jsonOf = (act: Uint8Array): Json => decode(digitsOf(act));
 
-// The codec takes for an account what is none, such as an empty text, and puts another in its place.
-function amountToWrite(amount: Amount | undefined, name: string): Amount | undefined {
-  if (amount !== undefined && typeof amount !== "string") {
-    account(object(amount, name)["issuer"], `${name}.issuer`);
+// A value of an issued currency, in digits. It has many written forms, and the ledger one.
+const VALUE = /^[0-9]+(\.[0-9]+)?(e[+-]?[0-9]{1,3})?$/i;
+
+// All the XRP that there ever was, in drops.
+const ALL_DROPS = 10n ** 17n;
+function dropsToWrite(value: unknown, name: string): string {
+  const drops = uint(value, 64, name);
+  if (drops > ALL_DROPS) {
+    throw refused("out-of-range", `${name} is ${drops} drops, and there are ${ALL_DROPS}`);
   }
-  return amount;
+  return drops.toString();
+}
+
+// Each member is looked at before the ledger's own library has it: that takes an empty text for an account, and a
+// hexadecimal number for an amount.
+function amountToWrite(amount: unknown, name: string): Amount | undefined {
+  if (amount === undefined) return undefined;
+  if (typeof amount === "string") return dropsToWrite(decimal(amount, name), name);
+  const { currency, issuer, value } = object(amount, name);
+  if (!VALUE.test(string(value, `${name}.value`))) {
+    throw refused("bad-form", `${name}.value is not a number in decimal digits: ${shown(value)}`);
+  }
+  return {
+    currency: string(currency, `${name}.currency`),
+    issuer: account(issuer, `${name}.issuer`),
+    value: value as string,
+  };
 }
 const numberToWrite = (value: number | undefined, name: string): number | undefined =>
   value === undefined ? undefined : Number(uint(value, 32, name));
-
-// The ledger's own library gives a key and a signature in hexadecimal digits, and here they are bytes, as on every
-// rail.
-function bytesToWrite(value: unknown, name: string): string {
-  if (!(value instanceof Uint8Array)) {
-    throw refused("wrong-type", `${name} is not bytes`);
-  }
-  return digitsOf(value);
-}
 
 // A member that is undefined is left out.
 function written(payment: Json): Uint8Array {
@@ -93,7 +105,11 @@ const messageOf = (act: Uint8Array): Uint8Array => fromHex(encodeForSigning(json
  * instead.
  */
 export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+  object(terms, "the terms");
   const number = numberToWrite(terms.number, "number");
+  if (typeof terms.byTicket !== "boolean") {
+    throw refused("wrong-type", "byTicket is not true or false");
+  }
   const act = written({
     TransactionType: H_PLACE.transaction,
     Account: account(terms.from, "from"),
@@ -102,11 +118,11 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
     DestinationTag: numberToWrite(terms.destinationTag, "destinationTag"),
     Amount: amountToWrite(terms.amount, "amount"),
     SendMax: amountToWrite(terms.sendMax, "sendMax"),
-    Fee: uint(terms.fee, 64, "fee").toString(),
+    Fee: dropsToWrite(terms.fee, "fee"),
     ...(terms.byTicket ? { Sequence: 0, TicketSequence: number } : { Sequence: number }),
     LastLedgerSequence: numberToWrite(terms.lastLedger, "lastLedger"),
     [H_PLACE.field]: hashInPlace(h),
-    SigningPubKey: bytesToWrite(terms.publicKey, "publicKey"),
+    SigningPubKey: digitsOf(bytes(terms.publicKey, "publicKey", KEY_LENGTH)),
   });
   readPayment(act, UNSIGNED);
   return { act, toSign: messageOf(act) };
@@ -114,10 +130,11 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
 
 /** A signed act's bytes: the Payment as the ledger writes it, with the signature of the key it names. */
 export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
-  readPayment(actBytes(act), UNSIGNED);
-  const bytes = written({ ...jsonOf(act), TxnSignature: bytesToWrite(signature, "the signature") });
-  decodeSignedAct(bytes);
-  return bytes;
+  const own = actBytes(act, LONGEST);
+  readPayment(own, UNSIGNED);
+  const signed = written({ ...jsonOf(own), TxnSignature: digitsOf(bytes(signature, "the signature")) });
+  decodeSignedAct(signed);
+  return signed;
 }
 
 // Every field an act may have. Any other can change what is paid, by whom, or when it can land.
@@ -134,18 +151,24 @@ const UNSIGNED = [
 ];
 const SIGNED = [...UNSIGNED, "TxnSignature"];
 const MAY = ["Flags", "DestinationTag", "SourceTag", "SendMax", "TicketSequence"];
+// What an act of all these fields has at the most: 3 bytes of its type, 22 for each of two accounts, 49 for each of two
+// amounts, 9 for the fee, 34 for H, 35 for the key, 74 for its signature, and 32 for the six numbers.
+const LONGEST = 329;
 // The one flag that changes nothing. Older wallets set it.
 const CANONICAL_SIGNATURE = 0x80000000;
 
+// Of nothing less than nothing, and of no issued currency that calls itself the ledger's own.
 function amountIn(value: unknown, field: string): Amount {
-  if (typeof value === "string") {
+  if (typeof value === "string" && !value.startsWith("-")) {
     return value;
   }
-  const { currency, issuer, value: of, ...more } = value as Json;
+  const { currency, issuer, value: of, ...more } = typeof value === "string" ? {} : (value as Json);
   if (
     typeof currency !== "string" ||
     typeof issuer !== "string" ||
     typeof of !== "string" ||
+    of.startsWith("-") ||
+    currency === "XRP" ||
     Object.keys(more).length > 0
   ) {
     throw refused("not-this-act", `its ${field} is neither XRP nor a currency that an account issues`);
@@ -173,7 +196,7 @@ function readPayment(bytes: Uint8Array, must: readonly string[]): Terms & { hash
   if (json["TransactionType"] !== H_PLACE.transaction) {
     throw refused(
       "not-this-act",
-      `the transaction is a ${String(json["TransactionType"])}, not a ${H_PLACE.transaction}`,
+      `the transaction is a ${shown(json["TransactionType"])}, not a ${H_PLACE.transaction}`,
     );
   }
   if (json[H_PLACE.field] === undefined) {
@@ -189,7 +212,7 @@ function readPayment(bytes: Uint8Array, must: readonly string[]): Terms & { hash
   }
   const { Flags: flags = 0, Sequence: sequence, TicketSequence: ticket, Fee: fee } = json;
   if (flags !== 0 && flags !== CANONICAL_SIGNATURE) {
-    throw refused("not-this-act", `its Flags are ${String(flags)}: one of them changes what is paid`);
+    throw refused("not-this-act", `its Flags are ${shown(flags)}: one of them changes what is paid`);
   }
   if ((sequence === 0) !== (ticket !== undefined)) {
     throw refused("not-this-act", "it uses neither the next number of its account alone, nor a ticket alone");
@@ -218,12 +241,12 @@ function readPayment(bytes: Uint8Array, must: readonly string[]): Terms & { hash
 }
 
 /**
- * All that a signed act's bytes say. No signature is checked. A transaction that is anything but one Payment with H in
+ * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one Payment with H in
  * it is refused.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
-  const said = readPayment(actBytes(bytes), SIGNED);
-  return { ...said, signature: fromHex(jsonOf(bytes)["TxnSignature"] as string) };
+  const own = actBytes(bytes, LONGEST);
+  return { ...readPayment(own, SIGNED), signature: fromHex(jsonOf(own)["TxnSignature"] as string) };
 }
 
 /**

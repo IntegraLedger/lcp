@@ -5,7 +5,7 @@ import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { joined, sameBytes } from "../../shared/bytes.js";
 import { address, bytesOf, chainIn, hexIn, hexOf, isNetwork, signerOf, type Hex } from "../../shared/ethereum.js";
-import { object, uint } from "../../shared/members.js";
+import { list, object, uint } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 /** The function of a TIP-20 token whose memo carries H, and the first four bytes of its signature's hash. */
@@ -87,13 +87,6 @@ function bound(value: unknown, path: string): bigint | null {
   return time;
 }
 
-function list(value: unknown, path: string): unknown[] {
-  if (!Array.isArray(value)) {
-    throw refused("wrong-type", `${path} is not a list`);
-  }
-  return value;
-}
-
 function feePayerSignatureOf(value: unknown): Terms["feePayerSignature"] {
   if (value === "none" || value === "requested") {
     return value;
@@ -106,6 +99,7 @@ function feePayerSignatureOf(value: unknown): Terms["feePayerSignature"] {
 }
 
 function actOf(terms: Terms, hash: Uint8Array): Act {
+  object(terms, "the terms");
   const act: Act = {
     chainId: uint(terms.chainId, 64, "chainId"),
     token: address(terms.token, "token"),
@@ -198,6 +192,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Act> {
  * A signed act's bytes, in Tempo's own form: 0x76, and the RLP of the transaction's fields and its sender's signature.
  */
 export function encodeSignedAct(act: Act, signature: Hex): Uint8Array {
+  object(act, "the act");
   return typed([...fieldsOf(actOf(act, act.hash)), signatureIn(signature)]);
 }
 
@@ -265,7 +260,7 @@ function feePayerSignatureIn(value: Rlp | undefined): Terms["feePayerSignature"]
 const FIELDS = 14;
 
 /**
- * All that a signed act's bytes say. No signature is checked. A transaction that is anything but one transferWithMemo
+ * What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one transferWithMemo
  * call is refused: one with several calls, with another, with a key authorization or an authorization list.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {

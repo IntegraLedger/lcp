@@ -4,8 +4,8 @@ import { StrKey, buildAuthorizationEntryPreimage, hash, xdr } from "@stellar/ste
 import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { fromHex, sameBytes, toHex } from "../../shared/bytes.js";
-import { string, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { bytes, int, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 import { PASSPHRASES, isNetwork, isSignatureOver } from "./accounts.js";
 
 /**
@@ -116,10 +116,7 @@ function called(
   const { function: what, sub_invocations: under } = member(value, path);
   const made = member(member(what, `${path}'s function`)["contract_fn"], `${path}'s call of a contract`);
   if (made["function_name"] !== name) {
-    throw refused(
-      "not-this-act",
-      `the authorization is of a call ${JSON.stringify(made["function_name"])}, not ${name}`,
-    );
+    throw refused("not-this-act", `the authorization is of a call ${shown(made["function_name"])}, not ${name}`);
   }
   return { made, args: list(made["args"], count, `argument(s) of ${name}`), under };
 }
@@ -185,18 +182,20 @@ function preimageOf(authorization: Uint8Array, lastLedger: number, network: stri
  * The act a buyer is to sign. `act` is the authorization with no signature in it yet. `toSign` is what a wallet's
  * `signAuthEntry` takes, in base64 (SEP-43). The wallet signs its SHA-256, and so does a key that has no wallet.
  */
-export function buildAct({ network, ...terms }: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+  object(terms, "the terms");
+  const { network, contract, nonce } = terms;
   ownNetwork(network, isNetwork);
-  const { nonce } = terms;
-  // With a sign, 64 bits hold what 63 do, and as many numbers below nothing: from -1, which is ~0.
-  uint(nonce < 0n ? ~nonce : nonce, 63, "nonce, its sign apart,");
+  if (!StrKey.isValidContract(string(contract, "contract"))) {
+    throw refused("bad-form", `the token is named by its contract, and ${contract} is none`);
+  }
   const said = {
-    contract: string(terms.contract, "contract"),
+    contract,
     from: string(terms.from, "from"),
     to: string(terms.to, "to"),
     amount: uint(terms.amount, 127, "amount"),
     hash: hashInPlace(h),
-    nonce,
+    nonce: int(nonce, 64, "nonce"),
     lastLedger: Number(uint(terms.lastLedger, 32, "lastLedger")),
   };
   let act: Uint8Array;
@@ -214,14 +213,11 @@ const SIGNATURE_LENGTH = 64;
 /** A signed act's bytes: the authorization in the ledger's own encoding, with the buyer's signature in it. */
 export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
   const { said, credentials } = read(actBytes(act));
-  if (signature.length !== SIGNATURE_LENGTH) {
-    throw refused("bad-form", `the signature is ${signature.length} bytes, not ${SIGNATURE_LENGTH}`);
-  }
-  return written(said, credentials, signature);
+  return written(said, credentials, bytes(signature, "the signature", SIGNATURE_LENGTH));
 }
 
 /**
- * All that a signed act's bytes say: one authorization, of one transfer that its own signer makes, with H under it,
+ * What a signed act's bytes say of the payment: one authorization, of one transfer that its own signer makes, with H under it,
  * signed by the one key that the signer's account is named by. No signature is checked. Anything else is refused, an
  * authorization of anything more among them.
  */

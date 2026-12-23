@@ -61,6 +61,59 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements whose extra members are a list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV",
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": []
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose network is a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": 7,
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements that name a way of transfer, of which the scheme has none here",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV",
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E",
+            "assetTransferMethod": "default"
+          }
+        }
+      ],
+      "output": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV"
+    },
+    {
       "name": "requirements of another rail's",
       "function": "networkOf",
       "input": [
@@ -257,6 +310,61 @@
         }
       ],
       "refusal": "wrong-type"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload whose list is empty",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [],
+          "paymentIndex": 0
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a payload that says nothing of which one pays",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQgB3yD7u2gEuL5C+e644oW2cFwNtdnGgAxWjAKqk9MFzyibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5",
+            "gqNzaWfEQJRPFz8msAyGcrGff+jIjlYSk2MnX5vWnHaho5uKD4DBh+O0iZq/s2GpR9gNEIRq8nFnsyAT9v4o2gtJD0EX/QSjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEIAd8g+7toBLi+QvnuuOKFtnBcDbXZxoAMVowCqpPTBc8omx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w=="
+          ]
+        }
+      ],
+      "refusal": "disagree"
+    },
+    {
+      "name": "a transaction in base64 that is none",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "a"
+          ],
+          "paymentIndex": 0
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a payload of what is no act",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a370617981a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef"
+        }
+      ],
+      "refusal": "not-this-act"
     }
   ]
 }

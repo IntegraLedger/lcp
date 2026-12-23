@@ -134,6 +134,40 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements whose extra members are a list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": []
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "requirements whose network is a number",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": 7,
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "requirements of another rail's",
       "function": "networkOf",
       "input": [
@@ -314,6 +348,32 @@
         }
       ],
       "refusal": "bad-form"
+    },
+    {
+      "name": "no payload",
+      "function": "signedActFromPayload",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload of an act that is not signed",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "an amount out of requirements that are none",
+      "function": "amountOf",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
     }
   ]
 }

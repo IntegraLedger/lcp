@@ -5,7 +5,7 @@ import { ripemd160 } from "@noble/hashes/legacy";
 import { sha256, sha512 } from "@noble/hashes/sha2";
 import { encodeAccountID, isValidClassicAddress } from "ripple-address-codec";
 import { joined, numberOf, sameBytes } from "../../shared/bytes.js";
-import { string } from "../../shared/members.js";
+import { bytes, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 const NETWORKS = ["xrpl:0", "xrpl:1", "xrpl:2"];
@@ -35,7 +35,7 @@ export function account(value: unknown, name: string): string {
  * look for there where an act is signed by another key than the account's first.
  */
 export function addressOf(publicKey: Uint8Array): string {
-  return encodeAccountID(ripemd160(sha256(publicKey)));
+  return encodeAccountID(ripemd160(sha256(bytes(publicKey, "the key"))));
 }
 
 /** The length of a public key as this ledger writes it: a byte that says its kind, and 32 more. */
@@ -47,7 +47,9 @@ const ED25519 = 0xed;
  * an act is signed is told that the ledger would take it.
  */
 export function isSignatureOver(message: Uint8Array, publicKey: Uint8Array, signature: Uint8Array): boolean {
-  if (publicKey.length !== KEY_LENGTH) {
+  bytes(message, "the message");
+  bytes(signature, "the signature");
+  if (bytes(publicKey, "the key").length !== KEY_LENGTH) {
     return false;
   }
   try {

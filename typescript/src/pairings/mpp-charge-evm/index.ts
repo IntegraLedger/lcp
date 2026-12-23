@@ -3,16 +3,11 @@
 import { encodeBase64Url, readHashHex, writeHashBytes, writeHashHex } from "@integraledger/lcp-core";
 import { keccak256 } from "viem";
 import type { Credential } from "../../protocols/mpp/index.js";
-import {
-  decodeSignedAct,
-  encodeSignedAct,
-  hashInPlace,
-  isNetwork,
-  type Domain,
-  type Hex,
-} from "../../rails/evm/index.js";
-import { decimal, object, string, uint } from "../../shared/members.js";
-import { refused } from "../../shared/refusal.js";
+import { decodeSignedAct, encodeSignedAct, hashInPlace, type Domain } from "../../rails/evm/index.js";
+import { detailsOf } from "../../shared/charge.js";
+import { address, chainNumber } from "../../shared/ethereum.js";
+import { decimal, isNamed, list, object, string, uint } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /** The Payment method and intent this pairing joins. */
 export const METHOD = "evm";
@@ -36,9 +31,12 @@ const REALM_PREFIX = "lcp:sha256:";
  * the network and the token are the act's own, and the rest is published here.
  */
 export function challengeFor(h: Uint8Array, role: Role, network: string, token: string): { id: string; realm: string } {
-  const chainId = chainIn(network);
+  const chainId = chainNumber(network);
+  if (!isNamed(role, POSITIONS)) {
+    throw refused("wrong-type", `an act is for ${Object.keys(POSITIONS).join(" or ")}, and not for ${shown(role)}`);
+  }
   return {
-    id: `${encodeBase64Url(writeHashBytes(h))}.${POSITIONS[role]}.${chainId}.${token.toLowerCase()}`,
+    id: `${encodeBase64Url(writeHashBytes(h))}.${POSITIONS[role]}.${chainId}.${address(token, "the token")}`,
     realm: `${REALM_PREFIX}${writeHashHex(h)}`,
   };
 }
@@ -73,27 +71,27 @@ export interface ChargeTerms {
   version: string;
 }
 
-function chainIn(network: string): number {
-  if (!isNetwork(string(network, "the network"))) {
-    throw refused("not-this-pairing", `${network} is not a network of this pairing`);
-  }
-  return Number(network.slice(network.indexOf(":") + 1));
-}
-
 /** The request of a charge. H is not in it: it is in the challenge's id and realm (`challengeFor`). */
 export function requestFor(terms: ChargeTerms): Record<string, unknown> {
+  object(terms, "the terms");
   const { amount, currency, recipient, network, decimals, name, version } = terms;
-  const chainId = chainIn(network);
+  const chainId = chainNumber(network);
   const methodDetails = { chainId, decimals, credentialTypes: [PAYLOAD_TYPE], authorization: { name, version } };
-  return { amount, currency, recipient, methodDetails };
+  const request = { amount, currency, recipient, methodDetails };
+  termsOf(request);
+  return request;
 }
 
 /** What a charge's request asks for. */
 export function termsOf(request: Record<string, unknown>): ChargeTerms {
-  const details = object(request["methodDetails"], "request.methodDetails");
+  const details = detailsOf(request);
+  const types = details["credentialTypes"];
+  if (types !== undefined && !list(types, "request.methodDetails.credentialTypes").includes(PAYLOAD_TYPE)) {
+    throw refused("not-this-pairing", `request.methodDetails.credentialTypes has no ${PAYLOAD_TYPE}`);
+  }
   const token = object(details["authorization"], "request.methodDetails.authorization");
   const network = `eip155:${uint(details["chainId"], 53, "request.methodDetails.chainId")}`;
-  chainIn(network);
+  chainNumber(network);
   return {
     amount: string(request["amount"], "request.amount"),
     currency: string(request["currency"], "request.currency"),
@@ -108,7 +106,7 @@ export function termsOf(request: Record<string, unknown>): ChargeTerms {
 /** The token's EIP-712 domain, which a request gives and a payload does not. */
 export function domainOf(request: Record<string, unknown>): Domain {
   const { name, version, network, currency } = termsOf(request);
-  return { name, version, chainId: BigInt(chainIn(network)), verifyingContract: currency.toLowerCase() as Hex };
+  return { name, version, chainId: BigInt(chainNumber(network)), verifyingContract: currency.toLowerCase() };
 }
 
 /** A credential's `payload` with a signed act in it. The act must be on the domain that the request gives. */
@@ -133,22 +131,25 @@ export function payloadFromSignedAct(
   };
 }
 
-/** A signed act's bytes, from a credential's `payload` and the request it answers. */
+/**
+ * A signed act's bytes, from a credential's `payload` and the request it answers. A seller gives the request that it
+ * sent, and never the one that the credential repeats: the network and the token's domain are taken from it.
+ */
 export function signedActFromPayload(payload: Credential["payload"], request: Record<string, unknown>): Uint8Array {
   const carried = object(payload, "payload");
   if (carried["type"] !== PAYLOAD_TYPE) {
-    throw refused("not-this-pairing", `payload.type is ${String(carried["type"])}, not ${PAYLOAD_TYPE}`);
+    throw refused("not-this-pairing", `payload.type is ${shown(carried["type"])}, not ${PAYLOAD_TYPE}`);
   }
   return encodeSignedAct(
     {
       domain: domainOf(request),
-      from: string(carried["from"], "payload.from") as Hex,
-      to: string(carried["to"], "payload.to") as Hex,
+      from: string(carried["from"], "payload.from"),
+      to: string(carried["to"], "payload.to"),
       value: decimal(carried["value"], "payload.value"),
       validAfter: decimal(carried["validAfter"], "payload.validAfter"),
       validBefore: decimal(carried["validBefore"], "payload.validBefore"),
       hash: readHashHex(string(carried["nonce"], "payload.nonce")),
     },
-    string(carried["signature"], "payload.signature") as Hex,
+    string(carried["signature"], "payload.signature"),
   );
 }
