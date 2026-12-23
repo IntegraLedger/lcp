@@ -8,6 +8,42 @@ Versions 0.1.0 to 0.9.1 were released from the repository
 [IntegraLedger/integra-protocol](https://github.com/IntegraLedger/integra-protocol), and their entries are in its
 `lcp/CHANGELOG.md`. From 0.10.0 the package is released from [IntegraLedger/lcp](https://github.com/IntegraLedger/lcp).
 
+## [Unreleased]
+
+This is a breaking release. Every rail now has the same names, seven rails are new, and code written for 0.10.0 needs the
+changes listed under "Changed".
+
+### Added
+
+- **Rails:** `rails/tempo`, `rails/solana`, `rails/stellar`, `rails/hedera`, `rails/xrpl`, `rails/cardano` and
+  `rails/algorand`.
+- **The protocol MPP,** the `Payment` HTTP authentication scheme: `protocols/mpp`.
+- **Pairings:** x402's `exact` on every one of those rails but Tempo, and MPP's `charge` on `evm`, `tempo` and `solana`.
+- **One shape for every rail:** `H_PLACE`, `hashInPlace`, `buildAct`, `encodeSignedAct`, `decodeSignedAct`,
+  `readSignedAct` and `isNetwork`. `buildAct` gives what the buyer signs, and `hashInPlace` gives H as it is written in its
+  place, for whoever builds payments with a ledger's own library.
+- **Accounts that are contracts** (ERC-1271) on `rails/evm`. A signature can be of any length. `readSignedAct` answers
+  `proved`: whether the bytes alone show that the account's own key signed. Where it is false, only the ledger can say.
+- Every x402 pairing carries a signed act into a payload, and not only out of one.
+
+### Changed
+
+- `rails/evm`: `buildTransferWithAuthorization(domain, authorization, h)` is `buildAct({ domain, ...authorization }, h)`,
+  and gives `{ act, toSign }`. `encodeSignedAct` takes the act and the signature. An act's members stand side by side, with
+  H as `hash`; `Eip3009Domain` is `Domain`. `readSignedAct` takes the network's name too, and refuses an act for another.
+- `rails/evm`: the byte form of a signed act holds the signature's bytes, and no longer `v`, `r` and `s`. That form is this
+  package's own and stands in no protocol.
+- `rails/evm`: `signer` is the account that the act names. A signature that another key made is no refusal any more, since
+  that key can own the contract at the account: `proved` is false.
+- `rails/evm`: a key's signature whose `v` is written as 0 or 1 is written with 27 or 28, as tokens take it.
+- `pairings/x402-exact-evm`: `domainFromRequirements` is `domainOf`. `NETWORK_NAMESPACE` and `REQUIRED_EXTRA` are gone:
+  `networkOf` reads the network, and `extraFor` gives the members of `extra`.
+- The refusal words `high-s` and `unrecoverable` are gone. A signature in its second form is `bad-form`, and one that no key
+  can have made is `wrong-signer`.
+- **A ledger's library is installed by whoever uses that ledger.** Each is an optional peer dependency: for `rails/evm`
+  install `viem` beside this package.
+- The vectors have one file for each entry point, in a folder for each kind, and one form for bytes and whole numbers.
+
 ## [0.10.0] - 2026-12-16
 
 This is a breaking release. The package is rewritten, and no entry point of 0.9.1 remains. Code written for 0.9.1 does

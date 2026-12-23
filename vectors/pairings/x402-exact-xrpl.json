@@ -1,0 +1,319 @@
+{
+  "about": "x402's exact scheme on the XRP Ledger. The payload carries the buyer's whole Payment, signed, in hexadecimal digits. An issued currency is asked for by its code as the asset and its issuer in extra.",
+  "basis": "The members' names and words are those of the scheme's own page, scheme_exact_xrpl.md.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": [],
+      "output": "exact"
+    },
+    {
+      "name": "the ways of transfer",
+      "function": "ASSET_TRANSFER_METHODS",
+      "input": [],
+      "output": [
+        "sequence",
+        "ticketSequence"
+      ]
+    },
+    {
+      "name": "what the scheme needs of the seller",
+      "function": "extraFor",
+      "input": [
+        {}
+      ],
+      "output": {
+        "areFeesSponsored": false
+      }
+    },
+    {
+      "name": "the same with all that a seller may add",
+      "function": "extraFor",
+      "input": [
+        {
+          "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+          "destinationTag": 7,
+          "assetTransferMethod": "ticketSequence"
+        }
+      ],
+      "output": {
+        "areFeesSponsored": false,
+        "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+        "destinationTag": 7,
+        "assetTransferMethod": "ticketSequence"
+      }
+    },
+    {
+      "name": "the network accepted",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "output": "xrpl:1"
+    },
+    {
+      "name": "the same by a ticket",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false,
+            "assetTransferMethod": "ticketSequence"
+          }
+        }
+      ],
+      "output": "xrpl:1"
+    },
+    {
+      "name": "requirements with no extra members",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60
+        }
+      ],
+      "output": "xrpl:1"
+    },
+    {
+      "name": "a way of transfer that the scheme has not",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false,
+            "assetTransferMethod": "escrow"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another scheme",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "upto",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another rail's",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements that are none",
+      "function": "networkOf",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "an amount in XRP, in drops",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1000",
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "output": "1000"
+    },
+    {
+      "name": "an amount in a currency that an account issues",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1.50",
+          "asset": "USD",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false,
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f"
+          }
+        }
+      ],
+      "output": {
+        "currency": "USD",
+        "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+        "value": "1.50"
+      }
+    },
+    {
+      "name": "an amount in a currency of no issuer",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1.50",
+          "asset": "USD",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "the same with no extra members",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1.50",
+          "asset": "USD",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "an act in a payload",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "signedTxBlob": "120000240000004D201B000003F2501167612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A06140000000000003E868400000000000000C7321ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E744028AD0379DF7215E831DD0ED639E08981A3536441216C6C7653848C087E1EC6D37A21791B757DF2329A6BD1BF06D7D6282897D4A17F4865851B8B7A5589A7280E8114D7655E830F4465AD763CCF6E52EE8A28319D44EA8314FFEF5425808E6C2673D6F6941EA724FB5EDE14E0"
+      }
+    },
+    {
+      "name": "the act out of a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signedTxBlob": "120000240000004D201B000003F2501167612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A06140000000000003E868400000000000000C7321ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E744028AD0379DF7215E831DD0ED639E08981A3536441216C6C7653848C087E1EC6D37A21791B757DF2329A6BD1BF06D7D6282897D4A17F4865851B8B7A5589A7280E8114D7655E830F4465AD763CCF6E52EE8A28319D44EA8314FFEF5425808E6C2673D6F6941EA724FB5EDE14E0"
+        }
+      ],
+      "output": {
+        "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+      }
+    },
+    {
+      "name": "the same in small digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signedTxBlob": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+      }
+    },
+    {
+      "name": "a payload that is a list",
+      "function": "signedActFromPayload",
+      "input": [
+        []
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no transaction",
+      "function": "signedActFromPayload",
+      "input": [
+        {}
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a transaction in what are no digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signedTxBlob": "XY"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a transaction with half a byte",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signedTxBlob": "20000240000004D201B000003F2501167612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A06140000000000003E868400000000000000C7321ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E744028AD0379DF7215E831DD0ED639E08981A3536441216C6C7653848C087E1EC6D37A21791B757DF2329A6BD1BF06D7D6282897D4A17F4865851B8B7A5589A7280E8114D7655E830F4465AD763CCF6E52EE8A28319D44EA8314FFEF5425808E6C2673D6F6941EA724FB5EDE14E0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a transaction of no bytes",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signedTxBlob": ""
+        }
+      ],
+      "refusal": "bad-form"
+    }
+  ]
+}

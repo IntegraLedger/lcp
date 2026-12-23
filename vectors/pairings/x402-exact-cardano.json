@@ -1,0 +1,197 @@
+{
+  "about": "x402's exact scheme on Cardano, by its way of transfer to an address. The payload carries the buyer's whole transaction in base64, and beside it the name of one thing that it spends.",
+  "basis": "The members' names are those of the scheme's own page, scheme_exact_cardano.md.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": [],
+      "output": "exact"
+    },
+    {
+      "name": "the way of transfer",
+      "function": "ASSET_TRANSFER_METHOD",
+      "input": [],
+      "output": "default"
+    },
+    {
+      "name": "the newer blocks a seller may ask for",
+      "function": "CONFIRMATIONS",
+      "input": [],
+      "output": {
+        "least": 0,
+        "most": 20
+      }
+    },
+    {
+      "name": "what the scheme needs of the seller",
+      "function": "extraFor",
+      "input": [],
+      "output": {
+        "areFeesSponsored": false
+      }
+    },
+    {
+      "name": "the network accepted",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "cardano:preprod",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "output": "cardano:preprod"
+    },
+    {
+      "name": "the same with the way of transfer named",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "cardano:preprod",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600,
+          "extra": {
+            "assetTransferMethod": "default"
+          }
+        }
+      ],
+      "output": "cardano:preprod"
+    },
+    {
+      "name": "requirements with no extra members",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "cardano:preprod",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600
+        }
+      ],
+      "output": "cardano:preprod"
+    },
+    {
+      "name": "a way of transfer to a contract",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "cardano:preprod",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600,
+          "extra": {
+            "assetTransferMethod": "script"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another scheme",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "upto",
+          "network": "cardano:preprod",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another rail's",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "5000000",
+          "asset": "lovelace",
+          "payTo": "addr_test1qqz56qxyw52z9nnms4hql2lr0h2rn40z0ctehp5y8qqa8jms6hwt0fxj0a8g63aahrzgzue965rgxexkaz3dvdcsu5hsp5ugx9",
+          "maxTimeoutSeconds": 600,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "an act in a payload",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "84a500d9010281825820c4e41b328f1df5cdaab13a627ed3da4edadd6e48610eddce44daf709b7af2f4b00018282583900054d00c4751422ce7b856e0fabe37dd439d5e27e179b86843801d3cb70d5dcb7a4d27f4e8d47bdb8c4817325d5068364d6e8a2d63710e52f1a004c4b40825839008f89f734568d1b8c6886e1c5f2cc6a0574d9c53821462319705916b72132ad7d5c10a6421d1be9595562e2448aeb7ad5b77137c38fed1cf81a00e1d480021a00030d4003190640075820ab1289bb2f21a93c6d9a2ef853a54551625db0de684d92c2f97cfe6c51113a06a10081825820712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e5840552bcf7b8a555b6704d4071fdc043befda7e9201d89735c16a758d1bc59c3bfdf74d6e2c6d40261dd33bc0c9c1dab2fa068d466d3cc16a2131ddf46d7796d20df5a11902a2a1636d7367826d6c63703a7368613235363a3078784036373631326166636661393235646664623661306665653566376230323063653065386532353162383736346639396164333732343564316530303137366130"
+        }
+      ],
+      "output": {
+        "transaction": "hKUA2QECgYJYIMTkGzKPHfXNqrE6Yn7T2k7a3W5IYQ7dzkTa9wm3ry9LAAGCglg5AAVNAMR1FCLOe4VuD6vjfdQ51eJ+F5uGhDgB08tw1dy3pNJ/To1HvbjEgXMl1QaDZNbootY3EOUvGgBMS0CCWDkAj4n3NFaNG4xohuHF8sxqBXTZxTghRiMZcFkWtyEyrX1cEKZCHRvpWVVi4kSK63rVt3E3w4/tHPgaAOHUgAIaAAMNQAMZBkAHWCCrEom7LyGpPG2aLvhTpUVRYl2w3mhNksL5fP5sURE6BqEAgYJYIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOWEBVK897ilVbZwTUBx/cBDvv2n6SAdiXNcFqdY0bxZw7/fdNbixtQCYd0zvAycHasvoGjUZtPMFqITHd9G13ltIN9aEZAqKhY21zZ4JtbGNwOnNoYTI1NjoweHhANjc2MTJhZmNmYTkyNWRmZGI2YTBmZWU1ZjdiMDIwY2UwZThlMjUxYjg3NjRmOTlhZDM3MjQ1ZDFlMDAxNzZhMA==",
+        "nonce": "c4e41b328f1df5cdaab13a627ed3da4edadd6e48610eddce44daf709b7af2f4b#0"
+      }
+    },
+    {
+      "name": "the act out of a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "transaction": "hKUA2QECgYJYIMTkGzKPHfXNqrE6Yn7T2k7a3W5IYQ7dzkTa9wm3ry9LAAGCglg5AAVNAMR1FCLOe4VuD6vjfdQ51eJ+F5uGhDgB08tw1dy3pNJ/To1HvbjEgXMl1QaDZNbootY3EOUvGgBMS0CCWDkAj4n3NFaNG4xohuHF8sxqBXTZxTghRiMZcFkWtyEyrX1cEKZCHRvpWVVi4kSK63rVt3E3w4/tHPgaAOHUgAIaAAMNQAMZBkAHWCCrEom7LyGpPG2aLvhTpUVRYl2w3mhNksL5fP5sURE6BqEAgYJYIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOWEBVK897ilVbZwTUBx/cBDvv2n6SAdiXNcFqdY0bxZw7/fdNbixtQCYd0zvAycHasvoGjUZtPMFqITHd9G13ltIN9aEZAqKhY21zZ4JtbGNwOnNoYTI1NjoweHhANjc2MTJhZmNmYTkyNWRmZGI2YTBmZWU1ZjdiMDIwY2UwZThlMjUxYjg3NjRmOTlhZDM3MjQ1ZDFlMDAxNzZhMA==",
+          "nonce": "c4e41b328f1df5cdaab13a627ed3da4edadd6e48610eddce44daf709b7af2f4b#0"
+        }
+      ],
+      "output": {
+        "bytes": "84a500d9010281825820c4e41b328f1df5cdaab13a627ed3da4edadd6e48610eddce44daf709b7af2f4b00018282583900054d00c4751422ce7b856e0fabe37dd439d5e27e179b86843801d3cb70d5dcb7a4d27f4e8d47bdb8c4817325d5068364d6e8a2d63710e52f1a004c4b40825839008f89f734568d1b8c6886e1c5f2cc6a0574d9c53821462319705916b72132ad7d5c10a6421d1be9595562e2448aeb7ad5b77137c38fed1cf81a00e1d480021a00030d4003190640075820ab1289bb2f21a93c6d9a2ef853a54551625db0de684d92c2f97cfe6c51113a06a10081825820712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e5840552bcf7b8a555b6704d4071fdc043befda7e9201d89735c16a758d1bc59c3bfdf74d6e2c6d40261dd33bc0c9c1dab2fa068d466d3cc16a2131ddf46d7796d20df5a11902a2a1636d7367826d6c63703a7368613235363a3078784036373631326166636661393235646664623661306665653566376230323063653065386532353162383736346639396164333732343564316530303137366130"
+      }
+    },
+    {
+      "name": "a payload that names what the transaction does not spend",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "transaction": "hKUA2QECgYJYIMTkGzKPHfXNqrE6Yn7T2k7a3W5IYQ7dzkTa9wm3ry9LAAGCglg5AAVNAMR1FCLOe4VuD6vjfdQ51eJ+F5uGhDgB08tw1dy3pNJ/To1HvbjEgXMl1QaDZNbootY3EOUvGgBMS0CCWDkAj4n3NFaNG4xohuHF8sxqBXTZxTghRiMZcFkWtyEyrX1cEKZCHRvpWVVi4kSK63rVt3E3w4/tHPgaAOHUgAIaAAMNQAMZBkAHWCCrEom7LyGpPG2aLvhTpUVRYl2w3mhNksL5fP5sURE6BqEAgYJYIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOWEBVK897ilVbZwTUBx/cBDvv2n6SAdiXNcFqdY0bxZw7/fdNbixtQCYd0zvAycHasvoGjUZtPMFqITHd9G13ltIN9aEZAqKhY21zZ4JtbGNwOnNoYTI1NjoweHhANjc2MTJhZmNmYTkyNWRmZGI2YTBmZWU1ZjdiMDIwY2UwZThlMjUxYjg3NjRmOTlhZDM3MjQ1ZDFlMDAxNzZhMA==",
+          "nonce": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd#0"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a payload with no name of what is spent",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "transaction": "hKUA2QECgYJYIMTkGzKPHfXNqrE6Yn7T2k7a3W5IYQ7dzkTa9wm3ry9LAAGCglg5AAVNAMR1FCLOe4VuD6vjfdQ51eJ+F5uGhDgB08tw1dy3pNJ/To1HvbjEgXMl1QaDZNbootY3EOUvGgBMS0CCWDkAj4n3NFaNG4xohuHF8sxqBXTZxTghRiMZcFkWtyEyrX1cEKZCHRvpWVVi4kSK63rVt3E3w4/tHPgaAOHUgAIaAAMNQAMZBkAHWCCrEom7LyGpPG2aLvhTpUVRYl2w3mhNksL5fP5sURE6BqEAgYJYIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOWEBVK897ilVbZwTUBx/cBDvv2n6SAdiXNcFqdY0bxZw7/fdNbixtQCYd0zvAycHasvoGjUZtPMFqITHd9G13ltIN9aEZAqKhY21zZ4JtbGNwOnNoYTI1NjoweHhANjc2MTJhZmNmYTkyNWRmZGI2YTBmZWU1ZjdiMDIwY2UwZThlMjUxYjg3NjRmOTlhZDM3MjQ1ZDFlMDAxNzZhMA=="
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no transaction",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "nonce": "c4e41b328f1df5cdaab13a627ed3da4edadd6e48610eddce44daf709b7af2f4b#0"
+        }
+      ],
+      "refusal": "wrong-type"
+    }
+  ]
+}

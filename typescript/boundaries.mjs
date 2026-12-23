@@ -1,9 +1,10 @@
 // Refuses the build if a unit crosses a boundary: a rail or a protocol imports another unit, a pairing imports
-// anything but exactly one rail and one protocol, or any unit imports this package by its own name. Refuses it too if
-// a unit imports a package not in PACKAGES, a name from a package that PACKAGES limits, or a built-in module that
+// anything but exactly one rail and one protocol, or any unit imports this package by its own name. What every unit may
+// stand on is in src/shared, which imports no unit and is no entry point. Refuses it too if
+// a unit imports a package or a name that its takes.json does not list, or a built-in module that
 // does one of the things below, or if a unit's text names a network call, a clock, a timer, a read of the
 // environment, a file read or write, or randomness.
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 
 const source = resolve(import.meta.dirname, "src");
@@ -11,11 +12,14 @@ const IMPORT = /(?<![\w$."'`])(?:from|import)\s*\(?\s*["']([^"']+)["']/g;
 const CLAUSE = /(?<![\w$."'`])(?:import|export)\s+(?!type\s)([^;]*?)\s+from\s*["']([^"']+)["']/g;
 const SELF = JSON.parse(readFileSync(resolve(import.meta.dirname, "package.json"), "utf8")).name;
 
-// The packages a unit may import. A package mapped to a list may be imported only by those names, each named.
-const PACKAGES = {
-  "@integraledger/lcp-core": null,
-  viem: ["bytesToHex", "decodeAbiParameters", "encodeAbiParameters", "hexToBytes", "recoverTypedDataAddress"],
-};
+// Any unit may import the core. Of any other package a unit takes only the names in its own takes.json, by the
+// package's name: pure functions, each looked at before it is listed.
+const COMMON = "@integraledger/lcp-core";
+const SHARED = "shared";
+function takenBy(unit) {
+  const file = join(source, unit, "takes.json");
+  return existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+}
 
 // Each category: the built-in modules that do it, named without "node:", and the code that does it.
 const FORBIDDEN = {
@@ -36,11 +40,21 @@ const FORBIDDEN = {
   },
   "a timer": {
     modules: ["timers"],
-    code: [/\bsetTimeout\b/, /\bsetInterval\b/, /\bsetImmediate\b/, /\bqueueMicrotask\b/, /\bprocess\s*\.\s*nextTick\b/],
+    code: [
+      /\bsetTimeout\b/,
+      /\bsetInterval\b/,
+      /\bsetImmediate\b/,
+      /\bqueueMicrotask\b/,
+      /\bprocess\s*\.\s*nextTick\b/,
+    ],
   },
   "a read of the environment": {
     modules: ["process"],
-    code: [/\bprocess\s*\.\s*(?:env|argv|argv0|execArgv)\b/, /\bDeno\s*\.\s*(?:env|args)\b/, /\bimport\s*\.\s*meta\s*\.\s*env\b/],
+    code: [
+      /\bprocess\s*\.\s*(?:env|argv|argv0|execArgv)\b/,
+      /\bDeno\s*\.\s*(?:env|args)\b/,
+      /\bimport\s*\.\s*meta\s*\.\s*env\b/,
+    ],
   },
 };
 
@@ -49,7 +63,7 @@ const IMPURE = {
     modules: ["fs"],
     code: [],
   },
-  "randomness": {
+  randomness: {
     modules: [],
     code: [
       /\bMath\s*\.\s*random\b/,
@@ -98,79 +112,88 @@ function namesOf(clause) {
     .map((name) => name.split(/\s+as\s+/)[0]);
 }
 
+const units = readdirSync(source).flatMap((kind) =>
+  kind === SHARED ? [kind] : readdirSync(join(source, kind)).map((name) => `${kind}/${name}`),
+);
 const crossings = [];
-for (const kind of readdirSync(source)) {
-  for (const name of readdirSync(join(source, kind))) {
-    const unit = `${kind}/${name}`;
-    const imported = new Set();
-    for (const file of readdirSync(join(source, unit), { recursive: true })) {
-      if (!String(file).endsWith(".ts")) {
+for (const unit of units) {
+  const kind = unit.split("/")[0];
+  const imported = new Set();
+  const takes = takenBy(unit);
+  for (const file of readdirSync(join(source, unit), { recursive: true })) {
+    if (!String(file).endsWith(".ts")) {
+      continue;
+    }
+    const path = join(source, unit, String(file));
+    const text = readFileSync(path, "utf8");
+    for (const match of text.matchAll(IMPORT)) {
+      const specifier = match[1];
+      const at = `${relative(source, path)}:${lineOf(text, match.index)}`;
+      const category = categoryOfModule(specifier);
+      if (category !== null) {
+        crossings.push(`${at} imports ${specifier}: ${category}`);
+      } else if (specifier === SELF || specifier.startsWith(`${SELF}/`)) {
+        crossings.push(`${relative(source, path)} imports ${specifier}: a unit never imports this package by name`);
+      } else if (specifier.startsWith(".")) {
+        const target = unitOf(resolve(dirname(path), specifier));
+        if (target?.startsWith(`${SHARED}/`)) {
+          continue;
+        }
+        if (target === null) {
+          crossings.push(`${relative(source, path)} imports ${specifier}, outside every unit`);
+        } else if (target !== unit) {
+          imported.add(target);
+        }
+      } else if (!specifier.startsWith("node:")) {
+        if (packageOf(specifier) === COMMON) {
+          continue;
+        }
+        if (takes[packageOf(specifier)] === undefined) {
+          crossings.push(`${at} imports ${specifier}, a package that is not in its takes.json`);
+        } else if (match[0].includes("(")) {
+          crossings.push(`${at} imports ${specifier} whole; its takes.json lists the names taken from it`);
+        }
+      }
+    }
+    for (const match of text.matchAll(CLAUSE)) {
+      const [, clause, specifier] = match;
+      const allowed = takes[packageOf(specifier)];
+      if (allowed === undefined) {
         continue;
       }
-      const path = join(source, unit, String(file));
-      const text = readFileSync(path, "utf8");
-      for (const match of text.matchAll(IMPORT)) {
-        const specifier = match[1];
-        const at = `${relative(source, path)}:${lineOf(text, match.index)}`;
-        const category = categoryOfModule(specifier);
-        if (category !== null) {
-          crossings.push(`${at} imports ${specifier}: ${category}`);
-        } else if (specifier === SELF || specifier.startsWith(`${SELF}/`)) {
-          crossings.push(`${relative(source, path)} imports ${specifier}: a unit never imports this package by name`);
-        } else if (specifier.startsWith(".")) {
-          const target = unitOf(resolve(dirname(path), specifier));
-          if (target === null) {
-            crossings.push(`${relative(source, path)} imports ${specifier}, outside every unit`);
-          } else if (target !== unit) {
-            imported.add(target);
-          }
-        } else if (!specifier.startsWith("node:")) {
-          const allowed = PACKAGES[packageOf(specifier)];
-          if (allowed === undefined) {
-            crossings.push(`${at} imports ${specifier}, a package not in PACKAGES`);
-          } else if (allowed !== null && match[0].includes("(")) {
-            crossings.push(`${at} imports ${specifier} whole; PACKAGES limits the names taken from it`);
-          }
-        }
+      const at = `${relative(source, path)}:${lineOf(text, match.index)}`;
+      const names = namesOf(clause);
+      if (names === null) {
+        crossings.push(`${at} imports ${clause} from ${specifier}; its takes.json lists the names taken from it`);
+        continue;
       }
-      for (const match of text.matchAll(CLAUSE)) {
-        const [, clause, specifier] = match;
-        const allowed = PACKAGES[packageOf(specifier)];
-        if (allowed === undefined || allowed === null) {
-          continue;
-        }
-        const at = `${relative(source, path)}:${lineOf(text, match.index)}`;
-        const names = namesOf(clause);
-        if (names === null) {
-          crossings.push(`${at} imports ${clause} from ${specifier}; PACKAGES limits the names taken from it`);
-          continue;
-        }
-        for (const taken of names.filter((taken) => !allowed.includes(taken))) {
-          crossings.push(`${at} imports ${taken} from ${specifier}, a name not in PACKAGES`);
-        }
+      for (const taken of names.filter((taken) => !allowed.includes(taken))) {
+        crossings.push(`${at} imports ${taken} from ${specifier}, a name that is not in its takes.json`);
       }
-      for (const [category, { code }] of Object.entries(CATEGORIES)) {
-        for (const pattern of code) {
-          for (const match of text.matchAll(new RegExp(pattern.source, "g"))) {
-            crossings.push(`${relative(source, path)}:${lineOf(text, match.index)} ${match[0]}: ${category}`);
-          }
+    }
+    for (const [category, { code }] of Object.entries(CATEGORIES)) {
+      for (const pattern of code) {
+        for (const match of text.matchAll(new RegExp(pattern.source, "g"))) {
+          crossings.push(`${relative(source, path)}:${lineOf(text, match.index)} ${match[0]}: ${category}`);
         }
       }
     }
-    const rails = [...imported].filter((target) => target.startsWith("rails/"));
-    const protocols = [...imported].filter((target) => target.startsWith("protocols/"));
-    const others = [...imported].filter((target) => !target.startsWith("rails/") && !target.startsWith("protocols/"));
-    if (kind === "pairings") {
-      if (rails.length !== 1 || protocols.length !== 1 || others.length !== 0) {
-        crossings.push(`${unit} imports ${[...imported].join(", ") || "no unit"}; a pairing imports exactly one rail and one protocol`);
-      }
-    } else if (kind === "rails" || kind === "protocols") {
-      if (imported.size !== 0) {
-        crossings.push(`${unit} imports ${[...imported].join(", ")}; a ${kind.slice(0, -1)} imports no other unit`);
-      }
-    } else {
-      crossings.push(`${unit} is not a rail, a protocol or a pairing`);
+  }
+  const rails = [...imported].filter((target) => target.startsWith("rails/"));
+  const protocols = [...imported].filter((target) => target.startsWith("protocols/"));
+  const others = [...imported].filter((target) => !target.startsWith("rails/") && !target.startsWith("protocols/"));
+  if (kind === "pairings") {
+    if (rails.length !== 1 || protocols.length !== 1 || others.length !== 0) {
+      crossings.push(
+        `${unit} imports ${[...imported].join(", ") || "no unit"}; a pairing imports exactly one rail and one protocol`,
+      );
     }
+  } else if (kind === "rails" || kind === "protocols" || kind === SHARED) {
+    if (imported.size !== 0) {
+      crossings.push(`${unit} imports ${[...imported].join(", ")}; only a pairing imports another unit`);
+    }
+  } else {
+    crossings.push(`${unit} is not a rail, a protocol or a pairing`);
   }
 }
 

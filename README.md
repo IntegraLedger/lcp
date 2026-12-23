@@ -8,8 +8,8 @@ protocol cannot know is the standard place for H on a given rail, or in a given 
 repository answers that question for each rail and each protocol it covers, as deterministic functions published for
 anyone implementing the protocol.
 
-- A **rail unit** names the standard place for H in a signed act on one rail, builds what the buyer signs with H in
-  that place, in the rail's own format, and reads H back from a signed act's bytes, with the account that signed and
+- A **rail unit** names the standard place for H in a signed act on one ledger, builds what the buyer signs with H in
+  that place, in the ledger's own format, and reads H back from a signed act's bytes, with the account that signed and
   the account it names.
 - A **protocol unit** names the standard place for H and for the link to the ATR in one outside protocol's messages,
   places them in a message, in the protocol's own format, and reads them back.
@@ -27,15 +27,16 @@ are in [lcp-core](https://github.com/IntegraLedger/lcp-core), which both package
 | TypeScript | [`@integraledger/lcp`](https://www.npmjs.com/package/@integraledger/lcp) | [`typescript/`](./typescript) |
 | Python | [`integraledger-lcp`](https://pypi.org/project/integraledger-lcp/) | [`python/`](./python) |
 
-Both hold the same units:
+Every ledger is a rail with the same seven names, so who has read one knows them all. The page of each package says where H
+goes on each, and has an example that runs.
 
-| Kind | Unit | TypeScript entry point | Python module |
+| Kind | Units | In TypeScript | In Python |
 |---|---|---|---|
-| Rail | EVM, EIP-3009 `TransferWithAuthorization` | `@integraledger/lcp/rails/evm` | `integraledger_lcp.rails.evm` |
-| Protocol | x402 version 2 | `@integraledger/lcp/protocols/x402` | `integraledger_lcp.protocols.x402` |
-| Pairing | x402 `exact` on the EVM rail | `@integraledger/lcp/pairings/x402-exact-evm` | `integraledger_lcp.pairings.x402_exact_evm` |
-
-Each package's README says how to use each unit.
+| Rail | EVM, Tempo | yes | yes |
+| Rail | Solana, Stellar, Hedera, the XRP Ledger, Cardano, Algorand | yes | |
+| Protocol | x402 version 2, MPP (the `Payment` HTTP authentication scheme) | yes | yes |
+| Pairing | x402 `exact` on EVM; MPP `charge` on EVM and Tempo | yes | yes |
+| Pairing | x402 `exact` on the other rails but Tempo; MPP `charge` on Solana | yes | |
 
 ## The boundaries
 

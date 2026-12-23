@@ -632,4 +632,5 @@ jobs:
           set -eu
           floor="$RUNNER_TEMP/node-floor/bin/node"
           test "$("$floor" --version)" = "v$(cat ../.node-version-floor)"
-          "$floor" --test vectors.test.mjs
+          "$floor" vectors.mjs
+          "$floor" --test vectors.check.mjs

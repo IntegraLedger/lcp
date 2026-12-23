@@ -1,0 +1,6 @@
+{
+  "@noble/curves": ["ed25519"],
+  "@noble/hashes": ["sha512_256"],
+  "@scure/base": ["base32nopad"],
+  "algorand-msgpack": ["IntMode", "decodeMulti", "encode"]
+}

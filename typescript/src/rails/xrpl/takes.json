@@ -1,0 +1,6 @@
+{
+  "@noble/curves": ["ed25519", "secp256k1"],
+  "@noble/hashes": ["ripemd160", "sha256", "sha512"],
+  "ripple-address-codec": ["encodeAccountID", "isValidClassicAddress"],
+  "ripple-binary-codec": ["decode", "encode", "encodeForSigning"]
+}

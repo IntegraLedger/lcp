@@ -1,0 +1,141 @@
+{
+  "about": "x402's exact scheme on Solana. The seller's requirement gives H as extra.memo, which a client that follows x402 copies into the transaction; the payload carries the transaction whole, in base64.",
+  "basis": "The requirement and the payment are those of a sale on devnet, made by x402's own client.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": [],
+      "output": "exact"
+    },
+    {
+      "name": "what the scheme needs of the seller",
+      "function": "extraFor",
+      "input": [
+        "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+        {
+          "bytes": "7dfa46ca3ee9ff3f47bfba530bcf38ede1d5ef65770f0021c736f17f2e56c26f"
+        }
+      ],
+      "output": {
+        "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+        "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8"
+      }
+    },
+    {
+      "name": "the network accepted",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8"
+          }
+        }
+      ],
+      "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
+      "name": "requirements of another scheme",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "upto",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another rail's",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements that are none",
+      "function": "networkOf",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "an act in a payload",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb84e198f8e5fb2cf66cd413584b3084e96687547094e9e0d51b0bbffa1034ad73192b232df31cc498fddb7d704ff4e8f9422bb4c65625f9b6e4caa0746dd3008002010408ca10ef49dab4c4c5a928877999ecd08fd8d831691030593574ccc1f895c62020f2956cb30b1d06c2a14320935ba67c55a162f7f0bd892a57dd6603342d7019500ef0d44bc56208681295689e68d3f2f23936499905b6caa78b1646f8ec12bb978d865357bffa2dd6c27bbeda29ab476d48f6a2e8129d38964b0ecd7140c284c99ff44a5167fc7163735c9b5947b0098174f11f70ad1cfbd3f208dac424d727640306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d2828bc25b989082b30c5aff467a87dbc340a7630a24f63162aafc936ae87df870405000502204e00000500090301000000000000000604020403010a0ce8030000000000000607002b66667047796a37705f7a39487637705443383834376548563732563344774168787a627866793557776d3800"
+        }
+      ],
+      "output": {
+        "transaction": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD7hOGY+OX7LPZs1BNYSzCE6WaHVHCU6eDVGwu/+hA0rXMZKyMt8xzEmP3bfXBP9Oj5Qiu0xlYl+bbkyqB0bdMAgAIBBAjKEO9J2rTExakoh3mZ7NCP2NgxaRAwWTV0zMH4lcYgIPKVbLMLHQbCoUMgk1umfFWhYvfwvYkqV91mAzQtcBlQDvDUS8ViCGgSlWieaNPy8jk2SZkFtsqnixZG+OwSu5eNhlNXv/ot1sJ7vtopq0dtSPai6BKdOJZLDs1xQMKEyZ/0SlFn/HFjc1ybWUewCYF08R9wrRz70/II2sQk1ydkAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqQVKU1qZKSEGTSTocWDaOHx8NbXdvJK7geQfqEBBBUSNKCi8JbmJCCswxa/0Z6h9vDQKdjCiT2MWKq/JNq6H34cEBQAFAiBOAAAFAAkDAQAAAAAAAAAGBAIEAwEKDOgDAAAAAAAABgcAK2ZmcEd5ajdwX3o5SHY3cFRDODg0N2VIVjcyVjNEd0FoeHpieGZ5NVd3bTgA"
+      }
+    },
+    {
+      "name": "the act out of a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "transaction": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD7hOGY+OX7LPZs1BNYSzCE6WaHVHCU6eDVGwu/+hA0rXMZKyMt8xzEmP3bfXBP9Oj5Qiu0xlYl+bbkyqB0bdMAgAIBBAjKEO9J2rTExakoh3mZ7NCP2NgxaRAwWTV0zMH4lcYgIPKVbLMLHQbCoUMgk1umfFWhYvfwvYkqV91mAzQtcBlQDvDUS8ViCGgSlWieaNPy8jk2SZkFtsqnixZG+OwSu5eNhlNXv/ot1sJ7vtopq0dtSPai6BKdOJZLDs1xQMKEyZ/0SlFn/HFjc1ybWUewCYF08R9wrRz70/II2sQk1ydkAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAG3fbh12Whk9nL4UbO63msHLSF7V9bN5E6jPWFfv8AqQVKU1qZKSEGTSTocWDaOHx8NbXdvJK7geQfqEBBBUSNKCi8JbmJCCswxa/0Z6h9vDQKdjCiT2MWKq/JNq6H34cEBQAFAiBOAAAFAAkDAQAAAAAAAAAGBAIEAwEKDOgDAAAAAAAABgcAK2ZmcEd5ajdwX3o5SHY3cFRDODg0N2VIVjcyVjNEd0FoeHpieGZ5NVd3bTgA"
+        }
+      ],
+      "output": {
+        "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb84e198f8e5fb2cf66cd413584b3084e96687547094e9e0d51b0bbffa1034ad73192b232df31cc498fddb7d704ff4e8f9422bb4c65625f9b6e4caa0746dd3008002010408ca10ef49dab4c4c5a928877999ecd08fd8d831691030593574ccc1f895c62020f2956cb30b1d06c2a14320935ba67c55a162f7f0bd892a57dd6603342d7019500ef0d44bc56208681295689e68d3f2f23936499905b6caa78b1646f8ec12bb978d865357bffa2dd6c27bbeda29ab476d48f6a2e8129d38964b0ecd7140c284c99ff44a5167fc7163735c9b5947b0098174f11f70ad1cfbd3f208dac424d727640306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d2828bc25b989082b30c5aff467a87dbc340a7630a24f63162aafc936ae87df870405000502204e00000500090301000000000000000604020403010a0ce8030000000000000607002b66667047796a37705f7a39487637705443383834376548563732563344774168787a627866793557776d3800"
+      }
+    },
+    {
+      "name": "a payload that is a list",
+      "function": "signedActFromPayload",
+      "input": [
+        []
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload with no transaction",
+      "function": "signedActFromPayload",
+      "input": [
+        {}
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a transaction that is no base64",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "transaction": "*"
+        }
+      ],
+      "refusal": "bad-form"
+    }
+  ]
+}

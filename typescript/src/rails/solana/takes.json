@@ -1,0 +1,19 @@
+{
+  "@solana/kit": [
+    "AccountRole",
+    "address",
+    "appendTransactionMessageInstructions",
+    "compileTransactionMessage",
+    "createTransactionMessage",
+    "getAddressEncoder",
+    "getCompiledTransactionMessageDecoder",
+    "getCompiledTransactionMessageEncoder",
+    "getProgramDerivedAddress",
+    "getPublicKeyFromAddress",
+    "isAddress",
+    "pipe",
+    "setTransactionMessageFeePayer",
+    "setTransactionMessageLifetimeUsingBlockhash",
+    "verifySignature"
+  ]
+}

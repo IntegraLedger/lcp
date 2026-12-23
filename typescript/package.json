@@ -1,7 +1,7 @@
 {
   "name": "@integraledger/lcp",
   "version": "0.10.0",
-  "description": "The rail units, protocol units and pairings of the Legal Context Protocol: for one rail or one outside protocol, the standard place for H, the SHA-256 of the Agentic Transaction Record, and the functions that put it there and read it back.",
+  "description": "Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the Legal Context Protocol: build what the buyer signs, and read back who agreed to what.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -23,35 +23,161 @@
       "import": "./dist/rails/evm/index.js",
       "default": "./dist/rails/evm/index.js"
     },
+    "./rails/tempo": {
+      "types": "./dist/rails/tempo/index.d.ts",
+      "import": "./dist/rails/tempo/index.js",
+      "default": "./dist/rails/tempo/index.js"
+    },
+    "./rails/solana": {
+      "types": "./dist/rails/solana/index.d.ts",
+      "import": "./dist/rails/solana/index.js",
+      "default": "./dist/rails/solana/index.js"
+    },
+    "./rails/stellar": {
+      "types": "./dist/rails/stellar/index.d.ts",
+      "import": "./dist/rails/stellar/index.js",
+      "default": "./dist/rails/stellar/index.js"
+    },
+    "./rails/hedera": {
+      "types": "./dist/rails/hedera/index.d.ts",
+      "import": "./dist/rails/hedera/index.js",
+      "default": "./dist/rails/hedera/index.js"
+    },
+    "./rails/xrpl": {
+      "types": "./dist/rails/xrpl/index.d.ts",
+      "import": "./dist/rails/xrpl/index.js",
+      "default": "./dist/rails/xrpl/index.js"
+    },
+    "./rails/cardano": {
+      "types": "./dist/rails/cardano/index.d.ts",
+      "import": "./dist/rails/cardano/index.js",
+      "default": "./dist/rails/cardano/index.js"
+    },
+    "./rails/algorand": {
+      "types": "./dist/rails/algorand/index.d.ts",
+      "import": "./dist/rails/algorand/index.js",
+      "default": "./dist/rails/algorand/index.js"
+    },
     "./protocols/x402": {
       "types": "./dist/protocols/x402/index.d.ts",
       "import": "./dist/protocols/x402/index.js",
       "default": "./dist/protocols/x402/index.js"
     },
+    "./protocols/mpp": {
+      "types": "./dist/protocols/mpp/index.d.ts",
+      "import": "./dist/protocols/mpp/index.js",
+      "default": "./dist/protocols/mpp/index.js"
+    },
     "./pairings/x402-exact-evm": {
       "types": "./dist/pairings/x402-exact-evm/index.d.ts",
       "import": "./dist/pairings/x402-exact-evm/index.js",
       "default": "./dist/pairings/x402-exact-evm/index.js"
+    },
+    "./pairings/x402-exact-solana": {
+      "types": "./dist/pairings/x402-exact-solana/index.d.ts",
+      "import": "./dist/pairings/x402-exact-solana/index.js",
+      "default": "./dist/pairings/x402-exact-solana/index.js"
+    },
+    "./pairings/x402-exact-stellar": {
+      "types": "./dist/pairings/x402-exact-stellar/index.d.ts",
+      "import": "./dist/pairings/x402-exact-stellar/index.js",
+      "default": "./dist/pairings/x402-exact-stellar/index.js"
+    },
+    "./pairings/x402-exact-hedera": {
+      "types": "./dist/pairings/x402-exact-hedera/index.d.ts",
+      "import": "./dist/pairings/x402-exact-hedera/index.js",
+      "default": "./dist/pairings/x402-exact-hedera/index.js"
+    },
+    "./pairings/x402-exact-xrpl": {
+      "types": "./dist/pairings/x402-exact-xrpl/index.d.ts",
+      "import": "./dist/pairings/x402-exact-xrpl/index.js",
+      "default": "./dist/pairings/x402-exact-xrpl/index.js"
+    },
+    "./pairings/x402-exact-cardano": {
+      "types": "./dist/pairings/x402-exact-cardano/index.d.ts",
+      "import": "./dist/pairings/x402-exact-cardano/index.js",
+      "default": "./dist/pairings/x402-exact-cardano/index.js"
+    },
+    "./pairings/x402-exact-algorand": {
+      "types": "./dist/pairings/x402-exact-algorand/index.d.ts",
+      "import": "./dist/pairings/x402-exact-algorand/index.js",
+      "default": "./dist/pairings/x402-exact-algorand/index.js"
+    },
+    "./pairings/mpp-charge-evm": {
+      "types": "./dist/pairings/mpp-charge-evm/index.d.ts",
+      "import": "./dist/pairings/mpp-charge-evm/index.js",
+      "default": "./dist/pairings/mpp-charge-evm/index.js"
+    },
+    "./pairings/mpp-charge-tempo": {
+      "types": "./dist/pairings/mpp-charge-tempo/index.d.ts",
+      "import": "./dist/pairings/mpp-charge-tempo/index.js",
+      "default": "./dist/pairings/mpp-charge-tempo/index.js"
+    },
+    "./pairings/mpp-charge-solana": {
+      "types": "./dist/pairings/mpp-charge-solana/index.d.ts",
+      "import": "./dist/pairings/mpp-charge-solana/index.js",
+      "default": "./dist/pairings/mpp-charge-solana/index.js"
     }
   },
   "files": [
     "dist",
-    "!dist/**/*.tsbuildinfo",
     "vectors",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
-    "build": "node boundaries.mjs && tsc -b",
-    "test": "pnpm run build && node --test vectors.test.mjs",
+    "build": "node boundaries.mjs && tsc -p .",
+    "test": "pnpm run build && node vectors.mjs && node --test vectors.check.mjs page.check.mjs",
     "prepack": "node vectors.mjs"
   },
   "dependencies": {
     "@integraledger/lcp-core": "0.1.0",
-    "viem": "2.58.13"
+    "@noble/curves": "1.9.1",
+    "@noble/hashes": "1.8.0",
+    "@scure/base": "2.5.1"
   },
   "devDependencies": {
+    "@hiero-ledger/proto": "2.32.1",
+    "@solana/kit": "8.7.0",
+    "@stellar/stellar-sdk": "17.5.0",
     "@types/node": "26.6.12",
-    "typescript": "7.0.2"
+    "algorand-msgpack": "1.1.0",
+    "prettier": "3.10.3",
+    "ripple-address-codec": "6.0.0",
+    "ripple-binary-codec": "3.0.0",
+    "typescript": "7.0.2",
+    "viem": "2.58.13"
+  },
+  "peerDependencies": {
+    "viem": "^2.58.13",
+    "@solana/kit": "^8.7.0",
+    "@stellar/stellar-sdk": "^17.5.0",
+    "@hiero-ledger/proto": "^2.32.1",
+    "ripple-binary-codec": "^3.0.0",
+    "ripple-address-codec": "^6.0.0",
+    "algorand-msgpack": "^1.1.0"
+  },
+  "peerDependenciesMeta": {
+    "viem": {
+      "optional": true
+    },
+    "@solana/kit": {
+      "optional": true
+    },
+    "@stellar/stellar-sdk": {
+      "optional": true
+    },
+    "@hiero-ledger/proto": {
+      "optional": true
+    },
+    "ripple-binary-codec": {
+      "optional": true
+    },
+    "ripple-address-codec": {
+      "optional": true
+    },
+    "algorand-msgpack": {
+      "optional": true
+    }
   }
 }

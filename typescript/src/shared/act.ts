@@ -1,0 +1,41 @@
+import { string } from "./members.js";
+import { refused } from "./refusal.js";
+
+/** What a signed act says, alike on every rail. */
+export interface ReadSignedAct {
+  /** H, the hash of the ATR that the act agrees to. */
+  hash: Uint8Array;
+  /** The account that signed, as the act names it. */
+  signer: string;
+  /** The account the act pays. */
+  named: string;
+  /**
+   * Whether the bytes alone show that the signer's own key signed. Where they do not, the ledger alone can say who may
+   * sign for that account, and nothing is claimed here.
+   */
+  proved: boolean;
+}
+
+/**
+ * An act not yet signed. `act` is what `encodeSignedAct` takes, and `toSign` is what a key or a wallet of the rail is
+ * given to sign.
+ */
+export interface BuiltAct<Act, ToSign = Uint8Array> {
+  act: Act;
+  toSign: ToSign;
+}
+
+/** The bytes a signed act is read from. */
+export function actBytes(value: unknown): Uint8Array {
+  if (!(value instanceof Uint8Array)) {
+    throw refused("wrong-type", "a signed act is read from bytes");
+  }
+  return value;
+}
+
+/** Refuses a network that is none of the rail's. */
+export function ownNetwork(network: unknown, isNetwork: (name: string) => boolean): void {
+  if (!isNetwork(string(network, "the network"))) {
+    throw refused("wrong-network", `${String(network)} is not a network of this rail`);
+  }
+}

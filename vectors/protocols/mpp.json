@@ -1,0 +1,1251 @@
+{
+  "about": "The Payment HTTP authentication scheme (MPP): H and the link to the ATR ride as atrHash and legalContextUrl in the challenge's opaque map, which a credential echoes unchanged. encodeRequest, decodeRequest, encodeOpaque and decodeOpaque give and read the request and opaque parameters (base64url, without padding, of JSON in its JCS form); placeLegalContext places H and the link; readChallenge and readCredential read them back; encodeChallengeHeader and decodeChallengeHeader write and read one challenge in a WWW-Authenticate field; encodeCredentialHeader and decodeCredentialHeader give and read the credential field value.",
+  "basis": "The parameters, the credential members and the field syntax are the Payment scheme's (tempoxyz/mpp-specs at 79040523362718e3c864c9465b7725e985406e73: specs/core/draft-httpauth-payment-01.md; specs/methods/tempo/draft-tempo-charge-00.md) and RFC 9110's auth-param grammar. The base64url values eyJhbW91bnQiOiIxMDAwMDAwIn0 and eyJwaSI6InBpXzEyMyJ9, the Tempo charge and split payment requests, the challenges and the credentials named as examples are copied from those specifications; the RFC 8785 case is that RFC's own example. Every other expected value was made here with Python's json (keys sorted, no spaces) and base64, which is RFC 8785 for these ASCII values. Where H and the link ride, the order a challenge's parameters are written in, and the refusal of a challenge field holding a second challenge or a character outside ASCII, rest on the package's own reading: the specifications do not fix them.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": [],
+      "output": "Payment"
+    },
+    {
+      "name": "the fields",
+      "function": "HEADERS",
+      "input": [],
+      "output": {
+        "challenge": "WWW-Authenticate",
+        "credential": "Authorization",
+        "alternateCredential": "Payment-Authorization"
+      }
+    },
+    {
+      "name": "where H and the link ride",
+      "function": "PLACES",
+      "input": [],
+      "output": {
+        "opaque": {
+          "hash": "atrHash",
+          "legalContextUrl": "legalContextUrl"
+        }
+      }
+    },
+    {
+      "name": "request: the core specification's HMAC vector request",
+      "function": "encodeRequest",
+      "input": [
+        {
+          "amount": "1000000"
+        }
+      ],
+      "output": "eyJhbW91bnQiOiIxMDAwMDAwIn0"
+    },
+    {
+      "name": "request: the Tempo charge example",
+      "function": "encodeRequest",
+      "input": [
+        {
+          "amount": "1000000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE00",
+          "methodDetails": {
+            "chainId": 4217,
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "output": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9"
+    },
+    {
+      "name": "request: the Tempo split payment example",
+      "function": "encodeRequest",
+      "input": [
+        {
+          "amount": "1000000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE00",
+          "methodDetails": {
+            "chainId": 4217,
+            "feePayer": true,
+            "splits": [
+              {
+                "amount": "50000",
+                "recipient": "0xA1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2"
+              }
+            ]
+          }
+        }
+      ],
+      "output": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsImZlZVBheWVyIjp0cnVlLCJzcGxpdHMiOlt7ImFtb3VudCI6IjUwMDAwIiwicmVjaXBpZW50IjoiMHhBMUIyQzNENEU1RjZBMUIyQzNENEU1RjZBMUIyQzNENEU1RjZBMUIyIn1dfSwicmVjaXBpZW50IjoiMHg3NDJkMzVDYzY2MzRDMDUzMjkyNWEzYjg0NEJjOWU3NTk1ZjhmRTAwIn0"
+    },
+    {
+      "name": "request: RFC 8785's own example (section 3.2.2), in its JCS form",
+      "function": "encodeRequest",
+      "input": [
+        {
+          "numbers": [
+            333333333.3333333,
+            1e+30,
+            4.5,
+            0.002,
+            1e-27
+          ],
+          "string": "€$\u000f\nA'B\"\\\\\"/",
+          "literals": [
+            null,
+            true,
+            false
+          ]
+        }
+      ],
+      "output": "eyJsaXRlcmFscyI6W251bGwsdHJ1ZSxmYWxzZV0sIm51bWJlcnMiOlszMzMzMzMzMzMuMzMzMzMzMywxZSszMCw0LjUsMC4wMDIsMWUtMjddLCJzdHJpbmciOiLigqwkXHUwMDBmXG5BJ0JcIlxcXFxcIi8ifQ"
+    },
+    {
+      "name": "request: an array",
+      "function": "encodeRequest",
+      "input": [
+        [
+          1
+        ]
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "decode request: the Tempo charge example",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9"
+      ],
+      "output": {
+        "amount": "1000000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE00",
+        "methodDetails": {
+          "chainId": 4217,
+          "supportedModes": [
+            "pull"
+          ]
+        }
+      }
+    },
+    {
+      "name": "decode request: the Tempo split payment example",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsImZlZVBheWVyIjp0cnVlLCJzcGxpdHMiOlt7ImFtb3VudCI6IjUwMDAwIiwicmVjaXBpZW50IjoiMHhBMUIyQzNENEU1RjZBMUIyQzNENEU1RjZBMUIyQzNENEU1RjZBMUIyIn1dfSwicmVjaXBpZW50IjoiMHg3NDJkMzVDYzY2MzRDMDUzMjkyNWEzYjg0NEJjOWU3NTk1ZjhmRTAwIn0"
+      ],
+      "output": {
+        "amount": "1000000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE00",
+        "methodDetails": {
+          "chainId": 4217,
+          "feePayer": true,
+          "splits": [
+            {
+              "amount": "50000",
+              "recipient": "0xA1B2C3D4E5F6A1B2C3D4E5F6A1B2C3D4E5F6A1B2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "decode request: RFC 8785's own example",
+      "function": "decodeRequest",
+      "input": [
+        "eyJsaXRlcmFscyI6W251bGwsdHJ1ZSxmYWxzZV0sIm51bWJlcnMiOlszMzMzMzMzMzMuMzMzMzMzMywxZSszMCw0LjUsMC4wMDIsMWUtMjddLCJzdHJpbmciOiLigqwkXHUwMDBmXG5BJ0JcIlxcXFxcIi8ifQ"
+      ],
+      "output": {
+        "literals": [
+          null,
+          true,
+          false
+        ],
+        "numbers": [
+          333333333.3333333,
+          1e+30,
+          4.5,
+          0.002,
+          1e-27
+        ],
+        "string": "€$\u000f\nA'B\"\\\\\"/"
+      }
+    },
+    {
+      "name": "decode request: members out of order",
+      "function": "decodeRequest",
+      "input": [
+        "eyJiIjoxLCJhIjoyfQ"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: a space after a colon",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjogMX0"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: an escape JCS does not write",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjoiXHUwMDQxIn0"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: a number not in its shortest form",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjoxLjB9"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: with padding",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhbW91bnQiOiIxMDAwMDAwIn0="
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: standard base64's alphabet",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjoiPj4+In0"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode request: not JSON",
+      "function": "decodeRequest",
+      "input": [
+        "YW1vdW50PTE"
+      ],
+      "refusal": "not-json"
+    },
+    {
+      "name": "decode request: bytes that are not UTF-8",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjoi_yJ9"
+      ],
+      "refusal": "not-json"
+    },
+    {
+      "name": "decode request: a member named twice",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjoiMSIsImEiOiIxIn0"
+      ],
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "decode request: a byte-order mark",
+      "function": "decodeRequest",
+      "input": [
+        "77u_eyJhIjoiMSJ9"
+      ],
+      "refusal": "byte-order-mark"
+    },
+    {
+      "name": "decode request: a whole number too large to be held exactly",
+      "function": "decodeRequest",
+      "input": [
+        "eyJhIjo5MDA3MTk5MjU0NzQwOTkzfQ"
+      ],
+      "refusal": "inexact-number"
+    },
+    {
+      "name": "decode request: an array",
+      "function": "decodeRequest",
+      "input": [
+        "W10"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "decode request: not a string",
+      "function": "decodeRequest",
+      "input": [
+        1
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "opaque: the core specification's HMAC vector opaque",
+      "function": "encodeOpaque",
+      "input": [
+        {
+          "pi": "pi_123"
+        }
+      ],
+      "output": "eyJwaSI6InBpXzEyMyJ9"
+    },
+    {
+      "name": "opaque: a value that is not a string",
+      "function": "encodeOpaque",
+      "input": [
+        {
+          "pi": 123
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "decode opaque: the core specification's HMAC vector opaque",
+      "function": "decodeOpaque",
+      "input": [
+        "eyJwaSI6InBpXzEyMyJ9"
+      ],
+      "output": {
+        "pi": "pi_123"
+      }
+    },
+    {
+      "name": "decode opaque: a nested object",
+      "function": "decodeOpaque",
+      "input": [
+        "eyJwaSI6eyJ4IjoieSJ9fQ"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "decode opaque: members out of order",
+      "function": "decodeOpaque",
+      "input": [
+        "eyJ6IjoiMSIsImEiOiIyIn0"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "place: H and the link in a new opaque map",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z",
+        "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+      }
+    },
+    {
+      "name": "place: H and the link beside a member the map holds",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJwaSI6InBpXzEyMyJ9"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z",
+        "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInBpIjoicGlfMTIzIn0"
+      }
+    },
+    {
+      "name": "place: a map that already holds atrHash",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "refusal": "already-placed"
+    },
+    {
+      "name": "place: a map that already holds legalContextUrl",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJsZWdhbENvbnRleHRVcmwiOiJodHRwczovL3NlbGxlci5leGFtcGxlL2F0ci9rN1ZkWXFadzF1Sm1INmNuUjBhQS1nIn0"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "refusal": "already-placed"
+    },
+    {
+      "name": "place: H of 31 bytes",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "place: the link not a string",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        7
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: a challenge without its realm",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "place: a method in capitals",
+      "function": "placeLegalContext",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "Tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: H and the link",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        }
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read challenge: other members of the map are left alone",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyIsInBpIjoicGlfMTIzIn0"
+        }
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read challenge: no opaque map",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read challenge: a map without atrHash",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJwaSI6InBpXzEyMyJ9"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read challenge: atrHash without 0x",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiYWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWcifQ"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: an empty id",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: expires not an RFC 3339 date-time",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06 12:00:00",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: expires on a day its month does not have",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-02-29T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: header naming another field",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9",
+          "header": "Authorization"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read challenge: a request not in its JCS form",
+      "function": "readChallenge",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJiIjoxLCJhIjoyfQ",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read credential: H and the link the echoed challenge carries",
+      "function": "readCredential",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z",
+            "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+          },
+          "payload": {
+            "type": "transaction",
+            "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+          },
+          "source": "did:pkh:eip155:42431:0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+        }
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+      }
+    },
+    {
+      "name": "read credential: an echo without its opaque map",
+      "function": "readCredential",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z"
+          },
+          "payload": {
+            "type": "transaction",
+            "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+          },
+          "source": "did:pkh:eip155:42431:0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read credential: no payload",
+      "function": "readCredential",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z",
+            "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read credential: a source that is not a string",
+      "function": "readCredential",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z",
+            "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+          },
+          "payload": {
+            "type": "transaction",
+            "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+          },
+          "source": 1
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "write challenge: the Tempo charge example",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        }
+      ],
+      "output": "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\""
+    },
+    {
+      "name": "write challenge: every parameter, in the order written",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9",
+          "description": "One \"report\" \\ one",
+          "digest": "sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:",
+          "header": "Payment-Authorization"
+        }
+      ],
+      "output": "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", description=\"One \\\"report\\\" \\\\ one\", opaque=\"eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9\", digest=\"sha-256=:X48E9qOokqqrvdts8nOJRJN3OWDUoyWxBf7kbu9DBPE=:\", expires=\"2025-01-06T12:00:00Z\", header=\"Payment-Authorization\""
+    },
+    {
+      "name": "write challenge: a description holding a line feed",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "description": "one\ntwo"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "write challenge: a description holding a character outside ASCII",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "description": "café"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "write challenge: a member that is not a parameter",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "price": "1"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "write challenge: an intent holding a space",
+      "function": "encodeChallengeHeader",
+      "input": [
+        {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "one time",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: the Tempo charge example",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\""
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z"
+      }
+    },
+    {
+      "name": "read header: the core example that selects Payment-Authorization",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"x7Tg2pLqR9mKvNwY3hBcZa\", realm=\"api.example.com\", method=\"example\", intent=\"charge\", header=\"Payment-Authorization\", expires=\"2025-01-15T12:05:00Z\", request=\"eyJhbW91bnQiOiIxMDAwIiwiY3VycmVuY3kiOiJ1c2QiLCJyZWNpcGllbnQiOiJhY2N0XzEyMyJ9\""
+      ],
+      "output": {
+        "id": "x7Tg2pLqR9mKvNwY3hBcZa",
+        "realm": "api.example.com",
+        "method": "example",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwIiwiY3VycmVuY3kiOiJ1c2QiLCJyZWNpcGllbnQiOiJhY2N0XzEyMyJ9",
+        "expires": "2025-01-15T12:05:00Z",
+        "header": "Payment-Authorization"
+      }
+    },
+    {
+      "name": "read header: the scheme and the names in other cases, tokens unquoted, a tab around =",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "payment ID=kM9xPqWvT2nJrHsY4aDfEb,Realm\t=\t\"api.example.com\" , METHOD=tempo, intent=charge, request=eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9, expires=\"2025-01-06T12:00:00Z\""
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z"
+      }
+    },
+    {
+      "name": "read header: a parameter that is not the protocol's is ignored",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", price=\"1\""
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z"
+      }
+    },
+    {
+      "name": "read header: an escaped quote and backslash",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", description=\"One \\\"report\\\" \\\\ one\""
+      ],
+      "output": {
+        "id": "kM9xPqWvT2nJrHsY4aDfEb",
+        "realm": "api.example.com",
+        "method": "tempo",
+        "intent": "charge",
+        "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+        "expires": "2025-01-06T12:00:00Z",
+        "description": "One \"report\" \\ one"
+      }
+    },
+    {
+      "name": "read header: id named twice",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", id=\"other\""
+      ],
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "read header: id named twice in two cases",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", ID=\"other\""
+      ],
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "read header: another scheme",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Basic realm=\"api.example.com\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a second challenge after the first",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", Basic realm=\"api.example.com\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a comma at the end",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\","
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a space before the scheme",
+      "function": "decodeChallengeHeader",
+      "input": [
+        " Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a quoted-string that does not end",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9x, realm=\"api.example.com\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a character outside ASCII",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", description=\"café\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: no request",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", expires=\"2025-01-06T12:00:00Z\""
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read header: header naming Authorization",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9\", expires=\"2025-01-06T12:00:00Z\", header=\"Authorization\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: a request not in its JCS form",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"kM9xPqWvT2nJrHsY4aDfEb\", realm=\"api.example.com\", method=\"tempo\", intent=\"charge\", request=\"eyJiIjoxLCJhIjoyfQ\", expires=\"2025-01-06T12:00:00Z\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read header: not a string",
+      "function": "decodeChallengeHeader",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "write credential: the core example, in its JCS form",
+      "function": "encodeCredentialHeader",
+      "input": [
+        {
+          "challenge": {
+            "id": "x7Tg2pLqR9mKvNwY3hBcZa",
+            "realm": "api.example.com",
+            "method": "example",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwIiwiY3VycmVuY3kiOiJ1c2QiLCJyZWNpcGllbnQiOiJhY2N0XzEyMyJ9",
+            "expires": "2025-01-15T12:05:00Z"
+          },
+          "payload": {
+            "proof": "0xabc123..."
+          }
+        }
+      ],
+      "output": "Payment eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMTVUMTI6MDU6MDBaIiwiaWQiOiJ4N1RnMnBMcVI5bUt2TndZM2hCY1phIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoiZXhhbXBsZSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3SWl3aVkzVnljbVZ1WTNraU9pSjFjMlFpTENKeVpXTnBjR2xsYm5RaU9pSmhZMk4wWHpFeU15SjkifSwicGF5bG9hZCI6eyJwcm9vZiI6IjB4YWJjMTIzLi4uIn19"
+    },
+    {
+      "name": "write credential: a tempo charge credential",
+      "function": "encodeCredentialHeader",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z",
+            "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+          },
+          "payload": {
+            "type": "transaction",
+            "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+          },
+          "source": "did:pkh:eip155:42431:0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+        }
+      ],
+      "output": "Payment eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMDZUMTI6MDA6MDBaIiwiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoidGVtcG8iLCJvcGFxdWUiOiJleUpoZEhKSVlYTm9Jam9pTUhoaFlUazRNV0psWkdZNE1EZzRZems1TVRVNU56SXlNbVUxTkRBek5EUmpNekpoTlRCaFlXVXdPVFkwTWpBMFlUazNNMlk1TVRsbU9Ea3pOekZtWkRjNElpd2liR1ZuWVd4RGIyNTBaWGgwVlhKc0lqb2lhSFIwY0hNNkx5OXpaV3hzWlhJdVpYaGhiWEJzWlM5aGRISXZhemRXWkZseFduY3hkVXB0U0RaamJsSXdZVUV0WnlKOSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3TURBd0lpd2lZM1Z5Y21WdVkza2lPaUl3ZURJd1l6QXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQWlMQ0p0WlhSb2IyUkVaWFJoYVd4eklqcDdJbU5vWVdsdVNXUWlPalF5TVRjc0luTjFjSEJ2Y25SbFpFMXZaR1Z6SWpwYkluQjFiR3dpWFgwc0luSmxZMmx3YVdWdWRDSTZJakI0TnpReVpETTFRMk0yTmpNMFF6QTFNekk1TWpWaE0ySTRORFJDWXpsbE56VTVOV1k0WmtVd01DSjkifSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDc2ZjhlZDgyYTViZjAxODUwNGE4MTdjODAwODMwMTg2YTBmODdlZjg3Yzk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYjg2NDk1Nzc3ZDU5MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNzQyZDM1Y2M2NjM0YzA1MzI5MjVhM2I4NDRiYzllNzU5NWY4ZmUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwZjQyNDBhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4YzA4MDgwODA4MDk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYzBiODQxZGZlZGFmZDBmZGRhNGEwMGUyNzIyM2RmYzVkY2VkOGJmNzQ2NzZkNjNjZDg2NGFkNmFmMThiZTgzOGMyOWI3YzU5Mjg4NzhiZjhhOWVlNmRjZWQ3NzJlZWIwZDdhNGQwZjUzYjMwZGQ0ZjgzOTUzYTIxYWJkZDU3YTk4MjA4MmUxYyIsInR5cGUiOiJ0cmFuc2FjdGlvbiJ9LCJzb3VyY2UiOiJkaWQ6cGtoOmVpcDE1NTo0MjQzMToweGYzOWZkNmU1MWFhZDg4ZjZmNGNlNmFiODgyNzI3OWNmZmZiOTIyNjYifQ"
+    },
+    {
+      "name": "write credential: a payload that is a string",
+      "function": "encodeCredentialHeader",
+      "input": [
+        {
+          "challenge": {
+            "id": "kM9xPqWvT2nJrHsY4aDfEb",
+            "realm": "api.example.com",
+            "method": "tempo",
+            "intent": "charge",
+            "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+            "expires": "2025-01-06T12:00:00Z",
+            "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+          },
+          "payload": "0x76",
+          "source": "did:pkh:eip155:42431:0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read credential header: the core example, as the specification writes it",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiaWQiOiJ4N1RnMnBMcVI5bUt2TndZM2hCY1phIiwicmVhbG0iOiJhcGkuZXhhbXBsZS5jb20iLCJtZXRob2QiOiJleGFtcGxlIiwiaW50ZW50IjoiY2hhcmdlIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3SWl3aVkzVnljbVZ1WTNraU9pSjFjMlFpTENKeVpXTnBjR2xsYm5RaU9pSmhZMk4wWHpFeU15SjkiLCJleHBpcmVzIjoiMjAyNS0wMS0xNVQxMjowNTowMFoifSwicGF5bG9hZCI6eyJwcm9vZiI6IjB4YWJjMTIzLi4uIn19"
+      ],
+      "output": {
+        "challenge": {
+          "id": "x7Tg2pLqR9mKvNwY3hBcZa",
+          "realm": "api.example.com",
+          "method": "example",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwIiwiY3VycmVuY3kiOiJ1c2QiLCJyZWNpcGllbnQiOiJhY2N0XzEyMyJ9",
+          "expires": "2025-01-15T12:05:00Z"
+        },
+        "payload": {
+          "proof": "0xabc123..."
+        }
+      }
+    },
+    {
+      "name": "read credential header: the core example for Payment-Authorization",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiaWQiOiJ4N1RnMnBMcVI5bUt2TndZM2hCY1phIiwicmVhbG0iOiJhcGkuZXhhbXBsZS5jb20iLCJtZXRob2QiOiJleGFtcGxlIiwiaW50ZW50IjoiY2hhcmdlIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3SWl3aVkzVnljbVZ1WTNraU9pSjFjMlFpTENKeVpXTnBjR2xsYm5RaU9pSmhZMk4wWHpFeU15SjkiLCJoZWFkZXIiOiJQYXltZW50LUF1dGhvcml6YXRpb24iLCJleHBpcmVzIjoiMjAyNS0wMS0xNVQxMjowNTowMFoifSwicGF5bG9hZCI6eyJwcm9vZiI6IjB4YWJjMTIzLi4uIn19"
+      ],
+      "output": {
+        "challenge": {
+          "id": "x7Tg2pLqR9mKvNwY3hBcZa",
+          "realm": "api.example.com",
+          "method": "example",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwIiwiY3VycmVuY3kiOiJ1c2QiLCJyZWNpcGllbnQiOiJhY2N0XzEyMyJ9",
+          "expires": "2025-01-15T12:05:00Z",
+          "header": "Payment-Authorization"
+        },
+        "payload": {
+          "proof": "0xabc123..."
+        }
+      }
+    },
+    {
+      "name": "read credential header: the scheme in capitals and two spaces",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "PAYMENT  eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMDZUMTI6MDA6MDBaIiwiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoidGVtcG8iLCJvcGFxdWUiOiJleUpoZEhKSVlYTm9Jam9pTUhoaFlUazRNV0psWkdZNE1EZzRZems1TVRVNU56SXlNbVUxTkRBek5EUmpNekpoTlRCaFlXVXdPVFkwTWpBMFlUazNNMlk1TVRsbU9Ea3pOekZtWkRjNElpd2liR1ZuWVd4RGIyNTBaWGgwVlhKc0lqb2lhSFIwY0hNNkx5OXpaV3hzWlhJdVpYaGhiWEJzWlM5aGRISXZhemRXWkZseFduY3hkVXB0U0RaamJsSXdZVUV0WnlKOSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3TURBd0lpd2lZM1Z5Y21WdVkza2lPaUl3ZURJd1l6QXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQWlMQ0p0WlhSb2IyUkVaWFJoYVd4eklqcDdJbU5vWVdsdVNXUWlPalF5TVRjc0luTjFjSEJ2Y25SbFpFMXZaR1Z6SWpwYkluQjFiR3dpWFgwc0luSmxZMmx3YVdWdWRDSTZJakI0TnpReVpETTFRMk0yTmpNMFF6QTFNekk1TWpWaE0ySTRORFJDWXpsbE56VTVOV1k0WmtVd01DSjkifSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDc2ZjhlZDgyYTViZjAxODUwNGE4MTdjODAwODMwMTg2YTBmODdlZjg3Yzk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYjg2NDk1Nzc3ZDU5MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNzQyZDM1Y2M2NjM0YzA1MzI5MjVhM2I4NDRiYzllNzU5NWY4ZmUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwZjQyNDBhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4YzA4MDgwODA4MDk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYzBiODQxZGZlZGFmZDBmZGRhNGEwMGUyNzIyM2RmYzVkY2VkOGJmNzQ2NzZkNjNjZDg2NGFkNmFmMThiZTgzOGMyOWI3YzU5Mjg4NzhiZjhhOWVlNmRjZWQ3NzJlZWIwZDdhNGQwZjUzYjMwZGQ0ZjgzOTUzYTIxYWJkZDU3YTk4MjA4MmUxYyIsInR5cGUiOiJ0cmFuc2FjdGlvbiJ9LCJzb3VyY2UiOiJkaWQ6cGtoOmVpcDE1NTo0MjQzMToweGYzOWZkNmU1MWFhZDg4ZjZmNGNlNmFiODgyNzI3OWNmZmZiOTIyNjYifQ"
+      ],
+      "output": {
+        "challenge": {
+          "id": "kM9xPqWvT2nJrHsY4aDfEb",
+          "realm": "api.example.com",
+          "method": "tempo",
+          "intent": "charge",
+          "request": "eyJhbW91bnQiOiIxMDAwMDAwIiwiY3VycmVuY3kiOiIweDIwYzAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAiLCJtZXRob2REZXRhaWxzIjp7ImNoYWluSWQiOjQyMTcsInN1cHBvcnRlZE1vZGVzIjpbInB1bGwiXX0sInJlY2lwaWVudCI6IjB4NzQyZDM1Q2M2NjM0QzA1MzI5MjVhM2I4NDRCYzllNzU5NWY4ZkUwMCJ9",
+          "expires": "2025-01-06T12:00:00Z",
+          "opaque": "eyJhdHJIYXNoIjoiMHhhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4IiwibGVnYWxDb250ZXh0VXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9hdHIvazdWZFlxWncxdUptSDZjblIwYUEtZyJ9"
+        },
+        "payload": {
+          "type": "transaction",
+          "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "source": "did:pkh:eip155:42431:0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266"
+      }
+    },
+    {
+      "name": "read credential header: the Tempo example, whose echo holds only the id",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIn0sInBheWxvYWQiOnsic2lnbmF0dXJlIjoiMHg3NmY5MDEuLi4iLCJ0eXBlIjoidHJhbnNhY3Rpb24ifSwic291cmNlIjoiZGlkOnBraDplaXAxNTU6NDIxNzoweDEyMzQ1Njc4OTBhYmNkZWYxMjM0NTY3ODkwYWJjZGVmMTIzNDU2NzgifQ"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read credential header: no scheme",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "eyJjaGFsbGVuZ2UiOnsiaWQiOiJ4N1RnMnBMcVI5bUt2TndZM2hCY1phIiwicmVhbG0iOiJhcGkuZXhhbXBsZS5jb20iLCJtZXRob2QiOiJleGFtcGxlIiwiaW50ZW50IjoiY2hhcmdlIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3SWl3aVkzVnljbVZ1WTNraU9pSjFjMlFpTENKeVpXTnBjR2xsYm5RaU9pSmhZMk4wWHpFeU15SjkiLCJleHBpcmVzIjoiMjAyNS0wMS0xNVQxMjowNTowMFoifSwicGF5bG9hZCI6eyJwcm9vZiI6IjB4YWJjMTIzLi4uIn19"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read credential header: another scheme",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Bearer eyJjaGFsbGVuZ2UiOnsiaWQiOiJ4N1RnMnBMcVI5bUt2TndZM2hCY1phIiwicmVhbG0iOiJhcGkuZXhhbXBsZS5jb20iLCJtZXRob2QiOiJleGFtcGxlIiwiaW50ZW50IjoiY2hhcmdlIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3SWl3aVkzVnljbVZ1WTNraU9pSjFjMlFpTENKeVpXTnBjR2xsYm5RaU9pSmhZMk4wWHpFeU15SjkiLCJleHBpcmVzIjoiMjAyNS0wMS0xNVQxMjowNTowMFoifSwicGF5bG9hZCI6eyJwcm9vZiI6IjB4YWJjMTIzLi4uIn19"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read credential header: padding",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMDZUMTI6MDA6MDBaIiwiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoidGVtcG8iLCJvcGFxdWUiOiJleUpoZEhKSVlYTm9Jam9pTUhoaFlUazRNV0psWkdZNE1EZzRZems1TVRVNU56SXlNbVUxTkRBek5EUmpNekpoTlRCaFlXVXdPVFkwTWpBMFlUazNNMlk1TVRsbU9Ea3pOekZtWkRjNElpd2liR1ZuWVd4RGIyNTBaWGgwVlhKc0lqb2lhSFIwY0hNNkx5OXpaV3hzWlhJdVpYaGhiWEJzWlM5aGRISXZhemRXWkZseFduY3hkVXB0U0RaamJsSXdZVUV0WnlKOSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3TURBd0lpd2lZM1Z5Y21WdVkza2lPaUl3ZURJd1l6QXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQWlMQ0p0WlhSb2IyUkVaWFJoYVd4eklqcDdJbU5vWVdsdVNXUWlPalF5TVRjc0luTjFjSEJ2Y25SbFpFMXZaR1Z6SWpwYkluQjFiR3dpWFgwc0luSmxZMmx3YVdWdWRDSTZJakI0TnpReVpETTFRMk0yTmpNMFF6QTFNekk1TWpWaE0ySTRORFJDWXpsbE56VTVOV1k0WmtVd01DSjkifSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDc2ZjhlZDgyYTViZjAxODUwNGE4MTdjODAwODMwMTg2YTBmODdlZjg3Yzk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYjg2NDk1Nzc3ZDU5MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNzQyZDM1Y2M2NjM0YzA1MzI5MjVhM2I4NDRiYzllNzU5NWY4ZmUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwZjQyNDBhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4YzA4MDgwODA4MDk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYzBiODQxZGZlZGFmZDBmZGRhNGEwMGUyNzIyM2RmYzVkY2VkOGJmNzQ2NzZkNjNjZDg2NGFkNmFmMThiZTgzOGMyOWI3YzU5Mjg4NzhiZjhhOWVlNmRjZWQ3NzJlZWIwZDdhNGQwZjUzYjMwZGQ0ZjgzOTUzYTIxYWJkZDU3YTk4MjA4MmUxYyIsInR5cGUiOiJ0cmFuc2FjdGlvbiJ9LCJzb3VyY2UiOiJkaWQ6cGtoOmVpcDE1NTo0MjQzMToweGYzOWZkNmU1MWFhZDg4ZjZmNGNlNmFiODgyNzI3OWNmZmZiOTIyNjYifQ="
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read credential header: a member named twice",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMDZUMTI6MDA6MDBaIiwiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoidGVtcG8iLCJvcGFxdWUiOiJleUpoZEhKSVlYTm9Jam9pTUhoaFlUazRNV0psWkdZNE1EZzRZems1TVRVNU56SXlNbVUxTkRBek5EUmpNekpoTlRCaFlXVXdPVFkwTWpBMFlUazNNMlk1TVRsbU9Ea3pOekZtWkRjNElpd2liR1ZuWVd4RGIyNTBaWGgwVlhKc0lqb2lhSFIwY0hNNkx5OXpaV3hzWlhJdVpYaGhiWEJzWlM5aGRISXZhemRXWkZseFduY3hkVXB0U0RaamJsSXdZVUV0WnlKOSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3TURBd0lpd2lZM1Z5Y21WdVkza2lPaUl3ZURJd1l6QXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQWlMQ0p0WlhSb2IyUkVaWFJoYVd4eklqcDdJbU5vWVdsdVNXUWlPalF5TVRjc0luTjFjSEJ2Y25SbFpFMXZaR1Z6SWpwYkluQjFiR3dpWFgwc0luSmxZMmx3YVdWdWRDSTZJakI0TnpReVpETTFRMk0yTmpNMFF6QTFNekk1TWpWaE0ySTRORFJDWXpsbE56VTVOV1k0WmtVd01DSjkifSwicGF5bG9hZCI6e30sInBheWxvYWQiOnt9fQ"
+      ],
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "read credential header: a payload that names signature twice",
+      "function": "decodeCredentialHeader",
+      "input": [
+        "Payment eyJjaGFsbGVuZ2UiOnsiZXhwaXJlcyI6IjIwMjUtMDEtMDZUMTI6MDA6MDBaIiwiaWQiOiJrTTl4UHFXdlQybkpySHNZNGFEZkViIiwiaW50ZW50IjoiY2hhcmdlIiwibWV0aG9kIjoidGVtcG8iLCJvcGFxdWUiOiJleUpoZEhKSVlYTm9Jam9pTUhoaFlUazRNV0psWkdZNE1EZzRZems1TVRVNU56SXlNbVUxTkRBek5EUmpNekpoTlRCaFlXVXdPVFkwTWpBMFlUazNNMlk1TVRsbU9Ea3pOekZtWkRjNElpd2liR1ZuWVd4RGIyNTBaWGgwVlhKc0lqb2lhSFIwY0hNNkx5OXpaV3hzWlhJdVpYaGhiWEJzWlM5aGRISXZhemRXWkZseFduY3hkVXB0U0RaamJsSXdZVUV0WnlKOSIsInJlYWxtIjoiYXBpLmV4YW1wbGUuY29tIiwicmVxdWVzdCI6ImV5SmhiVzkxYm5RaU9pSXhNREF3TURBd0lpd2lZM1Z5Y21WdVkza2lPaUl3ZURJd1l6QXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQWlMQ0p0WlhSb2IyUkVaWFJoYVd4eklqcDdJbU5vWVdsdVNXUWlPalF5TVRjc0luTjFjSEJ2Y25SbFpFMXZaR1Z6SWpwYkluQjFiR3dpWFgwc0luSmxZMmx3YVdWdWRDSTZJakI0TnpReVpETTFRMk0yTmpNMFF6QTFNekk1TWpWaE0ySTRORFJDWXpsbE56VTVOV1k0WmtVd01DSjkifSwicGF5bG9hZCI6eyJzaWduYXR1cmUiOiIweDc2ZjhlZDgyYTViZjAxODUwNGE4MTdjODAwODMwMTg2YTBmODdlZjg3Yzk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYjg2NDk1Nzc3ZDU5MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwNzQyZDM1Y2M2NjM0YzA1MzI5MjVhM2I4NDRiYzllNzU5NWY4ZmUwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwZjQyNDBhYTk4MWJlZGY4MDg4Yzk5MTU5NzIyMmU1NDAzNDRjMzJhNTBhYWUwOTY0MjA0YTk3M2Y5MTlmODkzNzFmZDc4YzA4MDgwODA4MDk0MjBjMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDgwYzBiODQxZGZlZGFmZDBmZGRhNGEwMGUyNzIyM2RmYzVkY2VkOGJmNzQ2NzZkNjNjZDg2NGFkNmFmMThiZTgzOGMyOWI3YzU5Mjg4NzhiZjhhOWVlNmRjZWQ3NzJlZWIwZDdhNGQwZjUzYjMwZGQ0ZjgzOTUzYTIxYWJkZDU3YTk4MjA4MmUxYyIsInR5cGUiOiJ0cmFuc2FjdGlvbiIsInNpZ25hdHVyZSI6IjB4NzZmOGZkODJhNWJmMDE4NTA0YTgxN2M4MDA4MzAxODZhMGY4N2VmODdjOTQyMGMwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwODBiODY0OTU3NzdkNTkwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA3NDJkMzVjYzY2MzRjMDUzMjkyNWEzYjg0NGJjOWU3NTk1ZjhmZTAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBmNDI0MGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzhjMGEwZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZmZjA3ODQ2OTU1YjkwMDgwODAwMGMwYjg0MWU1NzA2MDRlZTA1ODllMzlmNDc3NWVmMmFjNDkyZjNmZGJlOWM4NTQ5MWIyNmQ2Yzg3MTBhODhkZTcyOGFjNTQ1MzNlNjY0MWEyMzhiNzFiZTNkZTM2MTkzN2QzYjYzMmJkZWMxMmUyMmNlNjFlNjNjMDliNTk1MGJjMGUxZDE3MWIifSwic291cmNlIjoiZGlkOnBraDplaXAxNTU6NDI0MzE6MHhmMzlmZDZlNTFhYWQ4OGY2ZjRjZTZhYjg4MjcyNzljZmZmYjkyMjY2In0"
+      ],
+      "refusal": "duplicate-member"
+    },
+    {
+      "name": "decode: a challenge header with no parameter",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment "
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: the scheme alone",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a quoted value that does not end",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"a"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a backslash at the end",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"a\\"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a backslash before a letter that no header holds",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"\\é\""
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a letter that no quoted value holds",
+      "function": "decodeChallengeHeader",
+      "input": [
+        "Payment id=\"é\""
+      ],
+      "refusal": "bad-form"
+    }
+  ]
+}

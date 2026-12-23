@@ -1,3 +1,4 @@
+// x402, version 2 (coinbase/x402): where H and the link to the ATR ride in a PaymentRequired and a PaymentPayload.
 import {
   canonicalJson,
   decodeBase64,
@@ -9,14 +10,12 @@ import {
   writeHashHex,
   writeLegalContext,
 } from "@integraledger/lcp-core";
+import type { ReadLegalContext } from "../../shared/legal-context.js";
+import { object, string } from "../../shared/members.js";
+import { refused } from "../../shared/refusal.js";
+import { jsonText } from "../../shared/text.js";
 
-/**
- * An error whose `code` is the fixed word that names the refusal. A refusal raised by LCP-Core carries LCP-Core's word.
- * The message explains it and is not fixed.
- */
-function refused(code: "wrong-type" | "wrong-version" | "already-placed" | "disagree" | "not-json", message: string, cause?: unknown): Error {
-  return Object.assign(new Error(message, cause === undefined ? undefined : { cause }), { code });
-}
+export type { ReadLegalContext };
 
 /** The x402 version these messages are. */
 export const X402_VERSION = 2;
@@ -83,27 +82,7 @@ export interface PaymentPayload {
   extensions?: Record<string, Extension>;
 }
 
-/** H and the link to the ATR, as read from a message. */
-export interface ReadLegalContext {
-  hash: Uint8Array;
-  legalContextUrl: string;
-}
-
 type JsonObject = Record<string, unknown>;
-
-function object(value: unknown, path: string): JsonObject {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw refused("wrong-type", `${path} is not an object`);
-  }
-  return value as JsonObject;
-}
-
-function string(value: unknown, path: string): string {
-  if (typeof value !== "string") {
-    throw refused("wrong-type", `${path} is not a string`);
-  }
-  return value;
-}
 
 function version(message: JsonObject, path: string): void {
   if (message["x402Version"] !== X402_VERSION) {
@@ -209,7 +188,7 @@ export function placeLegalContext(message: PaymentRequired, h: Uint8Array, legal
   }
   placed.extensions = {
     ...map,
-    [PLACES.extension]: { info: { ...info }, schema: structuredClone(LEGAL_CONTEXT_SCHEMA) as unknown as JsonObject },
+    [PLACES.extension]: { info: { ...info }, schema: structuredClone(LEGAL_CONTEXT_SCHEMA) },
   };
   return placed;
 }
@@ -224,7 +203,9 @@ export function readPaymentRequired(message: unknown): ReadLegalContext | null {
   if (found === null) {
     return null;
   }
-  checked.accepts.forEach((entry, i) => agreeWithExtra(found, entry.extra, `PaymentRequired.accepts[${i}].extra`));
+  checked.accepts.forEach((entry, i) => {
+    agreeWithExtra(found, entry.extra, `PaymentRequired.accepts[${i}].extra`);
+  });
   return found;
 }
 
@@ -251,14 +232,7 @@ function encodeHeader(message: unknown): string {
  * a whole number too large to be held exactly and a member named twice are refused.
  */
 function decodeHeader(value: string): unknown {
-  const bytes = decodeBase64(value);
-  let text: string;
-  try {
-    text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
-  } catch (error) {
-    throw refused("not-json", "the header's bytes are not UTF-8", error);
-  }
-  return readJson(text);
+  return readJson(jsonText(decodeBase64(value), "the header"));
 }
 
 /** The PAYMENT-REQUIRED header value: base64 of the message's JSON. */

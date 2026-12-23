@@ -47,12 +47,12 @@ uv build
   `python/hatch_build.py`, a build hook that runs on every build of the package, `uv run` and `uv build` included. Each
   refuses the build if a unit crosses a boundary: a rail imports no protocol, a protocol imports no rail, a pairing
   imports exactly one rail and one protocol, and any unit may import the core. Each refuses it too if a unit imports a
-  package outside its short list (the core and the rail library, `viem` or `eth-account`, and from the rail library
-  only the names listed), or names a network call, a clock, a timer, a read of the environment, a file read or write,
-  or randomness.
-- **The vectors.** `typescript/vectors.test.mjs` and `python/test_vectors.py` run every case of every file in
-  `vectors/` against their package, and fail unless every export of every unit has a case and every case's function is
-  exported. A refusal passes only when the error's `code` is the word the case names.
+  package outside its short list (the core, and of any other library only the names that the unit lists), or names a
+  network call, a clock, a timer, a read of the environment, a file read or write, or randomness.
+- **The vectors.** `typescript/vectors.check.mjs` and `python/test_vectors.py` run every case of every file in
+  `vectors/` that their package has a unit for, and fail unless every export of every unit has a case, every case's
+  function is exported, and every rail has the names that all rails have. A refusal passes only when the error's `code`
+  is the word the case names.
 
 ## The rules the code follows
 

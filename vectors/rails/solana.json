@@ -1,0 +1,726 @@
+{
+  "about": "Solana. H rides whole, in base64url, as the data of the one memo of a version 0 transaction that does nothing beside one transferChecked of the token program. Its fee is another account's, which signs after the buyer.",
+  "basis": "The transactions were written byte by byte from the ledger's wire form, and their Ed25519 signatures made by Node.js's own crypto. One of them landed on Solana's devnet.",
+  "cases": [
+    {
+      "name": "where H rides",
+      "function": "H_PLACE",
+      "input": [],
+      "output": {
+        "program": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr",
+        "form": "base64url"
+      }
+    },
+    {
+      "name": "the programs an act calls",
+      "function": "PROGRAMS",
+      "input": [],
+      "output": {
+        "computeBudget": "ComputeBudget111111111111111111111111111111",
+        "token": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+        "memo": "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
+      }
+    },
+    {
+      "name": "H as a memo",
+      "function": "hashInPlace",
+      "input": [
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "output": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk"
+    },
+    {
+      "name": "31 bytes are no H",
+      "function": "hashInPlace",
+      "input": [
+        {
+          "bytes": "c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "devnet is a network of this rail",
+      "function": "isNetwork",
+      "input": [
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      ],
+      "output": true
+    },
+    {
+      "name": "another rail's network is none",
+      "function": "isNetwork",
+      "input": [
+        "eip155:8453"
+      ],
+      "output": false
+    },
+    {
+      "name": "a cluster by its word is none",
+      "function": "isNetwork",
+      "input": [
+        "solana:devnet"
+      ],
+      "output": false
+    },
+    {
+      "name": "a buyer's token account",
+      "function": "tokenAccountOf",
+      "input": [
+        "HKwpFnBnxSWb81rCyDUcpNfjMkrN2hL14zoPxEv9C3uh",
+        "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3"
+      ],
+      "output": "21KhWSMFU9qhTd5VugZUceZsawHNkZ3QJibDJxay1ByY"
+    },
+    {
+      "name": "a seller's token account",
+      "function": "tokenAccountOf",
+      "input": [
+        "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+        "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3"
+      ],
+      "output": "AXTHSzXME8mLbHpvtyoh52PybFGbmYqp3NQiYWtipLjJ"
+    },
+    {
+      "name": "an owner that is no account",
+      "function": "tokenAccountOf",
+      "input": [
+        "0OIl",
+        "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "an owner that is no text",
+      "function": "tokenAccountOf",
+      "input": [
+        7,
+        "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a signature of the buyer's",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+        {
+          "bytes": "576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "the same signature is not another account's",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "DxY7U3LEq7nEiLjyR5nymFm2h4sRHwqbc1eqeP47eiA5",
+        {
+          "bytes": "576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "63 bytes are no signature",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+        {
+          "bytes": "6c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "what the buyer signs",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "1000"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "output": {
+        "act": {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "toSign": {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      }
+    },
+    {
+      "name": "build: a buyer that pays its own fee",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "1000"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "build: a transfer to itself",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "1000"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "build: more than the amount can hold",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "18446744073709551616"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: less than nothing",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "-1"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: an amount that is no whole number",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": 1.5,
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: a payee that is no account",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "nobody",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "1000"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: 31 bytes in the place of H",
+      "function": "buildAct",
+      "input": [
+        {
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+          "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+          "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+          "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "amount": {
+            "whole": "1000"
+          },
+          "decimals": 6,
+          "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+          "computeUnitLimit": 20000,
+          "microLamportsPerComputeUnit": {
+            "whole": "1"
+          }
+        },
+        {
+          "bytes": "c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "a signed act's bytes",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        {
+          "bytes": "576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "output": {
+        "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+      }
+    },
+    {
+      "name": "encode: 63 bytes are no signature",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        {
+          "bytes": "6c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: what is no message",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "010203"
+        },
+        {
+          "bytes": "576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "all that an act says",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "output": {
+        "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+        "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+        "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+        "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+        "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+        "amount": {
+          "whole": "1000"
+        },
+        "decimals": 6,
+        "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+        "computeUnitLimit": 20000,
+        "microLamportsPerComputeUnit": {
+          "whole": "1"
+        },
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        },
+        "message": {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "signature": {
+          "bytes": "576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a08"
+        }
+      }
+    },
+    {
+      "name": "the price before the limit",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ad11ac15b3a565b67f33f0e1a967f622855f5cc112b7f86fe3d857c1a5b9a7dd95cdc4d79afe8f2cacd703ea902d93530601f87e468c89baf9fee533e1b4cc0c8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cd83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee4a10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000903010000000000000005000502204e00000604020403010a0ce8030000000000000607002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "output": {
+        "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+        "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+        "from": "AE5PpadZUw3LjkaA83UFR6BThQ6xaGHmzo5eUmdSydBi",
+        "to": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+        "mint": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+        "amount": {
+          "whole": "1000"
+        },
+        "decimals": 6,
+        "lifetime": "ssDYxcDnMVhp4U78GKM6SMDb71rFNNmc8rxNXTLeNyt",
+        "computeUnitLimit": 20000,
+        "microLamportsPerComputeUnit": {
+          "whole": "1"
+        },
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        },
+        "message": {
+          "bytes": "8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cd83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee4a10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000903010000000000000005000502204e00000604020403010a0ce8030000000000000607002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "signature": {
+          "bytes": "ad11ac15b3a565b67f33f0e1a967f622855f5cc112b7f86fe3d857c1a5b9a7dd95cdc4d79afe8f2cacd703ea902d93530601f87e468c89baf9fee533e1b4cc0c"
+        }
+      }
+    },
+    {
+      "name": "text is no signed act",
+      "function": "decodeSignedAct",
+      "input": [
+        "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABXbBz5y3Wa4pYK7slHdF8OLBtwPv8CKrJYqrzDuJBhvc6IcwWRCJFS7Iov4aw5gQDrI/2Y3dYC9Y0XkOqNWzoIgAIBBAjj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNXEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOg1Zr+i4BiqBKK625inpGEaUbztjKLZHVohXWjd2HjuSJErNXODpnBDy8zprgFQdZdaZQzydGppNL0DLamy4gzaELukXnBjjj3TgMFJzCZ0uiG671bdu3DaLU4IPGQnwsAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAFSlNamSkhBk0k6HFg2jh8fDW13bySu4HkH6hAQQVEjQbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpDQfSACM/KcqfGAeqndBAUsXjT6nivLc8x/n4C3caEA8EBQAFAiBOAAAFAAkDAQAAAAAAAAAHBAMEAgEKDOgDAAAAAAAABgYAK0ZjVDAwU0hpRXJ1a2h6b0J5WWdITS1FNjJub3FoYUVOZ21waFhOY01hemsA"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "bytes that are no transaction",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "090909"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a transaction that is cut short",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8356"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a message for one signer",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000340f586fcd8077f1352e2a00e1896a9c6c2e50f8253a635bbacf99457de69a0e14b48fec516959935a288bda6366a10c64a44d8d348d1123650b1337d98be048001010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one byte more",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b0000"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "one byte more that the buyer signed",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dc0e63395879902dd546f4b41a244b667c2817abe4ccbe6ac57047561f6a3ebc360fc3245e65b9501e0366bb85e0a257d4a9ea178ee928ed0621c27a77bbfc028002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b0000"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "one instruction more",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000091a0ad7d866bb1c62e20f0316273a1634d529a03c472897f97f5127841df6004d5200354f87232d43382e57253fca49a26cb0861294fcf529923c767f98a2d038002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cd83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee4a10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0505000502204e00000500090301000000000000000604020403010a0ce8030000000000000607002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b0700046d6f726500"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a transfer to itself",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000d778198116084ba1a38040cbded5b5fd9ab58b7addf5fd30d6ef7f5a72e465539b39be3c905828a0174fa2af3a94b385393ce6c14e2bbfb282a74661708084028002010407e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0404000502204e00000400090301000000000000000504020302010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "an instruction that names the fee's payer",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000218de7d7e25bbaeb3c5ae8ac43ed3cda9cb2b6f5bac6f048ec5925fc8936b60acca54a09a99fd2bd6b570db658fb29e099143a782e480891ca60121b80362d088002010407e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee4a10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0404000502204e00000400090301000000000000000504000302010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a transfer by another than the buyer",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000011c069f7198d1133359f5e033a01855deb5f0567f4f140064a13eb419f64241365ff58830233f910ce4e5ec9f9367de3b9f5caaab63b3f80416b5345b49e9d0c8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402020a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one signer alone",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "01576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088001010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a length written longer than it need be",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "820000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a memo that is not H",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb1d889f65bcaddf610e383111ab1b5207766681236de59572af9a84f64f1af48d499ed041d07204b979e24f212a43e5efefa6f09e6468944d70b81a060fa0a8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce803000000000000060600097468616e6b20796f7500"
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "a memo that is H in hex",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000047e2a05ce2c663ccf480b6f7f8e5b6191bfce9e95d692f596822bfd24030a9c7ca7a51710667ded7e845613d9a2c7a22ad6f7a0805cdcce98568bc80133fa30e8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce803000000000000060600403135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333900"
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "a memo that is no text",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000b480d08812b9e5c2887cb1e7ab15d04c2bc7a8cf56d49a6300b63e4363b07780f74a43cff9084b517e5144f2306c994e176a8a41d322c2164207d6484210ed0a8002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce80300000000000006060002fffe00"
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "a transaction of the first kind, with no version",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c4ef50fb2e651dec41ade6ad69ed6d2fada1b2b6b11358a3575fc4e519faabeba83ef84d70a4dc3f636ba4fa006cb06a82ccacf7cf9873ddee9d271005ea170802010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "accounts looked up in a table",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000dcf42e570f11e9deec1d7bbd2a63f1d9cdc6bcf48f8bafe2c036c86a728a2a41335583487d7823277095a824f9034e09815a6a666428b2d5b921439dd0a203018002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b010707070707070707070707070707070707070707070707070707070707070707010000"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "the fee's payer has signed already",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "02af93050d27f22b08b015bc72963aa9813abd8efd0503384928a0dff1d3ac28b196d54f56edfce7b71237e8f1041d67e4ce4b32f6041389997b7f2dda50026602576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "nobody has signed",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        }
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "H, who signed and whom it pays",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        },
+        "signer": "8cmtQX9MRVobU9ZgybJrheM7Zz968fYtzXT9X9e6JZim",
+        "named": "9qgqjgFmsFe7mpq4Ei5aVBbhsZEDMZ7TbsRxJH897TXZ",
+        "proved": true
+      }
+    },
+    {
+      "name": "an act that landed on devnet",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000fb84e198f8e5fb2cf66cd413584b3084e96687547094e9e0d51b0bbffa1034ad73192b232df31cc498fddb7d704ff4e8f9422bb4c65625f9b6e4caa0746dd3008002010408ca10ef49dab4c4c5a928877999ecd08fd8d831691030593574ccc1f895c62020f2956cb30b1d06c2a14320935ba67c55a162f7f0bd892a57dd6603342d7019500ef0d44bc56208681295689e68d3f2f23936499905b6caa78b1646f8ec12bb978d865357bffa2dd6c27bbeda29ab476d48f6a2e8129d38964b0ecd7140c284c99ff44a5167fc7163735c9b5947b0098174f11f70ad1cfbd3f208dac424d727640306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d2828bc25b989082b30c5aff467a87dbc340a7630a24f63162aafc936ae87df870405000502204e00000500090301000000000000000604020403010a0ce8030000000000000607002b66667047796a37705f7a39487637705443383834376548563732563344774168787a627866793557776d3800"
+        },
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "7dfa46ca3ee9ff3f47bfba530bcf38ede1d5ef65770f0021c736f17f2e56c26f"
+        },
+        "signer": "HKwpFnBnxSWb81rCyDUcpNfjMkrN2hL14zoPxEv9C3uh",
+        "named": "AXTHSzXME8mLbHpvtyoh52PybFGbmYqp3NQiYWtipLjJ",
+        "proved": true
+      }
+    },
+    {
+      "name": "another's signature",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "02000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000002df68a6683bdd81f4e69c21bf2d5592b68b2559c79eb9b6b0217e492537ecbbba888a4e375a0769dbff5ec706c75515d60ae7efd3e9cda234c506b90eacfa2068002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cd83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee4a10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a4000000006ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a9054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d0d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000604020403010a0ce8030000000000000607002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "another rail's network",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        "eip155:8453"
+      ],
+      "refusal": "wrong-network"
+    },
+    {
+      "name": "a network that is no text",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "0200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000576c1cf9cb759ae2960aeec947745f0e2c1b703eff022ab258aabcc3b89061bdce88730591089152ec8a2fe1ac398100eb23fd98ddd602f58d1790ea8d5b3a088002010408e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e83566bfa2e018aa04a2badb98a7a4611a51bced8ca2d91d5a215d68ddd878ee48912b357383a67043cbcce9ae015075975a650cf2746a6934bd032da9b2e20cda10bba45e70638e3dd380c149cc2674ba21baef56ddbb70da2d4e083c6427c2c0306466fe5211732ffecadba72c39be7bc8ce5bbc5f7126b2c439b3a40000000054a535a992921064d24e87160da387c7c35b5ddbc92bb81e41fa8404105448d06ddf6e1d765a193d9cbe146ceeb79ac1cb485ed5f5b37913a8cf5857eff00a90d07d200233f29ca9f1807aa9dd04052c5e34fa9e2bcb73cc7f9f80b771a100f0405000502204e00000500090301000000000000000704030402010a0ce8030000000000000606002b46635430305348694572756b687a6f42795967484d2d4536326e6f716861454e676d7068584e634d617a6b00"
+        },
+        101
+      ],
+      "refusal": "wrong-type"
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "@noble/curves": ["ed25519"],
+  "@noble/hashes": ["blake2b"],
+  "@scure/base": ["bech32"]
+}

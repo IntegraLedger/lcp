@@ -1,0 +1,333 @@
+{
+  "about": "MPP's charge by the method tempo, in pull mode. The request gives H as methodDetails.memo, which a client of the method puts in its transfer; the credential's payload carries the signed transaction whole.",
+  "basis": "The messages are of the method's own form, and the transactions those of the rail's cases.",
+  "cases": [
+    {
+      "name": "the method",
+      "function": "METHOD",
+      "input": [],
+      "output": "tempo"
+    },
+    {
+      "name": "the intent",
+      "function": "INTENT",
+      "input": [],
+      "output": "charge"
+    },
+    {
+      "name": "the type of payload",
+      "function": "PAYLOAD_TYPE",
+      "input": [],
+      "output": "transaction"
+    },
+    {
+      "name": "the request of a charge whose fee the seller pays",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:42431",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "methodDetails": {
+          "chainId": 42431,
+          "feePayer": true,
+          "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "supportedModes": [
+            "pull"
+          ]
+        }
+      }
+    },
+    {
+      "name": "the request of a charge whose fee the buyer pays",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:42431",
+          "feePayer": false
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "methodDetails": {
+          "chainId": 42431,
+          "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "supportedModes": [
+            "pull"
+          ]
+        }
+      }
+    },
+    {
+      "name": "a request on another rail's network",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "tempo",
+          "feePayer": true
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "what a request asks for",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ]
+          }
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "network": "eip155:42431",
+        "feePayer": true
+      }
+    },
+    {
+      "name": "a request on the chain 0",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 0
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request with no details",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "payload: a signed act, as pull mode carries it",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "output": {
+        "type": "transaction",
+        "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      }
+    },
+    {
+      "name": "payload: a signed act that asks a fee payer to sign",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "output": {
+        "type": "transaction",
+        "signature": "0x76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "payload: bytes that are not a signed act",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c00"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "payload: an act of two calls",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "76f9016b82a5bf018504a817c800830186a0f8fcf87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000dbba0aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78f87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b200000000000000000000000000000000000000000000000000000000000186a0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688c0808080809420c000000000000000000000000000000000000080c0b84122ef8e50cb6e856bef2a490daa05675a40eb5943b081441a77b911d942995b2e22bb271ae552f2e581a089b7dc11832b5e857d45023da0aec04236581449a6531c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "act: from a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "output": {
+        "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      }
+    },
+    {
+      "name": "act: from a payload in capitals",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x76F8ED82A5BF018504A817C800830186A0F87EF87C9420C000000000000000000000000000000000000080B86495777D59000000000000000000000000742D35CC6634C0532925A3B844BC9E7595F8FE0000000000000000000000000000000000000000000000000000000000000F4240AA981BEDF8088C991597222E540344C32A50AAE0964204A973F919F89371FD78C0808080809420C000000000000000000000000000000000000080C0B841DFEDAFD0FDDA4A00E27223DFC5DCED8BF74676D63CD864AD6AF18BE838C29B7C5928878BF8A9EE6DCED772EEB0D7A4D0F53B30DD4F83953A21ABDD57A982082E1C"
+        }
+      ],
+      "output": {
+        "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      }
+    },
+    {
+      "name": "act: a payload of push mode",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "hash",
+          "hash": "0xabababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "act: a payload of pull mode that also holds the hash of push mode",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c",
+          "hash": "0xabababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: a zero-amount proof",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "proof",
+          "signature": "0xababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "act: a signature without 0x",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: an odd number of hex digits",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: no type",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "signature": "0x76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "act: a P256 signature",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x76f9012e82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b88201000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400"
+        }
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "act: from a client that writes it as a fee payer signs it",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78f9011182a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808094f39fd6e51aad88f6f4ce6ab8827279cfffb92266c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "output": {
+        "bytes": "76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "act: in that form with a list in the fee payer's place",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b9008080c0c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "act: in that form, and no transaction",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "transaction",
+          "signature": "0x78ff"
+        }
+      ],
+      "refusal": "bad-form"
+    }
+  ]
+}

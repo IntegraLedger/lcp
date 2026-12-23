@@ -1,0 +1,1559 @@
+{
+  "about": "The XRP Ledger. H rides whole as the InvoiceID of one Payment, whose fee is its buyer's. The act names the key that signed it. Where that key is not the one that the account's address is made of, proved is false: only the ledger says whether the account lets it sign.",
+  "basis": "The Payments were written byte by byte from the ledger's binary form, and their Ed25519 signatures made by Node.js's own crypto. Those named as landed did so on the test network, and what a node of the ledger's takes was said by one, xrpld 3.5.0.",
+  "cases": [
+    {
+      "name": "where H rides",
+      "function": "H_PLACE",
+      "input": [],
+      "output": {
+        "transaction": "Payment",
+        "field": "InvoiceID"
+      }
+    },
+    {
+      "name": "H as an InvoiceID",
+      "function": "hashInPlace",
+      "input": [
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "output": "67612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A0"
+    },
+    {
+      "name": "31 bytes are no H",
+      "function": "hashInPlace",
+      "input": [
+        {
+          "bytes": "612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "xrpl:0 is a network of this rail",
+      "function": "isNetwork",
+      "input": [
+        "xrpl:0"
+      ],
+      "output": true
+    },
+    {
+      "name": "xrpl:1 is a network of this rail",
+      "function": "isNetwork",
+      "input": [
+        "xrpl:1"
+      ],
+      "output": true
+    },
+    {
+      "name": "xrpl:2 is a network of this rail",
+      "function": "isNetwork",
+      "input": [
+        "xrpl:2"
+      ],
+      "output": true
+    },
+    {
+      "name": "another rail's network is none",
+      "function": "isNetwork",
+      "input": [
+        "eip155:8453"
+      ],
+      "output": false
+    },
+    {
+      "name": "the address of a key whose act landed",
+      "function": "addressOf",
+      "input": [
+        {
+          "bytes": "ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c8306"
+        }
+      ],
+      "output": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG"
+    },
+    {
+      "name": "the address of the key of the ledger's first account, a secp256k1 key",
+      "function": "addressOf",
+      "input": [
+        {
+          "bytes": "0330e7fc9d56bb25d6893ba3f317ae5bcf33b3291bd63db32654a313222f7fd020"
+        }
+      ],
+      "output": "rHb9CJAWyB4rj91VRWn96DkukG4bwdtyTh"
+    },
+    {
+      "name": "a signature of the buyer's",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "the same signature is not another key's",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "edc0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "nor over another message",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "63 bytes are no signature",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": "ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "no bytes are no signature",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": ""
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "a key without the byte that says its kind",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "a key of another kind",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "05712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "what the buyer signs",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "output": {
+        "act": {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "toSign": {
+          "bytes": "53545800120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      }
+    },
+    {
+      "name": "the same by a ticket, with both tags, in a currency that an account issues",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.5"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "output": {
+        "act": {
+          "bytes": "120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "toSign": {
+          "bytes": "53545800120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      }
+    },
+    {
+      "name": "an amount written with a digit that says nothing",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.50"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "output": {
+        "act": {
+          "bytes": "120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "toSign": {
+          "bytes": "53545800120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      }
+    },
+    {
+      "name": "build: a payee that is no account",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "nobody",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a payee that is an empty text",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a payee in the form that holds a tag",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "XVLhHMPHU98es4dbozjVtdWzVrDjtV5fdx1mHp98tDMoQXb",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a payer in the form that holds a tag",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "XVLhHMPHU98es4dbozjVtdWzVrDjtV5fdx1mHp98tDMoQXb",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a payee that is no text",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": 7,
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: a currency of no issuer",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "value": "1"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: a currency whose issuer is no account",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "issuer": "",
+            "value": "1.5"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: the most it gives in a currency whose issuer is no account",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.5"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "nobody",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: an amount that is neither",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": 1000,
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: a part of a drop",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1.5",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: 17 digits of a currency",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "12345678901234567"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a currency by a code that is none",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": {
+            "currency": "DOLLAR",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 40,
+          "byTicket": true,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "sourceTag": 9,
+          "destinationTag": 4294967295,
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+            "value": "1.6"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a fee below nothing",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "-1"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: a tag that 32 bits do not hold",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "destinationTag": 4294967296
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: a number that is a text",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": "77",
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: no last ledger",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "build: the number 0 without a ticket",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 0,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "build: a key without the byte that says its kind",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "build: a key in hexadecimal digits",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": "ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E"
+        },
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: 31 bytes in the place of H",
+      "function": "buildAct",
+      "input": [
+        {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          }
+        },
+        {
+          "bytes": "612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "a signed act's bytes",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "output": {
+        "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+      }
+    },
+    {
+      "name": "the same by a ticket",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "5e620cb42b481cd893c762e68e25ece81deb942940f283461a3311a6c3d5ae9ea5a09618f3e4f2ccf96df17f03390dec4dae657806f186b0db78aaf2118d7d0c"
+        }
+      ],
+      "output": {
+        "bytes": "120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74405e620cb42b481cd893c762e68e25ece81deb942940f283461a3311a6c3d5ae9ea5a09618f3e4f2ccf96df17f03390dec4dae657806f186b0db78aaf2118d7d0c8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+      }
+    },
+    {
+      "name": "encode: a signature in hexadecimal digits",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "28AD0379DF7215E831DD0ED639E08981A3536441216C6C7653848C087E1EC6D37A21791B757DF2329A6BD1BF06D7D6282897D4A17F4865851B8B7A5589A7280E"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: an act that is signed already",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "encode: what is no act",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "bytes": "010203"
+        },
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: an act that is no bytes",
+      "function": "encodeSignedAct",
+      "input": [
+        "120000240000004D201B000003F2501167612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A06140000000000003E868400000000000000C7321ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E8114D7655E830F4465AD763CCF6E52EE8A28319D44EA8314FFEF5425808E6C2673D6F6941EA724FB5EDE14E0",
+        {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "all that an act says",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "amount": "1000",
+        "fee": {
+          "whole": "12"
+        },
+        "number": 77,
+        "byTicket": false,
+        "lastLedger": 1010,
+        "publicKey": {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signature": {
+          "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+        }
+      }
+    },
+    {
+      "name": "one by a ticket, with both tags, in a currency that an account issues",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000230000000924000000002effffffff201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a061d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a68400000000000000c69d485af3107a400000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74405e620cb42b481cd893c762e68e25ece81deb942940f283461a3311a6c3d5ae9ea5a09618f3e4f2ccf96df17f03390dec4dae657806f186b0db78aaf2118d7d0c8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "amount": {
+          "currency": "USD",
+          "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+          "value": "1.5"
+        },
+        "fee": {
+          "whole": "12"
+        },
+        "number": 40,
+        "byTicket": true,
+        "lastLedger": 1010,
+        "publicKey": {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        "sourceTag": 9,
+        "destinationTag": 4294967295,
+        "sendMax": {
+          "currency": "USD",
+          "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f",
+          "value": "1.6"
+        },
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signature": {
+          "bytes": "5e620cb42b481cd893c762e68e25ece81deb942940f283461a3311a6c3d5ae9ea5a09618f3e4f2ccf96df17f03390dec4dae657806f186b0db78aaf2118d7d0c"
+        }
+      }
+    },
+    {
+      "name": "one with the flag that older wallets set, which says nothing",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "1200002280000000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440ffe046c2ddcc19f213592d153a7460fd8d4576c620f54088a38938edd8d4cbca19e7d10ede6dcb56a71ec1949594ae93b8549eda9045472f3a9cc52f8348d8078114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "amount": "1000",
+        "fee": {
+          "whole": "12"
+        },
+        "number": 77,
+        "byTicket": false,
+        "lastLedger": 1010,
+        "publicKey": {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signature": {
+          "bytes": "ffe046c2ddcc19f213592d153a7460fd8d4576c620f54088a38938edd8d4cbca19e7d10ede6dcb56a71ec1949594ae93b8549eda9045472f3a9cc52f8348d807"
+        }
+      }
+    },
+    {
+      "name": "one whose flags are written and are none",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74401c1859adcd5b7335f87b41417c503e74e67f560734b716712f86f42f6577a036bd0ef7b3ef83f9462b71ad5ccfd68495d7be6ee3b4f3919d27cb75cff124e30b8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "output": {
+        "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "amount": "1000",
+        "fee": {
+          "whole": "12"
+        },
+        "number": 77,
+        "byTicket": false,
+        "lastLedger": 1010,
+        "publicKey": {
+          "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+        },
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signature": {
+          "bytes": "1c1859adcd5b7335f87b41417c503e74e67f560734b716712f86f42f6577a036bd0ef7b3ef83f9462b71ad5ccfd68495d7be6ee3b4f3919d27cb75cff124e30b"
+        }
+      }
+    },
+    {
+      "name": "text is no signed act",
+      "function": "decodeSignedAct",
+      "input": [
+        "120000240000004D201B000003F2501167612AFCFA925DFDB6A0FEE5F7B020CE0E8E251B8764F99AD37245D1E00176A06140000000000003E868400000000000000C7321ED712BE3D0D8C8DDF5BCDBD5F535B12E515464875C3CCF6B5065099BBC3338B50E744028AD0379DF7215E831DD0ED639E08981A3536441216C6C7653848C087E1EC6D37A21791B757DF2329A6BD1BF06D7D6282897D4A17F4865851B8B7A5589A7280E8114D7655E830F4465AD763CCF6E52EE8A28319D44EA8314FFEF5425808E6C2673D6F6941EA724FB5EDE14E0"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "bytes that are no transaction",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "090909"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "no bytes at all",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": ""
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a transaction that is cut short",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b5"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "one byte more",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e000"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "its fields in another order",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0120000"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a transaction of another kind",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120003240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440e63b52918f1fec8b09ce5fdb58b3d89e76e793fada65380c33f783f12c8a6b4317b083a7fc00b6a2895b5332bb4fb84c3a88dea34f97766449c8005a6ea3550a8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "a Payment with no H",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f26140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744029c8b8027a386342768a7da5dac927e09bb92b6f6ffa3d968fc2681443c97edde74873eed9f8ec8c8dcc8667e31773d086f11e6930678c082d273edb3ac12c008114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "no-hash"
+    },
+    {
+      "name": "one that nobody signed",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one with no last ledger",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440ac79637f08294df7a50d88e281738f9e3b09ce7467eaeb037a84cca5b5620ec164e7e9e523e9981f2f2c4ce7e10718a19d26b483fcaade37c7d43c39622c21048114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one with a field beside",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0881461a63eed02c6c9b695d12554d6e00ee51500649b"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one that names the network, in the first of its numbers",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "1200002100000001240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one that may deliver less than it names",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200020000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744019dbe354510a3bd7077a554c324f19bcff01a3fe2eb1134e9f7362f5e6d789f920781e7c92889bade29da774c3ed90354e6c460a06793bbbf4ff48361100c3068114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one by its number and by a ticket",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2202900000028501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74400da70aefdf84ed290c1be3b879d8909ad7ed702b141ddbbdc17fb9dd657d49836e7e86e24772252c613f70bc4aed992025ad250d1d4faf27a68245f32ee701088114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one by neither",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "1200002400000000201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74402cd73d490fb660139c147121a2e7af17b106e4cde635e832bd4645aa90f3441cb77d6b832231522ada3098046a891d2d8a0782d29ba9120ff765aaa164ea26008114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one whose fee is in dollars",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868d485543df729c0000000000000000000000000005553440000000000066fb2ec587a2cabf84e2d62756627205e062c7a7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440f5bdbfb0d5bfa101b707ac74cae5870ba4f2268ded62f9e637b690b0bf7724c4c5759af586298ece11be7c191c750ce706b0ad4842b8ba75ee3cd8d9b54a5f0a8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one that pays in a token of the other kind",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06160000000000000000507070707070707070707070707070707070707070707070768400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440cb468e1e8ec0cb0a6a164f98b1a61447af1c9dc5f040daccaf23727838827a532fd2992c8d18770f4a8721328ade7d629fe1048e65877b166d9fa218fe294f0a8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one that several sign",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c73007440f84c7ca4d60ce1f5451e1bfc4e4ddd26e6a32ab598e7ea8f4fbfb5f0dcd37c481df5dea8c7b47ab3655cc0b57c35eac96b2d1201dac294194c4514e279b279098114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "one from an account of 19 bytes",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744002fcf29611f552692651083987164220cae93ca2f0588d8c09eb148af9cc5736ba8612761121f0b53ff61d6135fc3e69d7776d2bdf40f3f5fb62831c8c3007058113655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "H, who signed and whom it pays",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "proved": true
+      }
+    },
+    {
+      "name": "one signed by another key than the one its account was opened with: the bytes do not prove its signer",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321edc0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda7440ad4c823365a3f787171fef1536bd52276dbf46a2a53efae80b9cce9b067fd05fa62209471174e9c1aafd7e67c64c3aad3e3fa5d5f5a99704ef3ee73ebb104c018114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "proved": false
+      }
+    },
+    {
+      "name": "an act that landed on the test network: H set by the buyer",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000220000000024000a80b7201b000a80ef5011509ad9e5dc521a3b678a8a611703c66cb3d267765f42e942fd4e8e0a4ea059766140000000000003e868400000000000000c7321ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c83067440fb2c033130a6fb1d480d0235a1d14244257a82108b1866d6a3682a3817acbfc7412c942e75305685530d1bb114f53c03d298cfe70648685759999e50f5d6b10f8114fe618a9b27537d4094f0ba635dfb60f9d17621d58314f084e2b5e34ce20092e3816f1cf759a511b926e6"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "509ad9e5dc521a3b678a8a611703c66cb3d267765f42e942fd4e8e0a4ea05976"
+        },
+        "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+        "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+        "proved": true
+      }
+    },
+    {
+      "name": "an act that landed on the test network: by a ticket",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "12000022000000002400000000201b000a80fe2029000a80ba501147a0f2613edb1f2a0d61f319c754ae83927f4d3d7ff6ea76bc01cf1a2ea37fd26140000000000003e868400000000000000c7321ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c83067440a4e5662198e792d9aeac377a862e00c449adda57c4f725e0461bc540065b18237091101c33d47346449733a844075d86843941b2430ae2d1b32a03c5d31bc70d8114fe618a9b27537d4094f0ba635dfb60f9d17621d58314f084e2b5e34ce20092e3816f1cf759a511b926e6"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "47a0f2613edb1f2a0d61f319c754ae83927f4d3d7ff6ea76bc01cf1a2ea37fd2"
+        },
+        "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+        "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+        "proved": true
+      }
+    },
+    {
+      "name": "an act that landed on the test network: 1.5 of an issued currency",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000220000000024000a80b8201b000a80f750111615aa0ff054ebee9a87913e9220224f349cee409cc5e5558a2ecd9619a2e6bf61d485543df729c00000000000000000000000000055534400000000000c33514a7dd130142de86a01966c13f8894cdf9368400000000000000c69d485543df729c00000000000000000000000000055534400000000000c33514a7dd130142de86a01966c13f8894cdf937321ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c83067440f4e5ef77652ac294dd9b08ebb263fbbd2a8cf4fad6168f9fbab3ee636758b2097a7184d0dc640720328f42950aa339d24f35583e2623ed40c32e730668795d0d8114fe618a9b27537d4094f0ba635dfb60f9d17621d58314f084e2b5e34ce20092e3816f1cf759a511b926e6"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "1615aa0ff054ebee9a87913e9220224f349cee409cc5e5558a2ecd9619a2e6bf"
+        },
+        "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+        "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+        "proved": true
+      }
+    },
+    {
+      "name": "an act that landed on the test network: failed: tecNO_DST_INSUF_XRP",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "12000024000a80be201b000a81da501186ec4f05c93b43d91a8a7fa2faafa766c48fb2522a9378437037a15b42c9b8e36140000000000003e868400000000000000c7321ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c830674406d8558ecc3be4de601d2064c116577dac5b7f5b9039876a57efc292cd6b4e32035cf91a34ba8b2a2a9f93237d8d0a7ba2c4b9dfd3695ab42e70c797cc12093078114fe618a9b27537d4094f0ba635dfb60f9d17621d58314ccd19f9f493306d11c32db8796c462b8acbfa48f"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "86ec4f05c93b43d91a8a7fa2faafa766c48fb2522a9378437037a15b42c9b8e3"
+        },
+        "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+        "named": "rKCyypozeYmmfgUVVCsnexqk2c7zQv4puQ",
+        "proved": true
+      }
+    },
+    {
+      "name": "a node of the ledger's takes this one, and it is refused here: its fields in another order",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000a201b0000001950115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e87321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744084afefad2ad2cc87a18f9794ce185868b6f8cce04120b16d4b961d1be9992a1d6c0ef74bb476f5cf178d37041a7ad61e8946049f104160128fbf4e917bc603028114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e068400000000000000c"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "a node of the ledger's takes this one: ed25519 R is zero",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000b201b0000001a50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440010000000000000000000000000000000000000000000000000000000000000068f0b117f89a348e415fabd11f25d3f13031cb051b8211833e8aac1a1a5edd0c8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+        },
+        "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "proved": true
+      }
+    },
+    {
+      "name": "a node of the ledger's does not take this one: ed25519 R of order 8",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000c201b0000001b50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a74de67ee011161305bd19a9f84ce72b5e2c5326949d197ee85dda45c9e2e4d0f8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's does not take this one: ed25519 R has a part of order 8",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000c201b0000001c50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74404c09ae0bb152ce1900464b0c9307316e1f761f80aaf20226936f0aa6a0bd49e4c9ad4be478fde0555de55e679a10725e01de9fb41755170aed01383a84f77f0f8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's takes this one: ed25519 R of its own choosing",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000c201b0000001d50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440aa6df914f7a0f04e7f852adf459873f17dba5b1671ea62e82cc10ed6aecc489cc9b9721fa35220e03b62ccb8b9245f3f1cf94a26d9ae887cce923044219c6e0d8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+        },
+        "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+        "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "proved": true
+      }
+    },
+    {
+      "name": "a node of the ledger's does not take this one: ed25519 S+L",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000d201b0000001e50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7440bce3d59c8a832ae7a3e7242306aa6d537fb16981feebc81c229f8cc10d0cbced48fd0eb5401867285b6d2c69892a3e81519fd2661b308a0024c47d7daf6997188114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's does not take this one: ed25519 one byte more",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000d201b0000001f50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e7441f795534e85f7a072fb24e24a06340d4700ab7a50a1accee14410229ef89e9bf431b43f2f3b3d5b647e6c3f9e00782716b8d8a66b5543922b902b1d4ffdfd4d04008114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's does not take this one: secp high S",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "12000022000000002400000009201b0000002050115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c732102284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d75193507447304502203b1dc1317ea6ffa03bcfca30e5715af36c23131b2375413842347f59ec24d593022100cd7855d0fea97abdfe63adf94cbfa7cfa1f5623a59f8d72f8cbcb30017b2fb2881148e5fd4a0db58e686d2dfb657e17206fd0fc398cf8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's does not take this one: secp needless zero",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "12000022000000002400000009201b0000002150115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c732102284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d75193507448304602220000c1cf1ce6137e8a49b5c34f7fc791d94b982994e24e6605213a601039b09b10260220353ce32b6f92a3d234f798a198077324c2b8192e2092b97f9458c65cf381468d81148e5fd4a0db58e686d2dfb657e17206fd0fc398cf8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's takes this one: secp good",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "12000022000000002400000009201b0000002250115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c732102284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d751935074473045022100f1dc84218007240015657bd48d4b7b74ca906d37243cd4350265613207cc8aef022007c4ce618826406e6e2091f49a5d38fcee65f8ab672574fa79b1b470f8f8515f81148e5fd4a0db58e686d2dfb657e17206fd0fc398cf8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+        },
+        "signer": "rDyokCbfL5fxhwDdscAt4tqpADFUXhsrA4",
+        "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+        "proved": true
+      }
+    },
+    {
+      "name": "a node of the ledger's does not take this one: secp a byte behind",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000a201b0000002350115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c732102284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d751935074483045022100c10eaae7d05f7c24a76530db6d610f79387686d439575d54918c06ae998d88bd02206070842fa36b0c5029528ff8463c45eecc1c8b354e66b638b58a3c594148e73b0081148e5fd4a0db58e686d2dfb657e17206fd0fc398cf8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's does not take this one: secp length in the long form",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000000a201b0000002450115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c732102284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d75193507448308145022100b1600045ff1a147252c1883f879a6109bd1a77fa6e6dbc931c5d09f3de321d00022018ea5fa9bf4716637f973732cd36de92813b2c9afe83be9d744d803e5a9d154a81148e5fd4a0db58e686d2dfb657e17206fd0fc398cf8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's takes this one, and it is refused here: of a key of small order or not reduced: A is the zero point",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000220000000024000000172e00000000201b0000002650115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321ed01000000000000000000000000000000000000000000000000000000000000007440edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df050000000000000000000000000000000000000000000000000000000000000081144cf695a07acd9eb4fe381b2c3f9bace73e444fbe8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's takes this one, and it is refused here: of a key of small order or not reduced: A of order 8",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000220000000024000000192e00000006201b0000002850115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321edc7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037a7440edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df05000000000000000000000000000000000000000000000000000000000000008114b4e9bfc25ace278d0876151327bcc436bd8cac868314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "a node of the ledger's takes this one, and it is refused here: of a key of small order or not reduced: A not reduced (y = p+1)",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "1200002200000000240000001b2e00000000201b0000002a50115a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a6140000000000003e868400000000000000c7321edeeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff7f7440edc876d6831fd2105d0b4389ca2e283166469289146e2ce06faefe98b22548df05000000000000000000000000000000000000000000000000000000000000008114b6bae73c0b780f744887b68e468816eb2adb71338314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "another's signature with the buyer's key beside it",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e74408160f7e488f36e7460fa127aae45cc6b408144d50f81fcdf0269eb41dd857a7e29b71b39c9779055840e97b7b17ca98ed252be5dd246ef1b5872556af927680d8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "xrpl:1"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "another rail's network",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        "eip155:8453"
+      ],
+      "refusal": "wrong-network"
+    },
+    {
+      "name": "a network that is no text",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "120000240000004d201b000003f2501167612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a06140000000000003e868400000000000000c7321ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e744028ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e8114d7655e830f4465ad763ccf6e52ee8a28319d44ea8314ffef5425808e6c2673d6f6941ea724fb5ede14e0"
+        },
+        1
+      ],
+      "refusal": "wrong-type"
+    }
+  ]
+}

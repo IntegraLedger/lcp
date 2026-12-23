@@ -1,0 +1,3 @@
+{
+  "viem": ["fromRlp", "toRlp"]
+}

@@ -1,0 +1,5 @@
+{
+  "@hiero-ledger/proto": ["proto"],
+  "@noble/curves": ["secp256k1"],
+  "@noble/hashes": ["keccak_256"]
+}

@@ -1,0 +1,431 @@
+{
+  "about": "MPP's charge by the method evm, with an EIP-3009 authorization. A client of the method makes the nonce of the challenge's id and realm, so both are made from H, and the nonce stands for it.",
+  "basis": "The messages are of the method's own form. The nonces were computed outside the package from the published words.",
+  "cases": [
+    {
+      "name": "the method",
+      "function": "METHOD",
+      "input": [],
+      "output": "evm"
+    },
+    {
+      "name": "the intent",
+      "function": "INTENT",
+      "input": [],
+      "output": "charge"
+    },
+    {
+      "name": "the type of payload",
+      "function": "PAYLOAD_TYPE",
+      "input": [],
+      "output": "authorization"
+    },
+    {
+      "name": "what an act is for",
+      "function": "POSITIONS",
+      "input": [],
+      "output": {
+        "charge": 0,
+        "agreement": 16
+      }
+    },
+    {
+      "name": "a charge's id and realm",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:84532",
+        "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
+      ],
+      "output": {
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.0.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      }
+    },
+    {
+      "name": "an agreement's id and realm",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "agreement",
+        "eip155:84532",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "output": {
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.16.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      }
+    },
+    {
+      "name": "a challenge on another rail's network",
+      "function": "challengeFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "the nonce that stands for H in a charge",
+      "function": "nonceFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "charge",
+        "eip155:84532",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "output": {
+        "bytes": "a3f9a22267564e9e4bd70ccd789fe5c50a24800785f5f51ad1c3a6c76861b0b8"
+      }
+    },
+    {
+      "name": "the nonce that stands for H in an agreement",
+      "function": "nonceFor",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "agreement",
+        "eip155:84532",
+        "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      ],
+      "output": {
+        "bytes": "e7b58098010d8aee646c40f82ec387396aaac5163c41ef14d370f6191a2f949c"
+      }
+    },
+    {
+      "name": "H out of a realm",
+      "function": "hashInRealm",
+      "input": [
+        "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      ],
+      "output": {
+        "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+      }
+    },
+    {
+      "name": "a realm that holds none",
+      "function": "hashInRealm",
+      "input": [
+        "shop.example"
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a realm that is no text",
+      "function": "hashInRealm",
+      "input": [
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "the request of a charge",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "eip155:84532",
+          "decimals": 6,
+          "name": "USDC",
+          "version": "2"
+        }
+      ],
+      "output": {
+        "amount": "10000",
+        "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "methodDetails": {
+          "chainId": 84532,
+          "decimals": 6,
+          "credentialTypes": [
+            "authorization"
+          ],
+          "authorization": {
+            "name": "USDC",
+            "version": "2"
+          }
+        }
+      }
+    },
+    {
+      "name": "a request on another rail's network",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "network": "base",
+          "decimals": 6,
+          "name": "USDC",
+          "version": "2"
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "what a request asks for",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "output": {
+        "amount": "10000",
+        "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "network": "eip155:84532",
+        "decimals": 6,
+        "name": "USDC",
+        "version": "2"
+      }
+    },
+    {
+      "name": "a request on the chain 0",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 0,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a request with no details",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "the token's domain",
+      "function": "domainOf",
+      "input": [
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "output": {
+        "name": "USDC",
+        "version": "2",
+        "chainId": {
+          "whole": "84532"
+        },
+        "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+      }
+    },
+    {
+      "name": "an act in a payload",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd7800000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000455534443000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b00000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "output": {
+        "type": "authorization",
+        "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "value": "10000",
+        "validAfter": "0",
+        "validBefore": "1893456000",
+        "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+        "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+      }
+    },
+    {
+      "name": "payload: the request is on another chain",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd7800000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000455534443000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b00000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 1,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "disagree"
+    },
+    {
+      "name": "the act out of a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "10000",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "output": {
+        "bytes": "000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000f39fd6e51aad88f6f4ce6ab8827279cfffb9226600000000000000000000000070997970c51812dc3a010c7d01b50e0d17dc79c8000000000000000000000000000000000000000000000000000000000000271000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000070dbd880aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd7800000000000000000000000000000000000000000000000000000000000001e0000000000000000000000000000000000000000000000000000000000000000455534443000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001320000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000419a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b00000000000000000000000000000000000000000000000000000000000000"
+      }
+    },
+    {
+      "name": "a payload that names a transaction",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "hash",
+          "hash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "a payload whose amount is no whole number",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "type": "authorization",
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": "1e4",
+          "validAfter": "0",
+          "validBefore": "1893456000",
+          "nonce": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        },
+        {
+          "amount": "10000",
+          "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 84532,
+            "decimals": 6,
+            "credentialTypes": [
+              "authorization"
+            ],
+            "authorization": {
+              "name": "USDC",
+              "version": "2"
+            }
+          }
+        }
+      ],
+      "refusal": "bad-form"
+    }
+  ]
+}

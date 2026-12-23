@@ -1,134 +1,86 @@
-import { decodeSignedAct, encodeSignedAct, type Eip3009Domain, type Hex } from "../../rails/evm/index.js";
-import type { PaymentRequirements } from "../../protocols/x402/index.js";
+// x402's `exact` scheme on the networks of Ethereum's kind, by its transfer method for tokens that have EIP-3009.
+import { readHashHex } from "@integraledger/lcp-core";
+import type { PaymentPayload, PaymentRequirements } from "../../protocols/x402/index.js";
+import {
+  decodeSignedAct,
+  encodeSignedAct,
+  hashInPlace,
+  isNetwork,
+  type Domain,
+  type Hex,
+} from "../../rails/evm/index.js";
+import { networkAccepted } from "../../shared/accepted.js";
+import { decimal, object, string } from "../../shared/members.js";
+import { refused } from "../../shared/refusal.js";
 
-/**
- * An error whose `code` is the fixed word that names the refusal. A refusal raised by LCP-Core carries LCP-Core's word.
- * The message explains it and is not fixed.
- */
-function refused(code: "wrong-type" | "bad-form" | "not-this-pairing" | "disagree", message: string, cause?: unknown): Error {
-  return Object.assign(new Error(message, cause === undefined ? undefined : { cause }), { code });
-}
-
-/** The x402 scheme this pairing joins. */
+/** The x402 scheme this pairing joins, and its asset transfer method, which holds where none is named. */
 export const SCHEME = "exact";
-
-/** The CAIP-2 namespace of the networks this pairing runs on; the reference is the decimal chain id. */
-export const NETWORK_NAMESPACE = "eip155";
-
-/** The x402 asset transfer method this pairing joins: the rail's EIP-3009 transfer authorization. */
 export const ASSET_TRANSFER_METHOD = "eip3009";
 
-/** The `extra` members x402 requires for this method: the token's EIP-712 domain name and version. */
-export const REQUIRED_EXTRA = ["name", "version"] as const;
-
-/** The authorization as it travels in an x402 payload: every value a string. */
-export interface ExactEvmAuthorization {
-  from: Hex;
-  to: Hex;
-  value: string;
-  validAfter: string;
-  validBefore: string;
-  nonce: Hex;
-}
-
-/** `PaymentPayload.payload` for this pairing. */
+/** `PaymentPayload.payload` for this pairing: the authorization with every value a string, and its signature. */
 export interface ExactEvmPayload {
   signature: Hex;
-  authorization: ExactEvmAuthorization;
+  authorization: { from: Hex; to: Hex; value: string; validAfter: string; validBefore: string; nonce: Hex };
 }
 
-const NETWORK_FORM = /^eip155:(0|[1-9][0-9]*)$/;
-const DECIMAL_FORM = /^(0|[1-9][0-9]*)$/;
-
-function object(value: unknown, path: string): Record<string, unknown> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw refused("wrong-type", `${path} is not an object`);
-  }
-  return value as Record<string, unknown>;
+/** The `extra` members the scheme needs: the name and the version of the token's EIP-712 domain. */
+export function extraFor(name: string, version: string): { name: string; version: string } {
+  return { name, version };
 }
 
-function string(value: unknown, path: string): string {
-  if (typeof value !== "string") {
-    throw refused("wrong-type", `${path} is not a string`);
-  }
-  return value;
+/** The network that accepted requirements name. Requirements of another scheme, rail or transfer method are refused. */
+export function networkOf(accepted: PaymentRequirements): string {
+  return networkAccepted(accepted, SCHEME, isNetwork, [ASSET_TRANSFER_METHOD]);
 }
 
-function decimal(value: unknown, path: string): bigint {
-  const text = string(value, path);
-  if (!DECIMAL_FORM.test(text)) {
-    throw refused("bad-form", `${path} is not a decimal integer: ${text}`);
-  }
-  return BigInt(text);
-}
-
-/** The token's EIP-712 domain, from the payment requirements this pairing accepts. */
-export function domainFromRequirements(accepted: PaymentRequirements): Eip3009Domain {
-  const requirements = object(accepted, "accepted");
-  if (requirements["scheme"] !== SCHEME) {
-    throw refused("not-this-pairing", `accepted.scheme is ${String(requirements["scheme"])}, not ${SCHEME}`);
-  }
-  const network = NETWORK_FORM.exec(string(requirements["network"], "accepted.network"));
-  if (network === null) {
-    throw refused("not-this-pairing", `accepted.network is not ${NETWORK_NAMESPACE}:<chain id>: ${String(requirements["network"])}`);
-  }
-  const extra = object(requirements["extra"], "accepted.extra");
-  if (extra["assetTransferMethod"] !== undefined && extra["assetTransferMethod"] !== ASSET_TRANSFER_METHOD) {
-    throw refused("not-this-pairing", `accepted.extra.assetTransferMethod is ${String(extra["assetTransferMethod"])}, not ${ASSET_TRANSFER_METHOD}`);
-  }
+/** The token's EIP-712 domain, which accepted requirements give and a payload does not. */
+export function domainOf(accepted: PaymentRequirements): Domain {
+  const [, chainId] = networkOf(accepted).split(":") as [string, string];
+  const extra = object(accepted.extra, "accepted.extra");
   return {
     name: string(extra["name"], "accepted.extra.name"),
     version: string(extra["version"], "accepted.extra.version"),
-    chainId: BigInt(network[1] as string),
-    verifyingContract: string(requirements["asset"], "accepted.asset") as Hex,
+    chainId: BigInt(chainId),
+    verifyingContract: string(accepted.asset, "accepted.asset").toLowerCase() as Hex,
   };
-}
-
-function sameDomain(a: Eip3009Domain, b: Eip3009Domain): boolean {
-  return (
-    a.name === b.name &&
-    a.version === b.version &&
-    a.chainId === b.chainId &&
-    a.verifyingContract.toLowerCase() === b.verifyingContract.toLowerCase()
-  );
 }
 
 /**
- * `PaymentPayload.payload` carrying a signed act. The act's domain must be the one the accepted requirements give,
- * because the payload carries the domain only through them.
+ * `PaymentPayload.payload` with a signed act in it. The act must be on the domain that the accepted requirements give.
  */
 export function payloadFromSignedAct(signedAct: Uint8Array, accepted: PaymentRequirements): ExactEvmPayload {
-  const act = decodeSignedAct(signedAct);
-  if (!sameDomain(act.domain, domainFromRequirements(accepted))) {
-    throw refused("disagree", "the signed act's domain is not the one the accepted requirements give");
+  const { domain, from, to, value, validAfter, validBefore, hash, signature } = decodeSignedAct(signedAct);
+  const asked = domainOf(accepted);
+  if ((Object.keys(asked) as (keyof Domain)[]).some((member) => asked[member] !== domain[member])) {
+    throw refused("disagree", "the signed act's domain is not the one that the accepted requirements give");
   }
   return {
-    signature: act.signature,
+    signature,
     authorization: {
-      from: act.message.from,
-      to: act.message.to,
-      value: act.message.value.toString(),
-      validAfter: act.message.validAfter.toString(),
-      validBefore: act.message.validBefore.toString(),
-      nonce: act.message.nonce,
+      from,
+      to,
+      value: value.toString(),
+      validAfter: validAfter.toString(),
+      validBefore: validBefore.toString(),
+      nonce: hashInPlace(hash),
     },
   };
 }
 
-/** A signed act's bytes, from `PaymentPayload.payload` and the requirements it accepted. */
-export function signedActFromPayload(payload: unknown, accepted: PaymentRequirements): Uint8Array {
-  const carried = object(payload, "payload");
-  const authorization = object(carried["authorization"], "payload.authorization");
-  return encodeSignedAct({
-    domain: domainFromRequirements(accepted),
-    message: {
-      from: string(authorization["from"], "payload.authorization.from") as Hex,
-      to: string(authorization["to"], "payload.authorization.to") as Hex,
-      value: decimal(authorization["value"], "payload.authorization.value"),
-      validAfter: decimal(authorization["validAfter"], "payload.authorization.validAfter"),
-      validBefore: decimal(authorization["validBefore"], "payload.authorization.validBefore"),
-      nonce: string(authorization["nonce"], "payload.authorization.nonce") as Hex,
+/** A signed act's bytes, from `PaymentPayload.payload` and the requirements that the buyer accepted. */
+export function signedActFromPayload(payload: PaymentPayload["payload"], accepted: PaymentRequirements): Uint8Array {
+  const { authorization, signature } = object(payload, "payload");
+  const { from, to, value, validAfter, validBefore, nonce } = object(authorization, "payload.authorization");
+  return encodeSignedAct(
+    {
+      domain: domainOf(accepted),
+      from: string(from, "payload.authorization.from") as Hex,
+      to: string(to, "payload.authorization.to") as Hex,
+      value: decimal(value, "payload.authorization.value"),
+      validAfter: decimal(validAfter, "payload.authorization.validAfter"),
+      validBefore: decimal(validBefore, "payload.authorization.validBefore"),
+      hash: readHashHex(string(nonce, "payload.authorization.nonce")),
     },
-    signature: string(carried["signature"], "payload.signature") as Hex,
-  });
+    string(signature, "payload.signature") as Hex,
+  );
 }

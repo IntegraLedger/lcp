@@ -1,0 +1,262 @@
+{
+  "about": "x402's exact scheme on Algorand. The payload carries each transaction of the group by itself in base64, and says which of them pays. Only the transfer is signed.",
+  "basis": "The payload is of the form that x402's own client gives; those that landed on a private network were made by it.",
+  "cases": [
+    {
+      "name": "the scheme",
+      "function": "SCHEME",
+      "input": [],
+      "output": "exact"
+    },
+    {
+      "name": "what the scheme needs of a seller that pays the fee",
+      "function": "extraFor",
+      "input": [
+        "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+      ],
+      "output": {
+        "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+      }
+    },
+    {
+      "name": "what it needs where the buyer pays the fee",
+      "function": "extraFor",
+      "input": [],
+      "output": {}
+    },
+    {
+      "name": "the network accepted",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV",
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+          }
+        }
+      ],
+      "output": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV"
+    },
+    {
+      "name": "requirements of another scheme",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "upto",
+          "network": "algorand:MAp511yysz0kacmoqh4GMNSC-DahZPxV",
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements of another rail's",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "eip155:8453",
+          "amount": "1000",
+          "asset": "1007",
+          "payTo": "LTLY5TSAEDP7YL3K6ZBVJKELSAULDZ5NXVQZEYMW35D5TFPRCUITTJTDZQ",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "4POZGELZRARVZHHJE7O4FYQMZXTFC2Q7ILINGU43IZ37UYAFVY2SXP4L5E"
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "an act in a payload",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a370617982a3736967c440944f173f26b00c8672b19f7fe8c88e56129363275f9bd69c76a1a39b8a0f80c187e3b4899abfb361a947d80d10846af27167b32013f6fe28da0b490f4117fd04a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef"
+        }
+      ],
+      "output": {
+        "paymentGroup": [
+          "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQgB3yD7u2gEuL5C+e644oW2cFwNtdnGgAxWjAKqk9MFzyibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5",
+          "gqNzaWfEQJRPFz8msAyGcrGff+jIjlYSk2MnX5vWnHaho5uKD4DBh+O0iZq/s2GpR9gNEIRq8nFnsyAT9v4o2gtJD0EX/QSjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEIAd8g+7toBLi+QvnuuOKFtnBcDbXZxoAMVowCqpPTBc8omx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w=="
+        ],
+        "paymentIndex": 1
+      }
+    },
+    {
+      "name": "an act whose transfer stands first",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "82a3736967c4404b9d2ef2388a834e32c3cc3e789e4e311a2a8347b0411014f78f9dd0c2845de77377f08a05d4fa1a9506fbf75af47601f9cc9ab57973d411564dfc8e7dbad000a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420baea7ce2228186366a234f99eeb39c724def026110767072f58d48ecbb7f5aa8a26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420baea7ce2228186366a234f99eeb39c724def026110767072f58d48ecbb7f5aa8a26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a3706179"
+        }
+      ],
+      "output": {
+        "paymentGroup": [
+          "gqNzaWfEQEudLvI4ioNOMsPMPnieTjEaKoNHsEEQFPePndDChF3nc3fwigXU+hqVBvv3WvR2AfnMmrV5c9QRVk38jn260ACjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEILrqfOIigYY2aiNPme6znHJN7wJhEHZwcvWNSOy7f1qoomx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w==",
+          "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQguup84iKBhjZqI0+Z7rOcck3vAmEQdnBy9Y1I7Lt/WqiibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5"
+        ],
+        "paymentIndex": 0
+      }
+    },
+    {
+      "name": "an act that pays its own fee",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": "82a3736967c4408e140f14b8d4a95b481e46bf1f9d4d5d783a659f90551fcf0fd5adaa19bf13c7e6dbec65c89b6b29553b4db025ba41d2cbbf8d474e383037fcfac429d071a70fa374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a3666565cd03e8a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef"
+        }
+      ],
+      "output": {
+        "paymentGroup": [
+          "gqNzaWfEQI4UDxS41KlbSB5Gvx+dTV14OmWfkFUfzw/VraoZvxPH5tvsZcibaylVO02wJbpB0su/jUdOODA3/PrEKdBxpw+jdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURo2ZlZc0D6KJmds0D6KJnaMQgMAp511yysz0kacmoqh4GMNSC+DahZPxVr/GO9/pWq0SibHbNA/KibHjEIBXE9NEh4hK7pIc6AcmIBzPhOtp6KoWhDYJqYVzXDGs5o3NuZMQgcSvj0NjI3fW829X1NbEuUVRkh1w8z2tQZQmbvDM4tQ6kdHlwZaVheGZlcqR4YWlkzQPv"
+        ],
+        "paymentIndex": 0
+      }
+    },
+    {
+      "name": "the act out of a payload",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQgB3yD7u2gEuL5C+e644oW2cFwNtdnGgAxWjAKqk9MFzyibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5",
+            "gqNzaWfEQJRPFz8msAyGcrGff+jIjlYSk2MnX5vWnHaho5uKD4DBh+O0iZq/s2GpR9gNEIRq8nFnsyAT9v4o2gtJD0EX/QSjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEIAd8g+7toBLi+QvnuuOKFtnBcDbXZxoAMVowCqpPTBc8omx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w=="
+          ],
+          "paymentIndex": 1
+        }
+      ],
+      "output": {
+        "bytes": "81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a370617982a3736967c440944f173f26b00c8672b19f7fe8c88e56129363275f9bd69c76a1a39b8a0f80c187e3b4899abfb361a947d80d10846af27167b32013f6fe28da0b490f4117fd04a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef"
+      }
+    },
+    {
+      "name": "the act out of one whose transfer stands first",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "gqNzaWfEQEudLvI4ioNOMsPMPnieTjEaKoNHsEEQFPePndDChF3nc3fwigXU+hqVBvv3WvR2AfnMmrV5c9QRVk38jn260ACjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEILrqfOIigYY2aiNPme6znHJN7wJhEHZwcvWNSOy7f1qoomx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w==",
+            "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQguup84iKBhjZqI0+Z7rOcck3vAmEQdnBy9Y1I7Lt/WqiibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5"
+          ],
+          "paymentIndex": 0
+        }
+      ],
+      "output": {
+        "bytes": "82a3736967c4404b9d2ef2388a834e32c3cc3e789e4e311a2a8347b0411014f78f9dd0c2845de77377f08a05d4fa1a9506fbf75af47601f9cc9ab57973d411564dfc8e7dbad000a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420baea7ce2228186366a234f99eeb39c724def026110767072f58d48ecbb7f5aa8a26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420baea7ce2228186366a234f99eeb39c724def026110767072f58d48ecbb7f5aa8a26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a3706179"
+      }
+    },
+    {
+      "name": "one signed by a key that the buyer lets sign for it",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQgB3yD7u2gEuL5C+e644oW2cFwNtdnGgAxWjAKqk9MFzyibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5",
+            "g6RzZ25yxCDAhl2Qb33B+8lHnsDhcf0SAgm1O2DZO+9lozjzpCvL2qNzaWfEQB93Kyet7kFltgCDQuJ4cszlj9fWx54yuFqFrTiFipZyzspV4oRZgM2NfK4D4YViGIOIWyFzYqzr4uMRycJ0UgGjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEIAd8g+7toBLi+QvnuuOKFtnBcDbXZxoAMVowCqpPTBc8omx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w=="
+          ],
+          "paymentIndex": 1
+        }
+      ],
+      "output": {
+        "bytes": "81a374786e88a3666565cd07d0a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a3726376c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a3736e64c420e3dd93117988235c9ce927ddc2e20ccde6516a1f42d0d3539b4677fa6005ae35a474797065a370617983a473676e72c420c0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbdaa3736967c4401f772b27adee4165b6008342e27872cce58fd7d6c79e32b85a85ad38858a9672ceca55e2845980cd8d7cae03e185621883885b217362acebe2e311c9c2745201a374786e8aa461616d74cd03e8a461726376c4205cd78ece4020dffc2f6af64354a88b9028b1e7adbd61926196df47d995f11511a26676cd03e8a26768c420300a79d75cb2b33d2469c9a8aa1e0630d482f836a164fc55aff18ef7fa56ab44a3677270c420077c83eeeda012e2f90be7bae38a16d9c17036d7671a00315a300aaa4f4c173ca26c76cd03f2a26c78c42015c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39a3736e64c420712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50ea474797065a56178666572a478616964cd03ef"
+      }
+    },
+    {
+      "name": "the act out of a payload of x402's own client, with its fee paid by another",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iqNmZWXNB9CiZnbNAqajZ2VurGRvY2tlcm5ldC12MaJnaMQg7ibUA7YpqNJd4DxIeRPNzpXqHKh12H95Hfp5DrZAfDajZ3JwxCAvDD+QWFya7pcGR0YcktWV7vOVOzCFi/vq4KQFd8m3gqJsds0CrqRub3RlxBx4NDAyLWZlZS1wYXllci0xNzk4MDE0NzE5Mjcwo3JjdsQgtGynaYDDr5mnMocxdR7Np/JL+wRwts3ClHQfMpUjC+2jc25kxCC0bKdpgMOvmacyhzF1Hs2n8kv7BHC2zcKUdB8ylSML7aR0eXBlo3BheQ==",
+            "gqNzaWfEQCLaMlkeV4wujkUjSezpefRnW/baoDhY+oM7xI792MJT/tQXAl8tKlyOsEy6uOqsbtlQlIJj8WP+x3Pz7cHKiASjdHhujKRhYW10zQPopGFyY3bEICZP/hp3odg9flKLrEgqUF9ibMEweMgtSlgYMyE7BJn1omZ2zQKmo2dlbqxkb2NrZXJuZXQtdjGiZ2jEIO4m1AO2KajSXeA8SHkTzc6V6hyoddh/eR36eQ62QHw2o2dycMQgLww/kFhcmu6XBkdGHJLVle7zlTswhYv76uCkBXfJt4KibHbNAq6ibHjEIHHVb9ZOVp67vxxi1j4aPtkP0eM2TAM408/VjD+447lepG5vdGXEHXg0MDItcGF5bWVudC12Mi0xNzk4MDE0NzE5Mjcwo3NuZMQgo/OEKJvWamHOTx4EnRAPEV2tSoni0NuT2D+thyUVPyOkdHlwZaVheGZlcqR4YWlkzQPv"
+          ],
+          "paymentIndex": 1
+        }
+      ],
+      "output": {
+        "bytes": "81a374786e8aa3666565cd07d0a26676cd02a6a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c4202f0c3f90585c9aee970647461c92d595eef3953b30858bfbeae0a40577c9b782a26c76cd02aea46e6f7465c41c783430322d6665652d70617965722d31373938303134373139323730a3726376c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda3736e64c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda474797065a370617982a3736967c44022da32591e578c2e8e452349ece979f4675bf6daa03858fa833bc48efdd8c253fed417025f2d2a5c8eb04cbab8eaac6ed950948263f163fec773f3edc1ca8804a374786e8ca461616d74cd03e8a461726376c420264ffe1a77a1d83d7e528bac482a505f626cc13078c82d4a581833213b0499f5a26676cd02a6a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c4202f0c3f90585c9aee970647461c92d595eef3953b30858bfbeae0a40577c9b782a26c76cd02aea26c78c42071d56fd64e569ebbbf1c62d63e1a3ed90fd1e3364c0338d3cfd58c3fb8e3b95ea46e6f7465c41d783430322d7061796d656e742d76322d31373938303134373139323730a3736e64c420a3f384289bd66a61ce4f1e049d100f115dad4a89e2d0db93d83fad8725153f23a474797065a56178666572a478616964cd03ef"
+      }
+    },
+    {
+      "name": "the act out of a payload of x402's own client, whose buyer pays the fee",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iqNmZWXNB9CiZnbNArKjZ2VurGRvY2tlcm5ldC12MaJnaMQg7ibUA7YpqNJd4DxIeRPNzpXqHKh12H95Hfp5DrZAfDajZ3JwxCCs6JEc/7lBU0Gem70Q4iikMHkeTSEi3jXR/Ch0VPR3faJsds0CuqRub3RlxBx4NDAyLWZlZS1wYXllci0xNzk4MDE0NzQ5NDAwo3JjdsQgtGynaYDDr5mnMocxdR7Np/JL+wRwts3ClHQfMpUjC+2jc25kxCC0bKdpgMOvmacyhzF1Hs2n8kv7BHC2zcKUdB8ylSML7aR0eXBlo3BheQ==",
+            "gqNzaWfEQCGN8ngHe1WuBBoXADz/ptHza8V4VXRkFrSgHA+m8lvg/vyBhdJF5zkoM+JQ1nae2GviCoePMFGX6qjIG/gpBQGjdHhujKRhYW10zQPopGFyY3bEICZP/hp3odg9flKLrEgqUF9ibMEweMgtSlgYMyE7BJn1omZ2zQKyo2dlbqxkb2NrZXJuZXQtdjGiZ2jEIO4m1AO2KajSXeA8SHkTzc6V6hyoddh/eR36eQ62QHw2o2dycMQgrOiRHP+5QVNBnpu9EOIopDB5Hk0hIt410fwodFT0d32ibHbNArqibHjEICQ2SjxxcAOwPEe0y6xvD1CCn66zhrlmpzJklgoldEaSpG5vdGXEHXg0MDItcGF5bWVudC12Mi0xNzk4MDE0NzQ5NDAwo3NuZMQgo/OEKJvWamHOTx4EnRAPEV2tSoni0NuT2D+thyUVPyOkdHlwZaVheGZlcqR4YWlkzQPv"
+          ],
+          "paymentIndex": 1
+        }
+      ],
+      "output": {
+        "bytes": "81a374786e8aa3666565cd07d0a26676cd02b2a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c420ace8911cffb94153419e9bbd10e228a430791e4d2122de35d1fc287454f4777da26c76cd02baa46e6f7465c41c783430322d6665652d70617965722d31373938303134373439343030a3726376c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda3736e64c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda474797065a370617982a3736967c440218df278077b55ae041a17003cffa6d1f36bc57855746416b4a01c0fa6f25be0fefc8185d245e7392833e250d6769ed86be20a878f305197eaa8c81bf8290501a374786e8ca461616d74cd03e8a461726376c420264ffe1a77a1d83d7e528bac482a505f626cc13078c82d4a581833213b0499f5a26676cd02b2a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c420ace8911cffb94153419e9bbd10e228a430791e4d2122de35d1fc287454f4777da26c76cd02baa26c78c42024364a3c717003b03c47b4cbac6f0f50829faeb386b966a73264960a25744692a46e6f7465c41d783430322d7061796d656e742d76322d31373938303134373439343030a3736e64c420a3f384289bd66a61ce4f1e049d100f115dad4a89e2d0db93d83fad8725153f23a474797065a56178666572a478616964cd03ef"
+      }
+    },
+    {
+      "name": "the act out of a payload of x402's own client, of more than a JSON number holds",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iqNmZWXNB9CiZnbNAsCjZ2VurGRvY2tlcm5ldC12MaJnaMQg7ibUA7YpqNJd4DxIeRPNzpXqHKh12H95Hfp5DrZAfDajZ3JwxCDe4gf5/K/fjWkvDkrkQLtewB3Prn3XehSzuY4gt/InXqJsds0CyKRub3RlxBx4NDAyLWZlZS1wYXllci0xNzk4MDE0Nzg1NTUxo3JjdsQgtGynaYDDr5mnMocxdR7Np/JL+wRwts3ClHQfMpUjC+2jc25kxCC0bKdpgMOvmacyhzF1Hs2n8kv7BHC2zcKUdB8ylSML7aR0eXBlo3BheQ==",
+            "gqNzaWfEQHDabZortfIcXqxTEmqq/1A+F9CgdfKDtKuRsUl40xGrJXdrjHCAWbBUyqPTY4cQsrQpIaxChgbksq2TkruuZwWjdHhujKRhYW10zwAgAAAAAAABpGFyY3bEICZP/hp3odg9flKLrEgqUF9ibMEweMgtSlgYMyE7BJn1omZ2zQLAo2dlbqxkb2NrZXJuZXQtdjGiZ2jEIO4m1AO2KajSXeA8SHkTzc6V6hyoddh/eR36eQ62QHw2o2dycMQg3uIH+fyv341pLw5K5EC7XsAdz65913oUs7mOILfyJ16ibHbNAsiibHjEIFSokFpQrS/NoIXLYd8AuH3OF1PANHMPjAExGYMPHth6pG5vdGXEHXg0MDItcGF5bWVudC12Mi0xNzk4MDE0Nzg1NTUxo3NuZMQgo/OEKJvWamHOTx4EnRAPEV2tSoni0NuT2D+thyUVPyOkdHlwZaVheGZlcqR4YWlkzQPv"
+          ],
+          "paymentIndex": 1
+        }
+      ],
+      "output": {
+        "bytes": "81a374786e8aa3666565cd07d0a26676cd02c0a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c420dee207f9fcafdf8d692f0e4ae440bb5ec01dcfae7dd77a14b3b98e20b7f2275ea26c76cd02c8a46e6f7465c41c783430322d6665652d70617965722d31373938303134373835353531a3726376c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda3736e64c420b46ca76980c3af99a7328731751ecda7f24bfb0470b6cdc294741f3295230beda474797065a370617982a3736967c44070da6d9a2bb5f21c5eac53126aaaff503e17d0a075f283b4ab91b14978d311ab25776b8c708059b054caa3d3638710b2b42921ac428606e4b2ad9392bbae6705a374786e8ca461616d74cf0020000000000001a461726376c420264ffe1a77a1d83d7e528bac482a505f626cc13078c82d4a581833213b0499f5a26676cd02c0a367656eac646f636b65726e65742d7631a26768c420ee26d403b629a8d25de03c487913cdce95ea1ca875d87f791dfa790eb6407c36a3677270c420dee207f9fcafdf8d692f0e4ae440bb5ec01dcfae7dd77a14b3b98e20b7f2275ea26c76cd02c8a26c78c42054a8905a50ad2fcda085cb61df00b87dce1753c034730f8c013119830f1ed87aa46e6f7465c41d783430322d7061796d656e742d76322d31373938303134373835353531a3736e64c420a3f384289bd66a61ce4f1e049d100f115dad4a89e2d0db93d83fad8725153f23a474797065a56178666572a478616964cd03ef"
+      }
+    },
+    {
+      "name": "a payload that says that the other one pays",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            "iKNmZWXNB9CiZnbNA+iiZ2jEIDAKeddcsrM9JGnJqKoeBjDUgvg2oWT8Va/xjvf6VqtEo2dycMQgB3yD7u2gEuL5C+e644oW2cFwNtdnGgAxWjAKqk9MFzyibHbNA/KjcmN2xCDj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNaNzbmTEIOPdkxF5iCNcnOkn3cLiDM3mUWofQtDTU5tGd/pgBa41pHR5cGWjcGF5",
+            "gqNzaWfEQJRPFz8msAyGcrGff+jIjlYSk2MnX5vWnHaho5uKD4DBh+O0iZq/s2GpR9gNEIRq8nFnsyAT9v4o2gtJD0EX/QSjdHhuiqRhYW10zQPopGFyY3bEIFzXjs5AIN/8L2r2Q1Soi5AoseetvWGSYZbfR9mV8RURomZ2zQPoomdoxCAwCnnXXLKzPSRpyaiqHgYw1IL4NqFk/FWv8Y73+larRKNncnDEIAd8g+7toBLi+QvnuuOKFtnBcDbXZxoAMVowCqpPTBc8omx2zQPyomx4xCAVxPTRIeISu6SHOgHJiAcz4TraeiqFoQ2CamFc1wxrOaNzbmTEIHEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOpHR5cGWlYXhmZXKkeGFpZM0D7w=="
+          ],
+          "paymentIndex": 0
+        }
+      ],
+      "refusal": "disagree"
+    },
+    {
+      "name": "a payload with no list",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentIndex": 0
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a payload whose list holds a number",
+      "function": "signedActFromPayload",
+      "input": [
+        {
+          "paymentGroup": [
+            1
+          ],
+          "paymentIndex": 0
+        }
+      ],
+      "refusal": "wrong-type"
+    }
+  ]
+}

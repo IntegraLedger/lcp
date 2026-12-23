@@ -1,0 +1,3 @@
+{
+  "@stellar/stellar-sdk": ["Networks", "StrKey", "buildAuthorizationEntryPreimage", "hash", "xdr"]
+}

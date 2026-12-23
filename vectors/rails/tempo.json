@@ -1,0 +1,1759 @@
+{
+  "about": "Tempo. H rides whole as the memo of the one transferWithMemo call of a Tempo Transaction. The byte form is the ledger's own: 0x76, and the RLP of the fields and the sender's signature.",
+  "basis": "The bytes and the hashes were made outside the package from Tempo's transaction specification, with the published development keys of Hardhat.",
+  "cases": [
+    {
+      "name": "where H rides",
+      "function": "H_PLACE",
+      "input": [],
+      "output": {
+        "call": "transferWithMemo(address,uint256,bytes32)",
+        "argument": "memo"
+      }
+    },
+    {
+      "name": "H as a memo",
+      "function": "hashInPlace",
+      "input": [
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+    },
+    {
+      "name": "a network of this rail",
+      "function": "isNetwork",
+      "input": [
+        "eip155:42431"
+      ],
+      "output": true
+    },
+    {
+      "name": "a network by its word is none",
+      "function": "isNetwork",
+      "input": [
+        "tempo"
+      ],
+      "output": false
+    },
+    {
+      "name": "build: H as the memo, the sender paying its fees",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "act": {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "toSign": {
+          "bytes": "dc899d1a13d6f9be38d38c802f0703757961249b5ff86ed8983b098655e512f3"
+        }
+      }
+    },
+    {
+      "name": "build: a fee payer requested, an expiring nonce and a validity window",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": null,
+          "feePayerSignature": "requested",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "act": {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": null,
+          "feePayerSignature": "requested",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "toSign": {
+          "bytes": "03059c7a796250dd1b34313411fcdf83b62908618f585b47022d42485ba4fecd"
+        }
+      }
+    },
+    {
+      "name": "build: an access list, the largest amount and nonce",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "4217"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [
+            {
+              "address": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+              "storageKeys": [
+                "0x0000000000000000000000000000000000000000000000000000000000000001",
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              ]
+            }
+          ],
+          "nonceKey": {
+            "whole": "5"
+          },
+          "nonce": {
+            "whole": "18446744073709551615"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": {
+            "whole": "1767225000"
+          },
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+          "amount": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          }
+        },
+        {
+          "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        }
+      ],
+      "output": {
+        "act": {
+          "chainId": {
+            "whole": "4217"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [
+            {
+              "address": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+              "storageKeys": [
+                "0x0000000000000000000000000000000000000000000000000000000000000001",
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              ]
+            }
+          ],
+          "nonceKey": {
+            "whole": "5"
+          },
+          "nonce": {
+            "whole": "18446744073709551615"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": {
+            "whole": "1767225000"
+          },
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+          "amount": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "hash": {
+            "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+          }
+        },
+        "toSign": {
+          "bytes": "daf68efb1c9b7626c7814febc1ff4072a0c1611d47fa9dcbb40018bb50aba68f"
+        }
+      }
+    },
+    {
+      "name": "build: a checksummed address is written in lowercase",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35Cc6634C0532925a3b844Bc9e7595f8fE00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "output": {
+        "act": {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "toSign": {
+          "bytes": "dc899d1a13d6f9be38d38c802f0703757961249b5ff86ed8983b098655e512f3"
+        }
+      }
+    },
+    {
+      "name": "build: H of 31 bytes",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd"
+        }
+      ],
+      "refusal": "wrong-length"
+    },
+    {
+      "name": "build: amount of 2^256",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639936"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: chainId of 2^64",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "18446744073709551616"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: validBefore of 0",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "0"
+          },
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: a negative nonce",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "-1"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "build: a fee payer requested and a fee token named",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "requested",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: feePayerSignature a word other than none or requested",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "later",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: token of 19 bytes",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c00000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: a storage key of 31 bytes",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "4217"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [
+            {
+              "address": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+              "storageKeys": [
+                "0x00000000000000000000000000000000000000000000000000000000000000",
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              ]
+            }
+          ],
+          "nonceKey": {
+            "whole": "5"
+          },
+          "nonce": {
+            "whole": "18446744073709551615"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": {
+            "whole": "1767225000"
+          },
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+          "amount": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          }
+        },
+        {
+          "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: the fields a list",
+      "function": "buildAct",
+      "input": [
+        [],
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: the transfer without its to",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: the sender paying its fees",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "0xdfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      ],
+      "output": {
+        "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      }
+    },
+    {
+      "name": "encode: a fee payer requested",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": null,
+          "feePayerSignature": "requested",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "0xe570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      ],
+      "output": {
+        "bytes": "76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "encode: signed by its fee payer",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": {
+            "yParity": 1,
+            "r": "0xb12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54",
+            "s": "0x5feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fe"
+          },
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "0xe570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      ],
+      "output": {
+        "bytes": "76f9015582a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900809420c0000000000000000000000000000000000000f84301a0b12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54a05feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fec0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "encode: an access list",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "4217"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [
+            {
+              "address": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+              "storageKeys": [
+                "0x0000000000000000000000000000000000000000000000000000000000000001",
+                "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+              ]
+            }
+          ],
+          "nonceKey": {
+            "whole": "5"
+          },
+          "nonce": {
+            "whole": "18446744073709551615"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": {
+            "whole": "1767225000"
+          },
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+          "amount": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "hash": {
+            "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+          }
+        },
+        "0xacc408467dadf4f26ec903085d70c6ccbe90c0a631ce9dca1df7f382b8a4c5f50cd3dcad33c112e93d4eed7473fa16636bdaca68430d7853f8c1004f4a466e541c"
+      ],
+      "output": {
+        "bytes": "76f90159821079018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688f85bf85994a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2f842a00000000000000000000000000000000000000000000000000000000000000001a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0588ffffffffffffffff846955b900846955b6a89420c000000000000000000000000000000000000080c0b841acc408467dadf4f26ec903085d70c6ccbe90c0a631ce9dca1df7f382b8a4c5f50cd3dcad33c112e93d4eed7473fa16636bdaca68430d7853f8c1004f4a466e541c"
+      }
+    },
+    {
+      "name": "encode: a 64-byte signature",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "0xdfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "encode: a fee payer's yParity of 2",
+      "function": "encodeSignedAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+          },
+          "nonce": {
+            "whole": "7"
+          },
+          "validBefore": {
+            "whole": "1767225600"
+          },
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": {
+            "yParity": 2,
+            "r": "0xb12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54",
+            "s": "0x5feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fe"
+          },
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          }
+        },
+        "0xe570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: the sender paying its fees",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "output": {
+        "chainId": {
+          "whole": "42431"
+        },
+        "maxPriorityFeePerGas": {
+          "whole": "1"
+        },
+        "maxFeePerGas": {
+          "whole": "20000000000"
+        },
+        "gasLimit": {
+          "whole": "100000"
+        },
+        "accessList": [],
+        "nonceKey": {
+          "whole": "0"
+        },
+        "nonce": {
+          "whole": "0"
+        },
+        "validBefore": null,
+        "validAfter": null,
+        "feeToken": "0x20c0000000000000000000000000000000000000",
+        "feePayerSignature": "none",
+        "token": "0x20c0000000000000000000000000000000000000",
+        "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "amount": {
+          "whole": "1000000"
+        },
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signature": "0xdfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      }
+    },
+    {
+      "name": "decode: a fee payer requested",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "output": {
+        "chainId": {
+          "whole": "42431"
+        },
+        "maxPriorityFeePerGas": {
+          "whole": "1"
+        },
+        "maxFeePerGas": {
+          "whole": "20000000000"
+        },
+        "gasLimit": {
+          "whole": "100000"
+        },
+        "accessList": [],
+        "nonceKey": {
+          "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "nonce": {
+          "whole": "7"
+        },
+        "validBefore": {
+          "whole": "1767225600"
+        },
+        "validAfter": null,
+        "feeToken": null,
+        "feePayerSignature": "requested",
+        "token": "0x20c0000000000000000000000000000000000000",
+        "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "amount": {
+          "whole": "1000000"
+        },
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signature": "0xe570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "decode: signed by its fee payer",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9015582a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900809420c0000000000000000000000000000000000000f84301a0b12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54a05feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fec0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "output": {
+        "chainId": {
+          "whole": "42431"
+        },
+        "maxPriorityFeePerGas": {
+          "whole": "1"
+        },
+        "maxFeePerGas": {
+          "whole": "20000000000"
+        },
+        "gasLimit": {
+          "whole": "100000"
+        },
+        "accessList": [],
+        "nonceKey": {
+          "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "nonce": {
+          "whole": "7"
+        },
+        "validBefore": {
+          "whole": "1767225600"
+        },
+        "validAfter": null,
+        "feeToken": "0x20c0000000000000000000000000000000000000",
+        "feePayerSignature": {
+          "yParity": 1,
+          "r": "0xb12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54",
+          "s": "0x5feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fe"
+        },
+        "token": "0x20c0000000000000000000000000000000000000",
+        "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "amount": {
+          "whole": "1000000"
+        },
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signature": "0xe570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+      }
+    },
+    {
+      "name": "decode: an access list",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f90159821079018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688f85bf85994a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2f842a00000000000000000000000000000000000000000000000000000000000000001a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0588ffffffffffffffff846955b900846955b6a89420c000000000000000000000000000000000000080c0b841acc408467dadf4f26ec903085d70c6ccbe90c0a631ce9dca1df7f382b8a4c5f50cd3dcad33c112e93d4eed7473fa16636bdaca68430d7853f8c1004f4a466e541c"
+        }
+      ],
+      "output": {
+        "chainId": {
+          "whole": "4217"
+        },
+        "maxPriorityFeePerGas": {
+          "whole": "1"
+        },
+        "maxFeePerGas": {
+          "whole": "20000000000"
+        },
+        "gasLimit": {
+          "whole": "100000"
+        },
+        "accessList": [
+          {
+            "address": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+            "storageKeys": [
+              "0x0000000000000000000000000000000000000000000000000000000000000001",
+              "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+            ]
+          }
+        ],
+        "nonceKey": {
+          "whole": "5"
+        },
+        "nonce": {
+          "whole": "18446744073709551615"
+        },
+        "validBefore": {
+          "whole": "1767225600"
+        },
+        "validAfter": {
+          "whole": "1767225000"
+        },
+        "feeToken": "0x20c0000000000000000000000000000000000000",
+        "feePayerSignature": "none",
+        "token": "0x20c0000000000000000000000000000000000000",
+        "to": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+        "amount": {
+          "whole": "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+        },
+        "hash": {
+          "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        },
+        "signature": "0xacc408467dadf4f26ec903085d70c6ccbe90c0a631ce9dca1df7f382b8a4c5f50cd3dcad33c112e93d4eed7473fa16636bdaca68430d7853f8c1004f4a466e541c"
+      }
+    },
+    {
+      "name": "decode: an EIP-1559 type byte",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "02f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: one byte more",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c00"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: one byte short",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: chainId with a leading zero byte",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ee8300a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: thirteen fields",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ec82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a nonce key of 33 bytes",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010e82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a10100000000000000000000000000000000000000000000000000000000000000008080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "out-of-range"
+    },
+    {
+      "name": "decode: two transferWithMemo calls with two memos",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9016b82a5bf018504a817c800830186a0f8fcf87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000dbba0aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78f87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b200000000000000000000000000000000000000000000000000000000000186a0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688c0808080809420c000000000000000000000000000000000000080c0b84122ef8e50cb6e856bef2a490daa05675a40eb5943b081441a77b911d942995b2e22bb271ae552f2e581a089b7dc11832b5e857d45023da0aec04236581449a6531c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: a transfer without a memo",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8cd82a5bf018504a817c800830186a0f85ef85c9420c000000000000000000000000000000000000080b844a9059cbb000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240c0808080809420c000000000000000000000000000000000000080c0b8416d727b422317dd957f769e6bfba20673da1d67047ec71579c1f47194c3f464c42a8aa13537a6bbe3e82cd292a4887562d4ef9511e5ce04dacc5855bf12224a291c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: a contract creation",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f87482a5bf018504a817c800830186a0c6c58080826000c0808080809420c000000000000000000000000000000000000080c0b841f05b8d0f4eab27d1e0e22644a6260a2c47ffad8c48329fee6f9e5d9d83547efd24bdaafbdcfa6bcf2903a2f4a1b03961f5c5300145cbd6290a66d9282648c5581c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: a key authorization",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8f382a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0c5c382a5bf80b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: an entry in the authorization list",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010882a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080dbda82a5bf9470997970c51812dc3a010c7d01b50e0d17dc79c88080b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: a call with value 1",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000001b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "decode: an address word with a high byte set",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59ff0000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: one zero word more in the call",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010d82a5bf018504a817c800830186a0f89ef89c9420c000000000000000000000000000000000000080b88495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd780000000000000000000000000000000000000000000000000000000000000000c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: the call one byte short",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ec82a5bf018504a817c800830186a0f87df87b9420c000000000000000000000000000000000000080b86395777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fdc0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a fee payer requested and a fee token named",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9011182a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900809420c000000000000000000000000000000000000000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a P256 signature",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9012e82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b88201000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400"
+        }
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "decode: a WebAuthn signature",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9017982a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b8cd02494949494949494949494949494949494949494949494949494949494949494905000000007b2274797065223a22776562617574686e2e676574222c226368616c6c656e6765223a2278227d0000000000000000000000000000000000000000000000000000000000000001000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000030000000000000000000000000000000000000000000000000000000000000004"
+        }
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "decode: a Keychain signature",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010282a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b8560470997970c51812dc3a010c7d01b50e0d17dc79c8dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "decode: a Keychain signature of the first version",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010282a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b8560370997970c51812dc3a010c7d01b50e0d17dc79c8dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: a signature of type 0x07",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ee82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b842071111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: no bytes",
+      "function": "decodeSignedAct",
+      "input": [
+        {
+          "bytes": ""
+        }
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "decode: not bytes",
+      "function": "decodeSignedAct",
+      "input": [
+        "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read: H, the signer and the account named; account 0, paying its fees",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "eip155:42431"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "named": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "proved": true
+      }
+    },
+    {
+      "name": "read: H, the signer and the account named; account 0, a fee payer requested",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8fd82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900808000c0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        },
+        "eip155:42431"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "named": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "proved": true
+      }
+    },
+    {
+      "name": "read: H, the signer and the account named; account 0, signed by its fee payer, account 1",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f9015582a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff07846955b900809420c0000000000000000000000000000000000000f84301a0b12ce435ad7f4beb9e40ab258b82251c2613cce6bb6b7418fff4a3bf9b632d54a05feb5275c177e5ff38b8ec98ed214cf8831595c672a175ae1af7dad6ee8812fec0b841e570604ee0589e39f4775ef2ac492f3fdbe9c85491b26d6c8710a88de728ac54533e6641a238b71be3de361937d3b632bdec12e22ce61e63c09b5950bc0e1d171b"
+        },
+        "eip155:42431"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+        "named": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "proved": true
+      }
+    },
+    {
+      "name": "read: H, the signer and the account named; account 1, an access list",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f90159821079018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688f85bf85994a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2f842a00000000000000000000000000000000000000000000000000000000000000001a0ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0588ffffffffffffffff846955b900846955b6a89420c000000000000000000000000000000000000080c0b841acc408467dadf4f26ec903085d70c6ccbe90c0a631ce9dca1df7f382b8a4c5f50cd3dcad33c112e93d4eed7473fa16636bdaca68430d7853f8c1004f4a466e541c"
+        },
+        "eip155:4217"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688"
+        },
+        "signer": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "named": "0xa1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b2",
+        "proved": true
+      }
+    },
+    {
+      "name": "read: one bit of s changed reads as another account",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082f1c"
+        },
+        "eip155:42431"
+      ],
+      "output": {
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        },
+        "signer": "0xbf370c1f2476561b7b8401ac86e848db6c893f38",
+        "named": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+        "proved": true
+      }
+    },
+    {
+      "name": "read: a P256 signature",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f9012e82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b88201000000000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000000000000000000000000000020000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000000000000000000000000000000000000000400"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "read: a Keychain signature",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f9010282a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b8560470997970c51812dc3a010c7d01b50e0d17dc79c8dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "unsupported-signature"
+    },
+    {
+      "name": "read: two calls",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f9016b82a5bf018504a817c800830186a0f8fcf87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000dbba0aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78f87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000a1b2c3d4e5f6a1b2c3d4e5f6a1b2c3d4e5f6a1b200000000000000000000000000000000000000000000000000000000000186a0ed84fa9068bcbcc6a3b281e8755b639a432ecca8fc7fac3081ec01b076b56688c0808080809420c000000000000000000000000000000000000080c0b84122ef8e50cb6e856bef2a490daa05675a40eb5943b081441a77b911d942995b2e22bb271ae552f2e581a089b7dc11832b5e857d45023da0aec04236581449a6531c"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "not-this-act"
+    },
+    {
+      "name": "read: the high-s twin of a signature that reads",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7ca6d778740756119231288d114f285b2dc573ac095fc50b019e26813526b439131b"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "build: an access list that is none",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": null,
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": {
+            "whole": "1000000"
+          }
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "build: an amount that is no whole number",
+      "function": "buildAct",
+      "input": [
+        {
+          "chainId": {
+            "whole": "42431"
+          },
+          "maxPriorityFeePerGas": {
+            "whole": "1"
+          },
+          "maxFeePerGas": {
+            "whole": "20000000000"
+          },
+          "gasLimit": {
+            "whole": "100000"
+          },
+          "accessList": [],
+          "nonceKey": {
+            "whole": "0"
+          },
+          "nonce": {
+            "whole": "0"
+          },
+          "validBefore": null,
+          "validAfter": null,
+          "feeToken": "0x20c0000000000000000000000000000000000000",
+          "feePayerSignature": "none",
+          "token": "0x20c0000000000000000000000000000000000000",
+          "to": "0x742d35cc6634c0532925a3b844bc9e7595f8fe00",
+          "amount": 1.5
+        },
+        {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "read: a v of 0",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e00"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "bad-form"
+    },
+    {
+      "name": "read: a signature that no key can have made",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b84100000000000000000000000000000000000000000000000000000000000000005928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "eip155:42431"
+      ],
+      "refusal": "wrong-signer"
+    },
+    {
+      "name": "read: another network of this rail's",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "eip155:1"
+      ],
+      "refusal": "wrong-network"
+    },
+    {
+      "name": "read: another rail's network",
+      "function": "readSignedAct",
+      "input": [
+        {
+          "bytes": "76f8ed82a5bf018504a817c800830186a0f87ef87c9420c000000000000000000000000000000000000080b86495777d59000000000000000000000000742d35cc6634c0532925a3b844bc9e7595f8fe0000000000000000000000000000000000000000000000000000000000000f4240aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78c0808080809420c000000000000000000000000000000000000080c0b841dfedafd0fdda4a00e27223dfc5dced8bf74676d63cd864ad6af18be838c29b7c5928878bf8a9ee6dced772eeb0d7a4d0f53b30dd4f83953a21abdd57a982082e1c"
+        },
+        "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+      ],
+      "refusal": "wrong-network"
+    }
+  ]
+}
