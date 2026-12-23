@@ -5,9 +5,10 @@ from typing import Final, Literal, TypedDict
 
 from integraledger_lcp_core import canonical_json, encode_base64url, read_hash_hex, write_hash_bytes, write_hash_hex
 
-from integraledger_lcp._shared.ethereum import chain_of, keccak256
-from integraledger_lcp._shared.members import decimal, record, string, uint
-from integraledger_lcp._shared.refusal import refused
+from integraledger_lcp._shared.charge import chain_number, details_of, network_in
+from integraledger_lcp._shared.ethereum import address, keccak256
+from integraledger_lcp._shared.members import array, decimal, record, string, uint
+from integraledger_lcp._shared.refusal import refused, shown
 from integraledger_lcp.protocols.mpp import Request
 from integraledger_lcp.rails.evm import Domain, decode_signed_act, encode_signed_act, hash_in_place
 
@@ -90,9 +91,11 @@ def challenge_for(h: bytes, role: Role, network: str, token: str) -> ChallengeNa
     """The id and the realm of a challenge, made from H, from what the act is for, and from the network and the token
     that it stands on. Whoever holds the ATR and sees the act on its ledger makes the nonce again with nothing else in
     hand: the network and the token are the act's own, and the rest is published here."""
-    chain = chain_of(network, "not-this-pairing")
+    chain = chain_number(network)
+    if not isinstance(role, str) or role not in POSITIONS:
+        raise refused("wrong-type", f"an act is for {' or '.join(POSITIONS)}, and not for {shown(role)}")
     return {
-        "id": f"{encode_base64url(write_hash_bytes(h))}.{POSITIONS[role]}.{chain}.{token.lower()}",
+        "id": f"{encode_base64url(write_hash_bytes(h))}.{POSITIONS[role]}.{chain}.{address(token, 'the token')}",
         "realm": f"{_REALM_PREFIX}{write_hash_hex(h)}",
     }
 
@@ -106,36 +109,40 @@ def nonce_for(h: bytes, role: Role, network: str, token: str) -> bytes:
 def hash_in_realm(realm: str) -> bytes:
     """H, from a challenge's realm."""
     if not string(realm, "the realm").startswith(_REALM_PREFIX):
-        raise refused("not-this-pairing", f"the realm is not {_REALM_PREFIX} and an H: {realm}")
+        raise refused("not-this-pairing", f"the realm is not {_REALM_PREFIX} and an H: {shown(realm)}")
     return read_hash_hex(realm.removeprefix(_REALM_PREFIX))
 
 
 def request_for(terms: ChargeTerms) -> Request:
     """The request of a charge. H is not in it: it is in the challenge's id and realm (`challenge_for`)."""
-    return {
-        "amount": terms["amount"],
-        "currency": terms["currency"],
-        "recipient": terms["recipient"],
+    members = record(terms, "terms")
+    request = {
+        "amount": members.get("amount"),
+        "currency": members.get("currency"),
+        "recipient": members.get("recipient"),
         "methodDetails": {
-            "chainId": chain_of(terms["network"], "not-this-pairing"),
-            "decimals": terms["decimals"],
+            "chainId": chain_number(members.get("network")),
+            "decimals": members.get("decimals"),
             "credentialTypes": [PAYLOAD_TYPE],
-            "authorization": {"name": terms["name"], "version": terms["version"]},
+            "authorization": {"name": members.get("name"), "version": members.get("version")},
         },
     }
+    terms_of(request)
+    return request
 
 
 def terms_of(request: Request) -> ChargeTerms:
     """What a charge's request asks for."""
-    members = record(request, "the request")
-    details = record(members.get("methodDetails"), "request.methodDetails")
+    details = details_of(request)
+    types = array(details.get("credentialTypes", [PAYLOAD_TYPE]), "request.methodDetails.credentialTypes")
+    if PAYLOAD_TYPE not in types:
+        raise refused("not-this-pairing", f"request.methodDetails.credentialTypes has no {PAYLOAD_TYPE}")
     token = record(details.get("authorization"), "request.methodDetails.authorization")
-    network = f"eip155:{uint(details.get('chainId'), 53, 'request.methodDetails.chainId')}"
-    chain_of(network, "not-this-pairing")
+    network = network_in(details)
     return {
-        "amount": string(members.get("amount"), "request.amount"),
-        "currency": string(members.get("currency"), "request.currency"),
-        "recipient": string(members.get("recipient"), "request.recipient"),
+        "amount": string(request.get("amount"), "request.amount"),
+        "currency": string(request.get("currency"), "request.currency"),
+        "recipient": string(request.get("recipient"), "request.recipient"),
         "network": network,
         "decimals": uint(details.get("decimals"), 8, "request.methodDetails.decimals"),
         "name": string(token.get("name"), "request.methodDetails.authorization.name"),
@@ -149,7 +156,7 @@ def domain_of(request: Request) -> Domain:
     return {
         "name": terms["name"],
         "version": terms["version"],
-        "chainId": chain_of(terms["network"], "not-this-pairing"),
+        "chainId": chain_number(terms["network"]),
         "verifyingContract": terms["currency"].lower(),
     }
 
@@ -172,10 +179,11 @@ def payload_from_signed_act(signed_act: bytes, request: Request) -> ChargePayloa
 
 
 def signed_act_from_payload(payload: object, request: Request) -> bytes:
-    """A signed act's bytes, from a credential's `payload` and the request it answers."""
+    """A signed act's bytes, from a credential's `payload` and the request it answers. A seller gives the request that
+    it sent, and never the one that the credential repeats: the network and the token's domain are taken from it."""
     carried = record(payload, "payload")
     if carried.get("type") != PAYLOAD_TYPE:
-        raise refused("not-this-pairing", f"payload.type is {carried.get('type')!r}, not {PAYLOAD_TYPE}")
+        raise refused("not-this-pairing", f"payload.type is {shown(carried.get('type'))}, not {PAYLOAD_TYPE}")
     return encode_signed_act(
         {
             "domain": domain_of(request),

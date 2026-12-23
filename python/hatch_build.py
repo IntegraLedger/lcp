@@ -15,7 +15,7 @@ KINDS = ("rails", "protocols", "pairings")
 SHARED = "_shared"
 
 # What any part of the package may import from outside it.
-COMMON = {"copy", "re", "typing", "integraledger_lcp_core"}
+COMMON = {"collections", "copy", "re", "typing", "integraledger_lcp_core"}
 
 # What one part of the package takes from a library: pure functions, each looked at before it is listed.
 TAKES = {

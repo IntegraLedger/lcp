@@ -1,6 +1,7 @@
 """x402, version 2 (coinbase/x402): where H and the link to the ATR ride in a PaymentRequired and a PaymentPayload."""
 
 import copy
+from collections.abc import Mapping
 from typing import Any, Literal, NotRequired, TypedDict, cast
 
 from integraledger_lcp_core import (
@@ -17,7 +18,7 @@ from integraledger_lcp_core import (
 
 from integraledger_lcp._shared.legal_context import ReadLegalContext, json_text
 from integraledger_lcp._shared.members import record, string
-from integraledger_lcp._shared.refusal import refused
+from integraledger_lcp._shared.refusal import refused, shown
 
 __all__ = [
     "HEADERS",
@@ -100,13 +101,13 @@ class PaymentPayload(TypedDict):
     x402Version: Literal[2]
     resource: NotRequired[ResourceInfo]
     accepted: PaymentRequirements
-    payload: dict[str, Any]
+    payload: Mapping[str, Any]
     extensions: NotRequired[dict[str, Extension]]
 
 
 def _version(message: dict[str, Any], path: str) -> None:
     if message.get("x402Version") != X402_VERSION:
-        raise refused("wrong-version", f"{path}.x402Version is {message.get('x402Version')!r}, not {X402_VERSION}")
+        raise refused("wrong-version", f"{path}.x402Version is {shown(message.get('x402Version'))}, not {X402_VERSION}")
 
 
 def _requirements(value: object, path: str) -> None:
@@ -122,9 +123,10 @@ def _requirements(value: object, path: str) -> None:
 
 def _extensions(message: dict[str, Any], path: str) -> None:
     for key, entry in record(message.get("extensions", {}), f"{path}.extensions").items():
-        extension = record(entry, f"{path}.extensions.{key}")
-        record(extension.get("info"), f"{path}.extensions.{key}.info")
-        record(extension.get("schema"), f"{path}.extensions.{key}.schema")
+        at = f"{path}.extensions[{shown(key)}]"
+        extension = record(entry, at)
+        record(extension.get("info"), f"{at}.info")
+        record(extension.get("schema"), f"{at}.schema")
 
 
 def _resource(value: object, path: str) -> None:

@@ -18,7 +18,7 @@ from integraledger_lcp._shared.ethereum import (
     signer_of,
     word,
 )
-from integraledger_lcp._shared.members import record, uint
+from integraledger_lcp._shared.members import array, record, uint
 from integraledger_lcp._shared.refusal import refused
 
 __all__ = [
@@ -133,19 +133,13 @@ def _bound(value: object, path: str) -> int | None:
     return time
 
 
-def _list(value: object, path: str) -> list[Any]:
-    if not isinstance(value, list):
-        raise refused("wrong-type", f"{path} is not a list")
-    return value
-
-
 def _access_list(value: object) -> list[AccessListEntry]:
     entries: list[AccessListEntry] = []
-    for i, entry in enumerate(_list(value, "accessList")):
+    for i, entry in enumerate(array(value, "accessList")):
         path = f"accessList[{i}]"
         members = record(entry, path)
         account = address(members.get("address"), f"{path}.address")
-        keys = _list(members.get("storageKeys"), f"{path}.storageKeys")
+        keys = array(members.get("storageKeys"), f"{path}.storageKeys")
         slots = [hex_in(key, f"{path}.storageKeys[{k}]", 32) for k, key in enumerate(keys)]
         entries.append({"address": account, "storageKeys": slots})
     return entries
@@ -333,7 +327,7 @@ _FIELDS = 14
 
 
 def decode_signed_act(data: bytes) -> SignedAct:
-    """All that a signed act's bytes say. No signature is checked. A transaction that is anything but one
+    """What a signed act's bytes say of the payment. No signature is checked. A transaction that is anything but one
     transferWithMemo call is refused: one with several calls, with another, with a key authorization or an authorization
     list."""
     given = act_bytes(data)

@@ -6,7 +6,8 @@ rename modules and their names and change a function's arguments or answers; a p
 
 ## [Unreleased]
 
-Every rail has one shape, and every pairing another. What 0.10.0 had is there under these names:
+This is a breaking release. Every rail now has the same names, Tempo and MPP are new, and code written for 0.10.0 needs
+the changes listed here. What 0.10.0 had is there under these names:
 
 | 0.10.0 | Now |
 |---|---|
@@ -26,11 +27,14 @@ Every rail has one shape, and every pairing another. What 0.10.0 had is there un
   signed. Whoever took an answer for proof must look at `proved`.
 - **The bytes of a signed act on EVM are others**: the signature stands in them whole, whatever its length, and not as
   `v`, `r` and `s`. Bytes that 0.10.0 wrote are refused. An act in an x402 payload is what it was.
-- `encode_signed_act` on EVM writes a key's `v` of 0 or 1 as 27 or 28.
+- A key's signature on EVM whose `v` is written as 0 or 1 is written with 27 or 28, as tokens take it.
 - An act for another network than the one asked about is refused.
-- The words `high-s` and `unrecoverable` are gone, and `not-this-act`, `unsupported-signature` and `wrong-network` are
-  new.
-- `eip155:0` is the name of no network.
+- The words `high-s` and `unrecoverable` are gone. `no-hash`, `not-this-act`, `unsupported-signature` and
+  `wrong-network` are new.
+- The chain's number of an `eip155` name is not 0 and has 32 digits at the most. A number written as text in a payload
+  has 78 at the most.
+- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it.
+- The page says what a seller must see to beside what the package reads, and what to ask each ledger.
 - The vectors stand in a folder for each kind, `integraledger_lcp/vectors/rails/evm.json`, and in one form, which the
   README describes.
 

@@ -1,7 +1,7 @@
 # integraledger-lcp
 
-Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the
-[Legal Context Protocol](https://github.com/IntegraLedger/lcp).
+Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the [Legal Context
+Protocol](https://github.com/IntegraLedger/lcp).
 
 A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
 buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says
@@ -12,10 +12,10 @@ follow: it builds what the buyer signs, it writes the signed act, and it reads H
 pip install integraledger-lcp
 ```
 
-Python 3.12 or later. The import name is `integraledger_lcp`. The ATR and H themselves are
-[`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core)'s. The TypeScript package,
-[`@integraledger/lcp`](https://github.com/IntegraLedger/lcp/tree/main/typescript), covers more ledgers. What both cover
-they do alike: both pass the same vectors.
+With it come [`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core), which makes the ATR and H
+themselves, and `eth-account`, whose accounts sign. Python 3.12 or later. The import name is `integraledger_lcp`.
+[`@integraledger/lcp`](https://github.com/IntegraLedger/lcp/tree/main/typescript), the TypeScript package, covers more
+ledgers. What both cover they do alike, by the same vectors.
 
 ## Every ledger, the same way
 
@@ -27,17 +27,46 @@ all.
 | `H_PLACE` | Where H goes |
 | `hash_in_place(h)` | H as it is written there, to give to the ledger's own library if you build payments with that |
 | `build_act(terms, h)` | `{"act", "toSign"}`: a payment that carries H, and what the buyer's key or wallet is given to sign |
-| `encode_signed_act(act, signature)` | The signed payment's bytes |
-| `decode_signed_act(data)` | All that those bytes say. No signature is checked |
-| `read_signed_act(data, network)` | `{"hash", "signer", "named", "proved"}`: H, the account that signed, the account paid, and whether the bytes alone prove the signature |
-| `is_network(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name is one of this ledger's networks |
+| `encode_signed_act(act, signature)` | The signed payment's bytes. The signature is text: `0x` and hex digits |
+| `decode_signed_act(data)` | What those bytes say of the payment. No signature is checked |
+| `read_signed_act(data, network)` | `{"hash", "signer", "named", "proved"}`: H, the account that the act names as its signer, the account paid, and whether the bytes alone prove that this signer's own key signed |
+| `is_network(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name can be one of this ledger's networks |
 
-| Module | Where H goes | `proved` |
-|---|---|---|
-| `rails.evm` | The nonce of an EIP-3009 `TransferWithAuthorization` | Where the account's own key signed. Else the account can be a contract, which its ledger must be asked about (ERC-1271) |
-| `rails.tempo` | The memo of a TIP-20 `transferWithMemo` | Always. Signatures of other kinds than secp256k1 are refused |
+| Module | Where H goes | What the key signs: `toSign` | With an account of `eth-account` |
+|---|---|---|---|
+| `rails.evm` | The nonce of an EIP-3009 `TransferWithAuthorization` | EIP-712 typed data | `sign_typed_data(full_message=…)` |
+| `rails.tempo` | The memo of a TIP-20 `transferWithMemo` | 32 bytes, as they stand | `unsafe_sign_hash(…)` |
 
-An act shows for which network it was signed, and is refused for another.
+What an act can say differs between the ledgers, and so do its `terms`: the type `Terms` of each module names them, with
+a word on each. A member by a name that the ledger's terms have not is passed over. Addresses come back in lower case.
+
+## The seller's side: reading is not judging
+
+`read_signed_act` knows nothing of your sale, and this package asks no ledger. An act that carries another H, or pays
+someone else, or pays a hundredth of the price, reads as well as the right one. Before you give anything for an act, see
+that:
+
+1. **`hash` is your H, and no other sale has had it.** An ATR is made for one sale. On MPP's `evm`, `hash` is
+   `nonce_for(h, …)`, which stands for H there.
+2. **`named` is the account you are to be paid at,** in lower case.
+3. **The asset, the amount and the time are what you asked for.** `decode_signed_act` gives them.
+4. **The fee is one that you would pay,** where your side pays it. On `rails.tempo` the act says how high it may be, and
+   the buyer has written that: `gasLimit` times `maxFeePerGas`.
+5. **The signature is the payer's.** `proved: False` says that nobody is shown to have signed: a forgery reads the same
+   as a good signature that only the ledger can judge. Ask the ledger, or refuse:
+
+   | Module | `proved` | What to ask the ledger |
+   |---|---|---|
+   | `rails.evm` | False for all but the signature of the account's own key, in the one form that tokens take | Whether the account is a contract that takes the signature: `isValidSignature` of `signer` answers `0x1626ba7e` to the EIP-712 hash of `build_act(act, act["hash"])["toSign"]` and to `act["signature"]`, where `act` is what `decode_signed_act` gives. An account with no code answers nothing: refuse |
+   | `rails.tempo` | Always true. The act names no account but by its signature: any other signature is some other account's | Nothing more. Where you expect one buyer, compare `signer` |
+
+   An account can have barred its own key since, on ledgers that let it: that too is the ledger's to say.
+6. **The ledger took it, on your network, and paid you.** Its own record says what moved. Reading an act shows what was
+   agreed, and not that anyone was paid.
+
+An act shows for which network it was signed, and is refused for another. An act of `rails.evm` in x402 or MPP stands
+beside no network: give `signed_act_from_payload` what you offered yourself, and never what a stranger's message repeats
+of it. A signature for another chain then gives `proved: False`.
 
 ## Protocols, and a protocol on a ledger
 
@@ -48,27 +77,52 @@ protocol's payment.
 | | `pairings.x402_exact_evm` | `pairings.mpp_charge_evm`, `pairings.mpp_charge_tempo` |
 |---|---|---|
 | Names | `SCHEME` | `METHOD`, `INTENT` |
-| The seller's side | `extra_for(…)`: what `extra` must hold | `request_for(terms, …)` |
+| The seller's side | `extra_for(…)`: what `extra` must hold | `request_for(terms, h)`; on `evm`, `request_for(terms)` |
 | Reading that | `network_of(accepted)` | `terms_of(request)` |
 | The act into a payment | `payload_from_signed_act(data, …)` | `payload_from_signed_act(data, …)` |
 | And out of it | `signed_act_from_payload(payload, …)` | `signed_act_from_payload(payload, …)` |
 
-A client of MPP's method `evm` makes the act's nonce by itself, from the challenge's id and realm. `challenge_for(h, …)`
-makes those two from H, and the act's `hash` is then `nonce_for(h, …)`, which stands for H.
+**From the header, and back into it.** For x402, `encode_payment_required_header` and `decode_payment_signature_header`
+are the seller's, and their two counterparts the buyer's. For MPP a challenge holds `encode_request(request_for(…))`;
+`place_legal_context` puts H and the link into it, `encode_challenge_header` writes it, and `decode_credential_header`
+reads what comes back.
+
+**A buyer's client must know of H.** An ordinary client copies H from the seller's message into what it signs on
+`tempo`, by MPP. Such a client signs what the message tells it to, and does not know what H is: before it pays, see that
+`terms_of(request)["hash"]` is the H that you agreed to.
+
+MPP's `evm` method has no place for H in its request, and its client makes the nonce of the challenge's id and realm: so
+those two are made from H (`challenge_for`), and the nonce stands for it. Whoever builds that payment here gives
+`build_act` the 32 bytes of `nonce_for(h, "charge", network, token)` in the place of H.
+
+For x402 the buyer builds its payment with this package, or puts `hash_in_place(h)` in its place with another library.
 
 ## An example: a buyer pays by x402 on Base, and the seller reads it
 
 ```python
 from eth_account import Account
 from integraledger_lcp.pairings.x402_exact_evm import domain_of, payload_from_signed_act, signed_act_from_payload
-from integraledger_lcp.protocols.x402 import place_legal_context
-from integraledger_lcp.rails.evm import build_act, encode_signed_act, read_signed_act
-from integraledger_lcp_core import hash_atr
+from integraledger_lcp.protocols.x402 import (
+    PaymentRequirements,
+    decode_payment_required_header,
+    decode_payment_signature_header,
+    encode_payment_required_header,
+    encode_payment_signature_header,
+    place_legal_context,
+)
+from integraledger_lcp.rails.evm import build_act, decode_signed_act, encode_signed_act, read_signed_act
+from integraledger_lcp_core import assemble_atr, hash_atr, hashes_equal
 
-# The seller offers an agreement.
-atr = b"The seller's report on tides, for 0.01 USDC. No refunds."
+now = 1893456000  # Each side takes the time from its own clock.
+
+# The seller offers an agreement. Its id is of this one sale, so that no other sale has the same H.
+atr = assemble_atr(
+    id="3f2a6c1e-8b4d-4e7a-9c0f-1d2e3f4a5b6c",
+    issued="2030-01-01T00:00:00Z",
+    content=b"The seller's report on tides, for 0.01 USDC. No refunds.",
+)
 h = hash_atr(atr)
-accepted = {
+asked: PaymentRequirements = {
     "scheme": "exact",
     "network": "eip155:84532",
     "amount": "10000",
@@ -77,63 +131,103 @@ accepted = {
     "maxTimeoutSeconds": 60,
     "extra": {"name": "USDC", "version": "2"},
 }
-resource = {"url": "https://seller.example/report"}
-offer = place_legal_context(
-    {"x402Version": 2, "resource": resource, "accepts": [accepted]},
-    h,
-    "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
+link = "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g"
+offer = encode_payment_required_header(
+    place_legal_context(
+        {"x402Version": 2, "resource": {"url": "https://seller.example/report"}, "accepts": [asked]}, h, link
+    )
 )
 
 # The buyer has fetched the ATR, checked that its hash is the offer's, and agrees: it signs a payment that carries H.
 buyer = Account.from_key("0xac0974bec39a17e36ba4a6b4d238ff944bacb478cbed5efcae784d7bf4f2ff80")
-[required] = offer["accepts"]
+required = decode_payment_required_header(offer)
+[accepted] = required["accepts"]
 built = build_act(
     {
-        "domain": domain_of(required),
+        "domain": domain_of(accepted),
         "from": buyer.address,
-        "to": required["payTo"],
-        "value": int(required["amount"]),
+        "to": accepted["payTo"],
+        "value": int(accepted["amount"]),
         "validAfter": 0,
-        "validBefore": 1893456000,
+        "validBefore": now + int(accepted["maxTimeoutSeconds"]),
     },
     h,
 )
 signature = buyer.sign_typed_data(full_message=built["toSign"]).signature
 signed = encode_signed_act(built["act"], signature.to_0x_hex())
-payload = payload_from_signed_act(signed, required)
+payment = encode_payment_signature_header(
+    {
+        "x402Version": 2,
+        "accepted": accepted,
+        "payload": payload_from_signed_act(signed, accepted),
+        "extensions": required.get("extensions", {}),
+    }
+)
 
-# The seller reads back who agreed to what.
-read = read_signed_act(signed_act_from_payload(payload, required), required["network"])
-print(read["hash"] == h, read["signer"], read["named"], read["proved"])
+# The seller reads who agreed to what, and holds each point to what it asked for itself.
+payload = decode_payment_signature_header(payment)["payload"]
+data = signed_act_from_payload(payload, asked)
+read = read_signed_act(data, asked["network"])
+act = decode_signed_act(data)
+as_asked = (
+    hashes_equal(read["hash"], h)
+    and read["named"] == asked["payTo"].lower()
+    and act["value"] == int(asked["amount"])
+    and act["validAfter"] < now < act["validBefore"]
+)
+print(as_asked, read["proved"], read["signer"])
 ```
 
 ```text
-True 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266 0x70997970c51812dc3a010c7d01b50e0d17dc79c8 True
+True True 0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266
 ```
 
-## What it does not say
+What is left is not the package's: that no other sale has had this H, and that the ledger takes the act and pays you.
 
-- **Reading H shows what was agreed, and not that anyone was paid.** Whether an act pays enough, whether its ledger
-  would take it and whether it has landed are for whoever sells to find out. Nothing here reads a ledger, calls a
-  service, reads a clock or holds a key: the same input always gives the same output.
+## What it does not do
+
+- **Nothing here reads a ledger, calls a service, reads a clock or holds a key.** The same input always gives the same
+  output.
+- **It does not look for what a ledger would refuse.** An act that ends before it begins, or spends what is not there,
+  may read as well as another.
+- **It leaves the length to you.** What strangers send is read in time that grows with its length: some milliseconds for
+  a signature, and about one more for each thousand characters. Bound the header first: honest ones have some 2,000.
 - **One H is one sale.** Not every ledger refuses a second payment with the same H. Whoever sells counts each H once.
-- **The link to an ATR may point to any https host.** Its hash vouches for it, and not the host: fetch it, hash it, and
-  compare.
+- **The link to an ATR is carried as it is given.** It may point to any https host, for its hash vouches for it and not
+  the host: whoever follows it fetches the ATR, hashes it, and compares.
 
 ## Refusals
 
-A function refuses what it is given by an exception whose `code` is one fixed word, such as `bad-form`, `not-this-act`
-or `wrong-signer`. Its message explains it and is not fixed. All of the words are in
-[`_shared/refusal.py`](./src/integraledger_lcp/_shared/refusal.py); a refusal that `integraledger-lcp-core` raises
-carries that package's own.
+A function refuses what it is given by an exception whose `code` is one fixed word. Its message explains it and is not
+fixed.
+
+| The word | What is wrong |
+|---|---|
+| `wrong-type` | A value is of another type than is asked for, or is not there |
+| `bad-form` | Text or bytes are not in their one written form |
+| `out-of-range` | A whole number is outside what its field holds |
+| `not-this-act` | The bytes are something other than one payment, or do more |
+| `no-hash` | What stands in H's place is no H, or nothing stands there |
+| `wrong-signer` | The signature is not that of the key or the account that the act names for it |
+| `unsupported-signature` | The signature is of a kind whose account is not read here |
+| `wrong-network` | The network is none of this ledger's, or the act shows that it is for another |
+| `not-this-pairing` | The message is of another scheme, method or network than the pairing joins |
+| `wrong-version` | The message is of another version of its protocol |
+| `already-placed` | H, or the link, already stands where it is to be placed |
+| `disagree` | Two values that must be the same are not |
+| `not-json` | Bytes that are to be JSON are not UTF-8 |
+| `duplicate-member` | A parameter is named twice |
+
+A refusal that `integraledger-lcp-core` raises carries that package's own word, such as `wrong-length` for an H that is
+not 32 bytes.
 
 ## Vectors
 
-[`vectors/`](../vectors) has one file for each module: cases for every function and every refusal, with acts that landed
-on public ledgers among them. They are independent of any language. A case is `{ name, function, input, output }`, or
-`refusal` in the place of `output`; bytes are written `{ "bytes": "<hex>" }` and whole numbers past what JSON holds
-`{ "whole": "<decimal>" }`. The wheel holds a copy, `integraledger_lcp/vectors/`, with the files of the ledgers that
-only the TypeScript package covers.
+The wheel holds `integraledger_lcp/vectors/`, with one file for each module, and for those of the ledgers that only the
+TypeScript package covers: cases for every function and every refusal, with acts that landed on public ledgers among
+them. They are independent of any language. A case is `{ name, function, input, output }`, or `refusal` in the place of
+`output`; bytes are written `{ "bytes": "<hex>" }` and whole numbers past what JSON holds `{ "whole": "<decimal>" }`.
+Whoever writes this in another language can start there.
 
 ## License
 

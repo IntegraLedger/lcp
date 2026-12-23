@@ -6,7 +6,7 @@ from integraledger_lcp_core import read_hash_hex
 
 from integraledger_lcp._shared.ethereum import chain_of
 from integraledger_lcp._shared.members import decimal, record, string
-from integraledger_lcp._shared.refusal import refused
+from integraledger_lcp._shared.refusal import refused, shown
 from integraledger_lcp.protocols.x402 import PaymentRequirements
 from integraledger_lcp.rails.evm import Domain, decode_signed_act, encode_signed_act, hash_in_place
 
@@ -52,13 +52,13 @@ def network_of(accepted: PaymentRequirements) -> str:
     refused."""
     members = record(accepted, "accepted")
     if members.get("scheme") != SCHEME:
-        raise refused("not-this-pairing", f"accepted.scheme is {members.get('scheme')!r}, not {SCHEME}")
+        raise refused("not-this-pairing", f"accepted.scheme is {shown(members.get('scheme'))}, not {SCHEME}")
     network = string(members.get("network"), "accepted.network")
     chain_of(network, "not-this-pairing")
     method = record(members.get("extra", {}), "accepted.extra").get("assetTransferMethod", ASSET_TRANSFER_METHOD)
     if method != ASSET_TRANSFER_METHOD:
         raise refused(
-            "not-this-pairing", f"accepted.extra.assetTransferMethod is {method!r}, not {ASSET_TRANSFER_METHOD}"
+            "not-this-pairing", f"accepted.extra.assetTransferMethod is {shown(method)}, not {ASSET_TRANSFER_METHOD}"
         )
     return network
 
@@ -95,7 +95,8 @@ def payload_from_signed_act(signed_act: bytes, accepted: PaymentRequirements) ->
 
 
 def signed_act_from_payload(payload: object, accepted: PaymentRequirements) -> bytes:
-    """A signed act's bytes, from `PaymentPayload.payload` and the requirements that the buyer accepted."""
+    """A signed act's bytes, from `PaymentPayload.payload` and the requirements that it answers. A seller gives those it
+    offered, and never those that the message repeats: the network and the token's domain are taken from them."""
     carried = record(payload, "payload")
     authorization = record(carried.get("authorization"), "payload.authorization")
     return encode_signed_act(

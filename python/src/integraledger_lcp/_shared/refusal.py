@@ -9,6 +9,8 @@ Refusal = Literal[
     "out-of-range",
     # The bytes are something other than one payment of the rail's.
     "not-this-act",
+    # What stands in H's place is not H, or nothing stands there.
+    "no-hash",
     # The signature is not that of the key or the account that the act names for it.
     "wrong-signer",
     # The signature is of a kind whose account the unit does not read.
@@ -36,3 +38,11 @@ def refused(code: Refusal, message: str) -> ValueError:
     error = ValueError(message)
     error.code = code  # type: ignore[attr-defined]
     return error
+
+
+def shown(value: object) -> str:
+    """A value as a refusal's message shows it: a plain one as it is, and of any other only its type. What a stranger
+    sent is never asked to write itself: it can fail at that, and Python fails to write a number of some thousand
+    digits."""
+    plain = value is None or isinstance(value, str | float) or (isinstance(value, int) and value.bit_length() <= 256)
+    return repr(value) if plain else f"of the type {type(value).__name__}"

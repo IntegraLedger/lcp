@@ -60,8 +60,9 @@ class Domain(TypedDict):
 Terms = TypedDict(
     "Terms", {"domain": Domain, "from": str, "to": str, "value": int, "validAfter": int, "validBefore": int}
 )
-"""What an act says beside H. `value` is in the token's smallest unit. It can land between the two times, in seconds
-since 1970: after the one, and before the other."""
+"""What an act says beside H. An address is taken with its letters in either case, and given in lower case. `value` is
+in the token's smallest unit. The act can land between the two times, in seconds since 1970: after the one, and before
+the other."""
 
 
 class Act(Terms):
@@ -212,8 +213,8 @@ def encode_signed_act(act: Act, signature: str) -> bytes:
 
 
 def decode_signed_act(data: bytes) -> SignedAct:
-    """All that a signed act's bytes say, in the byte form that `encode_signed_act` describes. No signature is checked.
-    Bytes that are not exactly the encoding of the act they hold are refused."""
+    """What a signed act's bytes say of the payment, in the byte form that `encode_signed_act` describes. No signature
+    is checked. Bytes that are not exactly the encoding of the act they hold are refused."""
     given = act_bytes(data)
     # The bytes are read without looking at their form: what was read is written again, and must give the same bytes.
     values = [int.from_bytes(given[at : at + 32], "big") for at in range(0, _WORDS * 32, 32)]

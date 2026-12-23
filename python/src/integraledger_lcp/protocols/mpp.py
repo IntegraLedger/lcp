@@ -2,6 +2,7 @@
 credential."""
 
 import re
+from collections.abc import Mapping
 from typing import Any, Literal, NotRequired, TypedDict, cast
 
 from integraledger_lcp_core import (
@@ -15,7 +16,7 @@ from integraledger_lcp_core import (
 
 from integraledger_lcp._shared.legal_context import ReadLegalContext, json_text
 from integraledger_lcp._shared.members import record, string
-from integraledger_lcp._shared.refusal import refused
+from integraledger_lcp._shared.refusal import refused, shown
 
 __all__ = [
     "HEADERS",
@@ -78,7 +79,7 @@ class Credential(TypedDict):
     one."""
 
     challenge: Challenge
-    payload: dict[str, Any]
+    payload: Mapping[str, Any]
     source: NotRequired[str]
 
 
@@ -96,11 +97,11 @@ def _date_time(value: str, path: str) -> None:
     """An RFC 3339 date-time, with a day that its month has."""
     parts = _DATE_TIME.fullmatch(value)
     if parts is None:
-        raise refused("bad-form", f"{path} is not an RFC 3339 date-time: {value}")
+        raise refused("bad-form", f"{path} is not an RFC 3339 date-time: {shown(value)}")
     year, month, day = int(parts[1]), int(parts[2]), int(parts[3])
     leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
     if day > [31, 29 if leap else 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]:
-        raise refused("bad-form", f"{path} names a day its month does not have: {value}")
+        raise refused("bad-form", f"{path} names a day its month does not have: {shown(value)}")
 
 
 def _encode_canonical(value: object) -> str:
@@ -119,7 +120,7 @@ def _decode_canonical(value: object, path: str) -> object:
 def _string_map(value: object, path: str) -> dict[str, str]:
     members = record(value, path)
     for key, member in members.items():
-        string(member, f"{path}.{key}")
+        string(member, f"{path}[{shown(key)}]")
     return members
 
 
@@ -132,16 +133,16 @@ def _challenge(value: object, path: str) -> Challenge:
     if checked["id"] == "":
         raise refused("bad-form", f"{path}.id is empty")
     if re.fullmatch(r"[a-z]+", checked["method"]) is None:
-        raise refused("bad-form", f"{path}.method is not lowercase ASCII letters: {checked['method']}")
+        raise refused("bad-form", f"{path}.method is not lowercase ASCII letters: {shown(checked['method'])}")
     if re.fullmatch(r"[A-Za-z0-9-]+", checked["intent"]) is None:
-        raise refused("bad-form", f"{path}.intent is not ASCII letters, digits and hyphens: {checked['intent']}")
+        raise refused("bad-form", f"{path}.intent is not ASCII letters, digits and hyphens: {shown(checked['intent'])}")
     record(_decode_canonical(checked["request"], f"{path}.request"), f"{path}.request")
     if "opaque" in checked:
         _string_map(_decode_canonical(checked["opaque"], f"{path}.opaque"), f"{path}.opaque")
     if "expires" in checked:
         _date_time(checked["expires"], f"{path}.expires")
     if checked.get("header", _ALTERNATE) != _ALTERNATE:
-        raise refused("bad-form", f"{path}.header is not {_ALTERNATE}: {checked['header']}")
+        raise refused("bad-form", f"{path}.header is not {_ALTERNATE}: {shown(checked['header'])}")
     return cast(Challenge, checked)
 
 
@@ -226,7 +227,7 @@ def encode_challenge_header(message: Challenge) -> str:
     checked: dict[str, Any] = {**_challenge(message, "Challenge")}
     for name in checked:
         if name not in _PARAMETERS:
-            raise refused("bad-form", f"Challenge.{name} is not a parameter of a Payment challenge")
+            raise refused("bad-form", f"{shown(name)} is not a parameter of a Payment challenge")
     written = []
     for name in _PARAMETERS:
         if name in checked:

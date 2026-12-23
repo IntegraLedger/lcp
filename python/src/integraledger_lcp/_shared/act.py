@@ -9,7 +9,7 @@ class ReadSignedAct(TypedDict):
     hash: bytes
     """H, the hash of the ATR that the act agrees to."""
     signer: str
-    """The account that signed, as the act names it."""
+    """The account that the act names as its signer."""
     named: str
     """The account the act pays."""
     proved: bool
@@ -26,7 +26,7 @@ class BuiltAct[Act, ToSign](TypedDict):
 
 
 def act_bytes(value: object) -> bytes:
-    """The bytes a signed act is read from."""
+    """The bytes an act is read from. Only `bytes` are taken: nobody can write over them while they are read."""
     if not isinstance(value, bytes):
-        raise refused("wrong-type", "a signed act is read from bytes")
+        raise refused("wrong-type", "an act is read from bytes")
     return value

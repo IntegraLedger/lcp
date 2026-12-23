@@ -8,7 +8,7 @@ from eth_keys.datatypes import Signature
 from eth_keys.exceptions import BadSignature
 
 from integraledger_lcp._shared.members import string
-from integraledger_lcp._shared.refusal import Refusal, refused
+from integraledger_lcp._shared.refusal import Refusal, refused, shown
 
 
 def keccak256(data: bytes) -> bytes:
@@ -31,10 +31,10 @@ def word(value: int) -> bytes:
 
 def hex_in(value: object, path: str, length: int | None = None) -> str:
     """Whole bytes as 0x-prefixed hex digits, given in lower case: so many of them, or one at the least."""
-    text = string(value, path).lower()
-    if re.fullmatch(r"0x([0-9a-f]{2})+", text) is None or (length is not None and len(text) != 2 + 2 * length):
+    text = string(value, path)
+    if re.fullmatch(r"0x([0-9a-fA-F]{2})+", text) is None or (length is not None and len(text) != 2 + 2 * length):
         raise refused("bad-form", f"{path} is not {length or 'whole'} bytes of 0x-prefixed hex")
-    return text
+    return text.lower()
 
 
 def address(value: object, path: str) -> str:
@@ -42,14 +42,14 @@ def address(value: object, path: str) -> str:
     return hex_in(value, path, 20)
 
 
-def chain_in(network: str) -> int | None:
+def chain_in(network: object) -> int | None:
     """The network's number in its CAIP-2 name, which has 32 digits at the most."""
-    found = re.fullmatch(r"eip155:([1-9][0-9]{0,31})", network)
+    found = re.fullmatch(r"eip155:([1-9][0-9]{0,31})", network) if isinstance(network, str) else None
     return None if found is None else int(found[1])
 
 
 def is_network(name: str) -> bool:
-    """Whether a CAIP-2 name is one of this rail's networks."""
+    """Whether a CAIP-2 name can be one of this rail's networks."""
     return chain_in(name) is not None
 
 
@@ -57,7 +57,7 @@ def chain_of(network: object, otherwise: Refusal) -> int:
     """The number of a network of this kind. Any other name is refused, by the word that the unit has for it."""
     chain = chain_in(string(network, "the network"))
     if chain is None:
-        raise refused(otherwise, f"{network} is not a network of Ethereum's kind")
+        raise refused(otherwise, f"{shown(network)} is not a network of Ethereum's kind")
     return chain
 
 
