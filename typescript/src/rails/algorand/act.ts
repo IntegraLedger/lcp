@@ -6,9 +6,17 @@ import { IntMode, decodeMulti, encode } from "algorand-msgpack";
 import { readHashBytes, writeHashBytes } from "@integraledger/lcp-core";
 import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../shared/act.js";
 import { joined, sameBytes } from "../../shared/bytes.js";
-import { bytes, decimal, object, uint } from "../../shared/members.js";
+import { bytes, decimal, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
-import { accountIn, addressOf, isNetwork, isSignatureOver, networkOf } from "./accounts.js";
+import {
+  accountIn,
+  addressOf,
+  addressOfSalted,
+  isNetwork,
+  isSignatureOver,
+  networkOf,
+  type SaltedKey,
+} from "./accounts.js";
 
 /**
  * Where H rides in a signed act on this rail: its 32 bytes, as the lease of the transfer. Until the last round of a
@@ -34,7 +42,10 @@ export interface Terms {
   /** The rounds in which it can land, the first and the last. */
   firstRound: number;
   lastRound: number;
-  /** What the buyer pays the ledger, in millionths of an Algo: nothing, where another account pays for both. */
+  /**
+   * What the buyer pays the ledger, in millionths of an Algo: nothing, where another account pays for both. The ledger
+   * asks its smallest fee for each transaction, and two more of them for a Falcon-1024 key's signature.
+   */
   fee: bigint;
   /** The account that pays the fee, where that is another, and how much. */
   feePayer?: { address: string; fee: bigint };
@@ -52,6 +63,8 @@ export interface SignedAct extends Terms {
   /** What that key signed, and its signature. */
   signed: Uint8Array;
   signature: Uint8Array;
+  /** That key, where it is a salted one. */
+  saltedKey?: SaltedKey;
   /** The account that pays the fee, where that is another; how much; and what it is to sign. */
   feePayer?: { address: string; fee: bigint; toSign: Uint8Array };
 }
@@ -117,6 +130,16 @@ const FEE: Kind = {
   may: { fee: number, gen: text, note: some, rcv: of(32) },
 };
 const SIGNED: Kind = { what: "the signed transfer", must: { txn: isObject, sig: of(64) }, may: { sgnr: of(32) } };
+const SIGNED_BY_SALTED: Kind = { ...SIGNED, must: { txn: isObject, pqsig: isObject } };
+// A node that tries an act takes a signature that is not there for one that is still to come. So none is read without.
+const SALTED: Kind = {
+  what: "the signature of a salted key",
+  must: { sch: of(2), pk: some, sig: some },
+  may: { slt: (value) => number(value) && (value as bigint) < 256n },
+};
+// The ledger's schemes that are of a key: Falcon, ML-DSA and ed25519. It has one whose key is a program, "ls", and a
+// program signs nothing: so a scheme that is not named here is refused, whatever it is.
+const KEYS = new Set(["f1", "f5", "m4", "m6", "m8", "ed"]);
 const UNSIGNED: Kind = {
   what: "the transaction that pays the fee, which is given without a signature,",
   must: { txn: isObject },
@@ -193,19 +216,48 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
 
 const NOTHING_SIGNED = new Uint8Array(64).fill(1);
 
+/** A salted key's signature, which the key stands beside. */
+export interface SaltedSignature extends SaltedKey {
+  signature: Uint8Array;
+}
+
 /**
  * A signed act's bytes: the transactions as a node takes them, the buyer's with its signature. `signedBy` is there
  * where the buyer has let another account's key sign for its own.
  */
-export function encodeSignedAct(act: Uint8Array, signature: Uint8Array, signedBy?: string): Uint8Array {
+export function encodeSignedAct(
+  act: Uint8Array,
+  signature: Uint8Array | SaltedSignature,
+  signedBy?: string,
+): Uint8Array {
   const members = read(actBytes(act));
-  const sig = bytes(signature, "the signature", 64);
+  const its = isObject(signature)
+    ? { pqsig: writeSalted(signature as SaltedSignature) }
+    : { sig: bytes(signature, "the signature", 64) };
   const signer = signedBy === undefined ? {} : { sgnr: accountIn(signedBy, "signedBy") };
   const signed = joined(
-    members.map(({ txn }) => written(txn["type"] === H_PLACE.transaction ? { ...signer, sig, txn } : { txn })),
+    members.map(({ txn }) => written(txn["type"] === H_PLACE.transaction ? { ...signer, ...its, txn } : { txn })),
   );
   decodeSignedAct(signed);
   return signed;
+}
+
+function writeSalted({ scheme, salt, publicKey, signature }: SaltedSignature): Fields {
+  const slt = uint(salt, 8, "signature.salt");
+  return {
+    sch: new TextEncoder().encode(string(scheme, "signature.scheme")),
+    ...(slt === 0n ? {} : { slt }),
+    pk: bytes(publicKey, "signature.publicKey"),
+    sig: bytes(signature, "signature.signature"),
+  };
+}
+function readSaltedKey(fields: Fields): SaltedKey {
+  only(fields, SALTED);
+  const scheme = new TextDecoder().decode(fields["sch"] as Uint8Array);
+  if (!KEYS.has(scheme)) {
+    throw refused("unsupported-signature", `the signature is of the scheme ${shown(scheme)}, which is none of a key`);
+  }
+  return { scheme, salt: Number(fields["slt"] ?? 0n), publicKey: fields["pk"] as Uint8Array };
 }
 
 /**
@@ -232,7 +284,9 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
     throw refused("no-hash", `the transfer has no ${H_PLACE.field}, where H is`);
   }
   const [fee, beside] = [transactions[1 - place], members[1 - place]];
-  only(signed, SIGNED);
+  const salted = signed["pqsig"] as Fields | undefined;
+  only(signed, salted === undefined ? SIGNED : SIGNED_BY_SALTED);
+  const saltedKey = salted && readSaltedKey(salted);
   only(transfer, fee === undefined ? TRANSFER : { ...TRANSFER, must: { ...TRANSFER.must, grp: of(32) } });
   if (fee !== undefined && beside !== undefined) {
     only(beside, UNSIGNED);
@@ -274,7 +328,8 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
     place,
     signedBy,
     signed: toSignOf(transfer),
-    signature: signed["sig"] as Uint8Array,
+    signature: (salted ?? signed)["sig"] as Uint8Array,
+    ...(saltedKey && { saltedKey }),
     ...(fee === undefined
       ? {}
       : {
@@ -290,16 +345,19 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
 /**
  * H, the account that the transfer is from and the account it pays, with the signature checked against the key that the
  * act names. `proved` says that this key is the account's own. Where it is another's, the ledger says whether the
- * account lets it sign.
+ * account lets it sign. Of a salted key only its address is checked: the ledger says whether it signed.
  */
 export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
   ownNetwork(network, isNetwork);
-  const { hash, from, to, genesisHash, signedBy, signed, signature } = decodeSignedAct(bytes);
+  const { hash, from, to, genesisHash, signedBy, signed, signature, saltedKey } = decodeSignedAct(bytes);
   if (networkOf(genesisHash) !== network) {
     throw refused("wrong-network", `the act is for the network ${networkOf(genesisHash)}, and not for ${network}`);
   }
-  if (!isSignatureOver(signed, signedBy, signature)) {
+  if (saltedKey === undefined && !isSignatureOver(signed, signedBy, signature)) {
     throw refused("wrong-signer", `the signature is not ${signedBy}'s over this transfer`);
   }
-  return { hash, signer: from, named: to, proved: signedBy === from };
+  if (saltedKey !== undefined && addressOfSalted(saltedKey) !== signedBy) {
+    throw refused("wrong-signer", `the key beside the signature is not that of ${signedBy}`);
+  }
+  return { hash, signer: from, named: to, proved: saltedKey === undefined && signedBy === from };
 }

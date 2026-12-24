@@ -1,4 +1,4 @@
-export { addressOf, isAddress, isNetwork, isSignatureOver, networkOf } from "./accounts.js";
+export { addressOf, isAddress, isNetwork, isSignatureOver, networkOf, type SaltedKey } from "./accounts.js";
 export {
   H_PLACE,
   buildAct,
@@ -6,6 +6,7 @@ export {
   encodeSignedAct,
   hashInPlace,
   readSignedAct,
+  type SaltedSignature,
   type SignedAct,
   type Terms,
 } from "./act.js";

@@ -29,8 +29,9 @@ export type ExactAlgorandPayload = { paymentGroup: string[]; paymentIndex: numbe
 
 // A transaction that is not signed yet stands in the act as a map of one member, "txn", and in the payload by itself.
 const UNSIGNED = Uint8Array.of(0x81, 0xa3, 0x74, 0x78, 0x6e);
-// By its first bytes, a member of an act is a map whose first key is "sig", "sgnr" or "txn". No transaction has these.
-const MEMBER = /^8[123]a(3736967|473676e72|374786e)/;
+// By its first bytes, a member of an act is a map whose first key is "sig", "sgnr", "txn" or "pqsig". No transaction has
+// these.
+const MEMBER = /^8[123]a(3736967|473676e72|374786e|57071736967)/;
 
 /** `PaymentPayload.payload` with a signed act in it. */
 export function payloadFromSignedAct(signedAct: Uint8Array): ExactAlgorandPayload {
@@ -52,7 +53,7 @@ export function signedActFromPayload(payload: unknown): Uint8Array {
   const bytes = joined(
     list(paymentGroup, "payload.paymentGroup").map((each, i) => {
       const member = decodeBase64(string(each, `payload.paymentGroup[${i}]`));
-      return MEMBER.test(toHex(member.subarray(0, 6))) ? member : joined([UNSIGNED, member]);
+      return MEMBER.test(toHex(member.subarray(0, 7))) ? member : joined([UNSIGNED, member]);
     }),
   );
   const { place } = decodeSignedAct(bytes);

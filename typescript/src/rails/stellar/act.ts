@@ -27,7 +27,7 @@ export interface Terms {
   network: string;
   /** The token's contract. */
   contract: string;
-  /** The buyer's account, which signs, and the account that is paid. */
+  /** The buyer's account, which signs, and the account that is paid. Either can be a contract. */
   from: string;
   to: string;
   /** In the token's smallest unit. */
@@ -44,6 +44,10 @@ export interface Terms {
 /** A signed act. */
 export interface SignedAct extends Omit<Terms, "network"> {
   hash: Uint8Array;
+  /**
+   * The 64 bytes of the key that the buyer's account is named by. Where that account is a contract, the value its own
+   * code is given to judge, in the ledger's encoding (an `ScVal`): what it holds is between that contract and its owner.
+   */
   signature: Uint8Array;
 }
 
@@ -57,16 +61,35 @@ const call = (contract: string, name: string, args: Json[], under: Json[] = []):
   sub_invocations: under,
 });
 const UNSIGNED = "void";
-const signatureOf = (from: string, signature: Uint8Array): Json => ({
-  vec: [
-    {
-      map: [
-        { key: { symbol: "public_key" }, val: { bytes: toHex(StrKey.decodeEd25519PublicKey(from)) } },
-        { key: { symbol: "signature" }, val: { bytes: toHex(signature) } },
-      ],
-    },
-  ],
-});
+/** What a contract is given to judge: any value of the ledger's but the one that stands where nobody has signed yet. */
+function valueOf(signature: Uint8Array): xdr.JsonValue {
+  let value: xdr.JsonValue;
+  try {
+    value = xdr.ScVal.fromXdr(signature).toJson();
+    // The library writes no deeper than it reads, and in a transaction the value stands some levels down. So it is
+    // written here once, further down than there: what cannot be is refused, and never fails later.
+    xdr.ScVal.fromJson({ vec: [{ vec: [{ vec: [value] }] }] }).toXdr();
+  } catch (error) {
+    throw refused("bad-form", "a contract's signature is not one value in the ledger's own encoding", error);
+  }
+  if (value === UNSIGNED) {
+    throw refused("bad-form", "a contract's signature is the value that stands where nobody has signed");
+  }
+  return value;
+}
+const signatureOf = (from: string, signature: Uint8Array): xdr.JsonValue =>
+  StrKey.isValidContract(from)
+    ? valueOf(signature)
+    : {
+        vec: [
+          {
+            map: [
+              { key: { symbol: "public_key" }, val: { bytes: toHex(StrKey.decodeEd25519PublicKey(from)) } },
+              { key: { symbol: "signature" }, val: { bytes: toHex(signature) } },
+            ],
+          },
+        ],
+      };
 // The one form an act has, signed or not yet: every other authorization differs from it somewhere.
 function written(said: Said, credentials: Credentials, signature?: Uint8Array): Uint8Array {
   const { contract, from, to, amount, hash: h, nonce, lastLedger } = said;
@@ -127,7 +150,10 @@ function hashIn(argument: Json | undefined): Uint8Array {
     throw refused("no-hash", "what stands under the transfer is not H", error);
   }
 }
-function signatureIn(value: unknown): Uint8Array {
+function signatureIn(from: string, value: unknown): Uint8Array {
+  if (StrKey.isValidContract(from)) {
+    return xdr.ScVal.fromJson(value as xdr.JsonValue).toXdr();
+  }
   const [signed] = list(member(value, "signature")["vec"], 1, "signature");
   const [, signature] = list(signed?.["map"], 2, "members of a signature");
   return fromHex(text(member(signature?.["val"], "signature")["bytes"], "signature's bytes"));
@@ -149,10 +175,10 @@ function read(bytes: Uint8Array): { said: Said; credentials: Credentials; signat
   const [second] = list(transfer.under, 1, "call under the transfer");
   const carried = called(second, H_PLACE.call, 1, "call under the transfer");
   const from = text(by["address"], "address");
-  if (!StrKey.isValidEd25519PublicKey(from)) {
-    throw refused("not-this-act", `the authorization is by ${from}, which is not an account with a key of its own`);
+  if (!StrKey.isValidEd25519PublicKey(from) && !StrKey.isValidContract(from)) {
+    throw refused("not-this-act", `the authorization is by ${from}, which is neither a key's account nor a contract`);
   }
-  const signature = by["signature"] === UNSIGNED ? undefined : signatureIn(by["signature"]);
+  const signature = by["signature"] === UNSIGNED ? undefined : signatureIn(from, by["signature"]);
   const said = {
     contract: text(transfer.made["contract_address"], "contract"),
     from,
@@ -210,16 +236,20 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
 
 const SIGNATURE_LENGTH = 64;
 
-/** A signed act's bytes: the authorization in the ledger's own encoding, with the buyer's signature in it. */
+/**
+ * A signed act's bytes: the authorization in the ledger's own encoding, with the buyer's signature in it, which is a
+ * key's 64 bytes or what a contract is given to judge.
+ */
 export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
   const { said, credentials } = read(actBytes(act));
-  return written(said, credentials, bytes(signature, "the signature", SIGNATURE_LENGTH));
+  const length = StrKey.isValidContract(said.from) ? undefined : SIGNATURE_LENGTH;
+  return written(said, credentials, bytes(signature, "the signature", length));
 }
 
 /**
  * What a signed act's bytes say of the payment: one authorization, of one transfer that its own signer makes, with H
- * under it, signed by the one key that the signer's account is named by. No signature is checked. Anything else is
- * refused, an authorization of anything more among them.
+ * under it, signed by the one key that the signer's account is named by, or in whatever way a contract takes. No
+ * signature is checked. Anything else is refused, an authorization of anything more among them.
  */
 export function decodeSignedAct(bytes: Uint8Array): SignedAct {
   const { said, signature } = read(actBytes(bytes));
@@ -230,15 +260,17 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
 }
 
 /**
- * H, the account that signed and the account the act pays. The signature is checked for this network, so an act signed
- * for another is refused. An account of this rail is named by its key, and the bytes show that this key signed. Its
- * owner may have barred that key since, or have the ledger ask for others beside it: only the ledger can say.
+ * H, the account that the act names as its signer and the account it pays. An account that is named by its key is
+ * `proved`: the signature is checked for this network, so an act signed for another is refused. Its owner may have
+ * barred that key since, or have the ledger ask for others beside it: only the ledger can say. An account that is a
+ * contract is not: its own code alone says whether a signature is good, and nothing here is checked but the form.
  */
 export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
   ownNetwork(network, isNetwork);
   const act = decodeSignedAct(bytes);
-  if (!isSignatureOver(hash(preimageOf(bytes, act.lastLedger, network)), act.from, act.signature)) {
+  const proved = !StrKey.isValidContract(act.from);
+  if (proved && !isSignatureOver(hash(preimageOf(bytes, act.lastLedger, network)), act.from, act.signature)) {
     throw refused("wrong-signer", `the signature is not ${act.from}'s over this authorization on ${network}`);
   }
-  return { hash: act.hash, signer: act.from, named: act.to, proved: true };
+  return { hash: act.hash, signer: act.from, named: act.to, proved };
 }

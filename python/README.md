@@ -35,7 +35,7 @@ all.
 | Module | Where H goes | What the key signs: `toSign` | With an account of `eth-account` |
 |---|---|---|---|
 | `rails.evm` | The nonce of an EIP-3009 `TransferWithAuthorization` | EIP-712 typed data | `sign_typed_data(full_message=…)` |
-| `rails.tempo` | The memo of a TIP-20 `transferWithMemo` | 32 bytes, as they stand | `unsafe_sign_hash(…)` |
+| `rails.tempo` | The memo of a TIP-20 `transferWithMemo` | 32 bytes, as they stand. For an account whose owners can be replaced, its wallet makes of them what each owner signs | `unsafe_sign_hash(…)` |
 
 What an act can say differs between the ledgers, and so do its `terms`: the type `Terms` of each module names them, with
 a word on each. A member by a name that the ledger's terms have not is passed over. Addresses come back in lower case.
@@ -76,14 +76,15 @@ that:
    | Module | `proved` | What to ask the ledger |
    |---|---|---|
    | `rails.evm` | True for the signature of the account's own key in the form that tokens take, and false for all else | Whether the account is a contract that takes the signature: its `isValidSignature`, given the EIP-712 hash of `build_act(act, act["hash"])["toSign"]` and `act["signature"]`, answers `0x1626ba7e`. An account with no code answers nothing: refuse |
-   | `rails.tempo` | Always true. The act names no account but by its signature: any other signature is some other account's | Nothing more. Where you expect one buyer, compare `signer` |
+   | `rails.tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. Any other signature is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act["signature"])` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `build_act(act, act["hash"])`, answers true. A revert is a no |
 
    `act` is what `decode_signed_act` gives. An account can have barred its own key since, or carry code that a token
    asks whatever key signed: that too is the ledger's to say.
 6. **The ledger takes it, on your network, and pays you.** On `rails.tempo` the act is sent as it stands where the buyer
    pays the fee, and else waits for the signature of whoever does. On `rails.evm` it waits for a transaction around it.
-   Have the ledger try it before you sign for that: an act can be made to fail, and you would pay for it. Then the
-   ledger's own record says what moved.
+   Have the ledger try it before you sign for that: an act can be made to fail, and you would pay for it. On
+   `rails.tempo`, tell the trial who signed for an account whose owners can be replaced
+   (`configurableAccountSimulation`): it counts too little gas otherwise. Then the ledger's own record says what moved.
 7. **You give to the right one.** An act is public once it is on its way. Whoever shows it need not be its signer.
 
 An act shows for which network it was signed, and is refused for another. An act of `rails.evm` in x402 or MPP stands

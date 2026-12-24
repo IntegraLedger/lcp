@@ -25,6 +25,12 @@ export function hashInPlace(h: Uint8Array): Hex {
 /** The EIP-2718 type byte of a Tempo Transaction, which is also the first byte of what its sender signs. */
 const TYPE = 0x76;
 
+/**
+ * The first byte of the signature of an account whose owners can be replaced (TIP-1107). After it stands the RLP of the
+ * account, its owners as they are now, and their signatures.
+ */
+const BY_OWNERS = "0x05";
+
 /** The kinds of signature on Tempo whose account this unit does not read, by their first byte. */
 const OTHER_SIGNATURES: Readonly<Record<string, string>> = {
   "01": "P256",
@@ -76,7 +82,10 @@ export interface Act extends Terms {
   hash: Uint8Array;
 }
 
-/** A signed act, with its sender's signature: r, s, and v as 27 or 28. */
+/**
+ * A signed act, with its sender's signature: a key's, which is r, s, and v as 27 or 28, or that of an account whose
+ * owners can be replaced.
+ */
 export interface SignedAct extends Act {
   signature: Hex;
 }
@@ -202,14 +211,37 @@ export function encodeSignedAct(act: Act, signature: Hex): Uint8Array {
   return typed([...fieldsOf(actOf(act, act.hash)), signatureIn(signature)]);
 }
 
-/** The sender's signature: a key's of secp256k1, in 65 bytes. */
+/** The length of a key's signature, in bytes. One of that length is a key's, whatever its first byte. */
+const KEYS_LENGTH = 65;
+const isKeys = (signature: Hex): boolean => signature.length === 2 + 2 * KEYS_LENGTH;
+
+/** The sender's signature: a key's of secp256k1, or that of an account whose owners can be replaced. */
 function signatureIn(value: unknown): Hex {
   const signature = hexIn(value, "the signature");
+  if (accountIn(signature) !== undefined) return signature;
   const kind = OTHER_SIGNATURES[signature.slice(2, 4)];
-  if (signature.length !== 132 && kind !== undefined) {
+  if (!isKeys(signature) && kind !== undefined) {
     throw refused("unsupported-signature", `the signature is of the kind ${kind}, whose account is not read here`);
   }
-  return hexIn(signature, "the signature", 65);
+  return hexIn(signature, "the signature", KEYS_LENGTH);
+}
+
+/**
+ * The account that a signature names, where it is that of an account whose owners can be replaced, and undefined for a
+ * key's. Who the owners are and what they signed is not looked at: the ledger alone knows who they are now.
+ */
+function accountIn(signature: Hex): Hex | undefined {
+  if (isKeys(signature) || !signature.startsWith(BY_OWNERS)) return undefined;
+  let parts;
+  try {
+    parts = items(fromRlp(`0x${signature.slice(BY_OWNERS.length)}`, "hex") as Rlp, "what the owners signed");
+  } catch (error) {
+    throw refused("bad-form", "the signature's bytes after 0x05 are not one RLP list in its one encoding", error);
+  }
+  if (parts.length !== 3) {
+    throw refused("bad-form", `the signature has ${parts.length} parts, and not an account, owners and signatures`);
+  }
+  return address(text(parts[0], "the signature's account"), "the signature's account");
 }
 
 // The bytes are read without looking at how each number and list is written: what was read is written again, and must
@@ -318,8 +350,10 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
 }
 
 /**
- * H, the account that signed and the account the transfer pays. The signer is the account whose key made the signature.
- * A signature of another kind that Tempo has, such as a passkey's, is refused: its account is not read here.
+ * H, the account that the act is signed for and the account the transfer pays. The first is the account whose key made
+ * the signature, or, with `proved` false, the one that the signature names, whose owners can be replaced: the ledger
+ * alone says whether they signed. A signature of another kind that Tempo has, such as a passkey's, is refused: its
+ * account is not read here.
  */
 export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
   ownNetwork(network, isNetwork);
@@ -327,5 +361,7 @@ export async function readSignedAct(bytes: Uint8Array, network: string): Promise
   if (act.chainId !== chainIn(network)) {
     throw refused("wrong-network", `the act is for the chain ${act.chainId}, and not for ${network}`);
   }
-  return { hash: act.hash, signer: signerOf(toSignOf(act), signature), named: act.to, proved: true };
+  const account = accountIn(signature);
+  const signer = account ?? signerOf(toSignOf(act), signature);
+  return { hash: act.hash, signer, named: act.to, proved: account === undefined };
 }

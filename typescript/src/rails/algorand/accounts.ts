@@ -16,6 +16,23 @@ export function addressOf(publicKey: Uint8Array): string {
   return base32nopad.encode(joined([publicKey, sha512_256(publicKey).subarray(-CHECK)]));
 }
 
+/**
+ * A key that its account's 32 bytes do not show, for they are a hash of its kind, a number and the key. Every key but
+ * an ordinary one of ed25519 is such.
+ */
+export interface SaltedKey {
+  /** Its kind, by the ledger's two letters for it: "f1" is Falcon-1024. */
+  scheme: string;
+  /** The number, from 0 to 255. */
+  salt: number;
+  publicKey: Uint8Array;
+}
+
+/** The address of the account that a salted key has by its number. */
+export function addressOfSalted({ scheme, salt, publicKey }: SaltedKey): string {
+  return addressOf(sha512_256(joined([new TextEncoder().encode(`PQA${scheme}`), Uint8Array.of(salt), publicKey])));
+}
+
 /** The 32 bytes of an address, which has one written form. */
 export function accountIn(address: unknown, path: string): Uint8Array {
   const written = string(address, path);
@@ -58,7 +75,7 @@ export function isNetwork(name: string): boolean {
 /**
  * Whether a signature is by the key that an address is made of, as this ledger says it: S is below the order, neither
  * the key nor R is written in a second form, the key is not of small order, and the equation holds when both its sides
- * are multiplied by eight.
+ * are multiplied by eight. No salted key's signature is.
  */
 export function isSignatureOver(message: Uint8Array, address: string, signature: Uint8Array): boolean {
   bytes(message, "the message");

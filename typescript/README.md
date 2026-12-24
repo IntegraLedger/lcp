@@ -34,7 +34,7 @@ them all.
 | `rails/` | Install beside | Where H goes | What the key signs: `toSign` |
 |---|---|---|---|
 | `evm` | `viem` | The nonce of an EIP-3009 `TransferWithAuthorization` | EIP-712 typed data |
-| `tempo` | `viem` | The memo of a TIP-20 `transferWithMemo` | 32 bytes, as they stand |
+| `tempo` | `viem` | The memo of a TIP-20 `transferWithMemo` | 32 bytes, as they stand. For an account whose owners can be replaced, its wallet makes of them what each owner signs |
 | `solana` | `@solana/kit` | The data of the memo beside a token transfer, in base64url | A message, as it stands |
 | `stellar` | `@stellar/stellar-sdk` | A second call, `lcp`, under the authorized `transfer` | Its SHA-256. A wallet's `signAuthEntry` takes it in base64 and hashes it by itself |
 | `hedera` | `@hiero-ledger/proto` | The transaction's memo, as `lcp:sha256:0x…` | A list: one body for each node, each signed by itself. An ed25519 key signs it as it stands, and an ECDSA key its keccak-256 |
@@ -46,7 +46,9 @@ What an act can say differs between the ledgers, and so do its `terms`: your edi
 member by a name that the ledger's terms have not is passed over. On `solana`, `from`, `to` and `named` are token
 accounts, which `tokenAccountOf(owner, mint)` gives, and never wallets; and an act is exactly a compute limit and a
 compute price, then one `transferChecked`, then one memo. On `cardano`, `signers` and `named` are lists. On `evm` and
-`tempo`, addresses come back in lower case.
+`tempo`, addresses come back in lower case. On `stellar`, `from` can be a contract (`C…`): its signature is whatever
+value its own code takes, written in the ledger's encoding, and a key's is its 64 bytes. That code is asked about both
+calls, the `transfer` and `lcp` under it: a wallet with a rule for each call needs one that lets `lcp` pass.
 
 Where a signature by itself does not give whose it is, the ledger's own rule for one is there too, for a message that is
 no payment, such as a proof that its sender holds the key: `isSignatureOver(message, by, signature)` on `solana`,
@@ -88,18 +90,19 @@ that:
    `microLamportsPerComputeUnit` on `solana`, in millionths of a lamport and beside the ledger's fee for each signature;
    `maxFee` on `hedera`; `feePayer.fee` on `algorand`; `gasLimit` times `maxFeePerGas` on `tempo`. See that `feePayer`
    is yours, and that the act takes nothing from it: on `hedera` your signature for the fee would be good for that too.
-   On `tempo`, where you offered to pay no fee, `feePayerSignature` is `"none"`.
+   On `tempo`, where you offered to pay no fee, `feePayerSignature` is `"none"`. On `stellar` the ledger's trial says
+   what the transaction costs, and the work and the keeping of a contract that pays are in it.
 5. **The signature is the payer's.** `proved: false` says that nobody is shown to have signed: a forgery reads the same
    as a good signature that only the ledger can judge. Ask before you sign for a fee, or refuse:
 
    | `rails/` | `proved` | What to ask the ledger |
    |---|---|---|
-   | `stellar` | Always true: any other signature is refused | Nothing more |
-   | `solana` | The same | Whether `signer` may spend from `from`. Its own token account is `tokenAccountOf(signer, mint)` |
-   | `tempo` | Always true. The act names no account but by its signature: any other signature is some other account's | Nothing more. Where you expect one buyer, compare `signer` |
+   | `stellar` | True for an account with a key: any other signature is refused. False for one that is a contract | Of a contract's act, whether the transaction around it would go: `simulateTransaction`, with the act in it, runs the contract's own check. A trial without the act in it checks nothing, and an act that stands in a transaction on the ledger proves nothing by that: the ledger looks at no authorization that no call used |
+   | `solana` | Always true: any other signature is refused | Whether `signer` may spend from `from`. Its own token account is `tokenAccountOf(signer, mint)` |
+   | `tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. Any other signature is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act.signature)` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `buildAct(act, act.hash)`, answers true. A revert is a no |
    | `evm` | True for the signature of the account's own key in the form that tokens take, and false for all else | Whether the account is a contract that takes the signature: its `isValidSignature`, given the EIP-712 hash of `buildAct(act, act.hash).toSign` and `act.signature`, answers `0x1626ba7e`. An account with no code answers nothing: refuse |
    | `xrpl` | False where another key signed than the account's own | Whether the account lets `addressOf(act.publicKey)` sign |
-   | `algorand` | The same | Whether the account lets `act.signedBy` sign |
+   | `algorand` | The same, and for every salted key, as each Falcon key is: `act.saltedKey` is then there | Whether the account lets `act.signedBy` sign, and whether a salted key did sign. A node that tries the act says both |
    | `hedera` | Never true | The account's key. `readKey` reads it in the ledger's own encoding, and `isSignedBy` must then hold for every body |
    | `cardano` | Always true, and only of the keys in `signers` | Whether those keys hold what the act spends. Anybody can sign for what is another's |
 
@@ -108,14 +111,16 @@ that:
 6. **The ledger takes it, on your network, and pays you.** Where the buyer pays the fee, as always on `xrpl` and
    `cardano`, the act is sent as it stands. Where another account does, on `solana`, `hedera`, `tempo` and `algorand`,
    it waits for that one's signature; and on `evm` and `stellar` for a transaction around it. Have the ledger try it
-   before you sign for that: an act can be made to fail, and you would pay for it. Then the ledger's own record says
-   what moved.
+   before you sign for that: an act can be made to fail, and you would pay for it. On `tempo`, tell the trial who signed
+   for an account whose owners can be replaced (`configurableAccountSimulation`): it counts too little gas otherwise.
+   Then the ledger's own record says what moved.
 7. **You give to the right one.** An act is public once it is on its way. Whoever shows it need not be its signer.
 
 An act shows for which network it was signed, and is refused for another. Four do not: on `solana`, `hedera` and `xrpl`
 the bytes do not say, and on `cardano` they say no more than whether it is the main network. An act of `evm` in x402 or
 MPP stands beside no network: give `signedActFromPayload` what you offered yourself, and never what a stranger's message
-repeats of it. A signature for another chain then gives `proved: false`.
+repeats of it. A signature for another chain then gives `proved: false`. So does a contract's act on `stellar`, whatever
+network it was signed for.
 
 ## Protocols, and a protocol on a ledger
 
@@ -228,8 +233,8 @@ The rest is the ledger's to say.
 Nothing here reads a ledger, calls a service, reads a clock or holds a key. The same input always gives the same output.
 
 What strangers send is read in time that grows with its length: at the worst about two thousandths of a second for each
-signature in it. Bound the header first: honest ones have some 2,000 characters, and Node.js takes no more than 16,384
-of all headers together.
+signature in it. Bound the header first: honest ones have some 2,000 characters, or 8,000 where a Falcon-1024 key signed,
+and Node.js takes no more than 16,384 of all headers together.
 
 ## Refusals
 

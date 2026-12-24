@@ -56,6 +56,10 @@ def hash_in_place(h: bytes) -> str:
 _TYPE = b"\x76"
 """The EIP-2718 type byte of a Tempo Transaction, which is also the first byte of what its sender signs."""
 
+_BY_OWNERS = "0x05"
+"""The first byte of the signature of an account whose owners can be replaced (TIP-1107). After it stands the RLP of the
+account, its owners as they are now, and their signatures."""
+
 _OTHER_SIGNATURES = {
     "01": "P256",
     "02": "WebAuthn",
@@ -114,7 +118,8 @@ class Act(Terms):
 
 
 class SignedAct(Act):
-    """A signed act, with its sender's signature: r, s, and v as 27 or 28."""
+    """A signed act, with its sender's signature: a key's, which is r, s, and v as 27 or 28, or that of an account whose
+    owners can be replaced."""
 
     signature: str
 
@@ -237,13 +242,36 @@ def encode_signed_act(act: Act, signature: str) -> bytes:
     return _TYPE + rlp.encode([*_fields_of(checked), bytes_of(_signature_in(signature))])
 
 
+_KEYS_LENGTH = 65
+"""The length of a key's signature, in bytes. One of that length is a key's, whatever its first byte."""
+
+
+def _is_keys(signature: str) -> bool:
+    return len(signature) == 2 + 2 * _KEYS_LENGTH
+
+
 def _signature_in(value: object) -> str:
-    """The sender's signature: a key's of secp256k1, in 65 bytes."""
+    """The sender's signature: a key's of secp256k1, or that of an account whose owners can be replaced."""
     signature = hex_in(value, "the signature")
+    if _account_in(signature) is not None:
+        return signature
     kind = _OTHER_SIGNATURES.get(signature[2:4])
-    if len(signature) != 132 and kind is not None:
+    if not _is_keys(signature) and kind is not None:
         raise refused("unsupported-signature", f"the signature is of the kind {kind}, whose account is not read here")
-    return hex_in(signature, "the signature", 65)
+    return hex_in(signature, "the signature", _KEYS_LENGTH)
+
+
+def _account_in(signature: str) -> str | None:
+    """The account that a signature names, where it is that of an account whose owners can be replaced, and None for a
+    key's. Who the owners are and what they signed is not looked at: the ledger alone knows who they are now."""
+    if _is_keys(signature) or not signature.startswith(_BY_OWNERS):
+        return None
+    try:
+        parts = rlp.decode(bytes_of(signature)[1:])
+    except ValueError as error:
+        raise refused("bad-form", "the signature's bytes after 0x05 are not one RLP list") from error
+    account, _, _ = _items(parts, "what the owners signed", 3)
+    return address(hex_of(_text(account, "the signature's account")), "the signature's account")
 
 
 def _malformed(what: str) -> ValueError:
@@ -372,12 +400,14 @@ def decode_signed_act(data: bytes) -> SignedAct:
 
 
 def read_signed_act(data: bytes, network: str) -> ReadSignedAct:
-    """H, the account that signed and the account the transfer pays. The signer is the account whose key made the
-    signature. A signature of another kind that Tempo has, such as a passkey's, is refused: its account is not read
-    here."""
+    """H, the account that the act is signed for and the account the transfer pays. The first is the account whose key
+    made the signature, or, with `proved` false, the one that the signature names, whose owners can be replaced: the
+    ledger alone says whether they signed. A signature of another kind that Tempo has, such as a passkey's, is refused:
+    its account is not read here."""
     chain = chain_of(network, "wrong-network")
     act = decode_signed_act(data)
     if act["chainId"] != chain:
         raise refused("wrong-network", f"the act is for the chain {act['chainId']}, and not for {network}")
-    signer = signer_of(_to_sign_of(act), act["signature"])
-    return {"hash": act["hash"], "signer": signer, "named": act["to"], "proved": True}
+    account = _account_in(act["signature"])
+    signer = signer_of(_to_sign_of(act), act["signature"]) if account is None else account
+    return {"hash": act["hash"], "signer": signer, "named": act["to"], "proved": account is None}
