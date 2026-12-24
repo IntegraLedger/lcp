@@ -92,7 +92,8 @@ export function requestFor(terms: ChargeTerms): Record<string, unknown> {
 export function termsOf(request: Record<string, unknown>): ChargeTerms {
   const details = detailsOf(request);
   const types = details["credentialTypes"];
-  if (types !== undefined && !list(types, "request.methodDetails.credentialTypes").includes(PAYLOAD_TYPE)) {
+  // The method's draft (section 4.2.2): a server that names no types takes others than this one.
+  if (types === undefined || !list(types, "request.methodDetails.credentialTypes").includes(PAYLOAD_TYPE)) {
     throw refused("not-this-pairing", `request.methodDetails.credentialTypes has no ${PAYLOAD_TYPE}`);
   }
   const token = object(details["authorization"], "request.methodDetails.authorization");

@@ -315,15 +315,7 @@
           }
         }
       ],
-      "output": {
-        "amount": "10000",
-        "currency": "0x036cbd53842c5426634e7929541ec2318f3dcf7e",
-        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "network": "eip155:84532",
-        "decimals": 6,
-        "name": "USDC",
-        "version": "2"
-      }
+      "refusal": "not-this-pairing"
     },
     {
       "name": "a request whose types of credential are no list",

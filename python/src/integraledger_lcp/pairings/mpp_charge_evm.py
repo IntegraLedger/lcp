@@ -138,7 +138,8 @@ def request_for(terms: ChargeTerms) -> Request:
 def terms_of(request: Request) -> ChargeTerms:
     """What a charge's request asks for."""
     details = details_of(request)
-    types = array(details.get("credentialTypes", [PAYLOAD_TYPE]), "request.methodDetails.credentialTypes")
+    # The method's draft (section 4.2.2): a server that names no types takes others than this one.
+    types = array(details.get("credentialTypes", []), "request.methodDetails.credentialTypes")
     if PAYLOAD_TYPE not in types:
         raise refused("not-this-pairing", f"request.methodDetails.credentialTypes has no {PAYLOAD_TYPE}")
     token = record(details.get("authorization"), "request.methodDetails.authorization")

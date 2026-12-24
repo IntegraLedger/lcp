@@ -575,7 +575,7 @@
       }
     },
     {
-      "name": "a payload of nothing",
+      "name": "a payload of no act's bytes",
       "function": "payloadFromSignedAct",
       "input": [
         {
