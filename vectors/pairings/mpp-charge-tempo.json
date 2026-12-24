@@ -124,6 +124,57 @@
       }
     },
     {
+      "name": "a request whose splits are no list",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ],
+            "splits": "none"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "a request that splits its amount between nobody",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "0x20c0000000000000000000000000000000000000",
+          "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "methodDetails": {
+            "chainId": 42431,
+            "feePayer": true,
+            "memo": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+            "supportedModes": [
+              "pull"
+            ],
+            "splits": []
+          }
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "0x20c0000000000000000000000000000000000000",
+        "recipient": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+        "network": "eip155:42431",
+        "feePayer": true,
+        "hash": {
+          "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+        }
+      }
+    },
+    {
       "name": "a request that has the buyer send its transaction itself",
       "function": "termsOf",
       "input": [

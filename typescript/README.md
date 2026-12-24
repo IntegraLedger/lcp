@@ -146,9 +146,9 @@ challenge that holds `encodeRequest(requestFor(…))`; `placeLegalContext` puts 
 the H and the link that a buyer's message names, to find the sale by.
 
 **An agreement by itself.** Where a sale is paid in a way that carries no H, as by card, the buyer signs the agreement
-alone first, and the price is paid after it. It is an ordinary act of the least that the ledger moves: nothing on `evm`,
-`tempo` and `solana`; 1 of the asset's smallest unit on `stellar`, `hedera` and `algorand`; one drop of XRP on `xrpl`;
-and on `cardano` the least that an output may hold. On MPP's `evm` its challenge and its nonce are made with
+alone first, and the price is paid after it. It is an ordinary act for nothing, or for next to nothing: 0 on `evm`,
+`tempo`, `solana` and `stellar`; 1 of the asset's smallest unit on `hedera` and `algorand`, for no act of 0 is built
+there; one drop of XRP on `xrpl`; and on `cardano` the least that an output may hold. On MPP's `evm` its challenge and its nonce are made with
 `"agreement"` in the place of `"charge"`.
 
 **Whoever settles has to take H where it stands.** Ask that of a facilitator that you did not write.

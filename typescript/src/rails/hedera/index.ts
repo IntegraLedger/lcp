@@ -13,3 +13,4 @@ export {
   type Terms,
 } from "./act.js";
 export { isSignedBy, readKey, readSignatureMap, type Key, type Signature } from "./keys.js";
+export type { BuiltAct, ReadSignedAct } from "../../shared/act.js";

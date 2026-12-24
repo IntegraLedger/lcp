@@ -137,6 +137,37 @@
       }
     },
     {
+      "name": "a request that splits its amount between nobody",
+      "function": "termsOf",
+      "input": [
+        {
+          "amount": "1000",
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "externalId": "FcT00SHiErukhzoByYgHM-E62noqhaENgmphXNcMazk",
+          "methodDetails": {
+            "decimals": 6,
+            "feePayer": true,
+            "feePayerKey": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+            "network": "devnet",
+            "tokenProgram": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
+            "splits": []
+          }
+        }
+      ],
+      "output": {
+        "amount": "1000",
+        "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+        "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+        "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+        "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+        "decimals": 6,
+        "hash": {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      }
+    },
+    {
       "name": "a request that names no network is for the main one",
       "function": "termsOf",
       "input": [

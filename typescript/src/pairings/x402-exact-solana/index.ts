@@ -3,6 +3,7 @@ import { decodeBase64, encodeBase64, readHashHex } from "@integraledger/lcp-core
 import { PLACES, type PaymentRequirements } from "../../protocols/x402/index.js";
 import { decodeSignedAct, hashInPlace, isNetwork } from "../../rails/solana/index.js";
 import { networkAccepted } from "../../shared/accepted.js";
+import { onePayee } from "../../shared/charge.js";
 import { list, object, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
@@ -26,9 +27,7 @@ export function extraFor(feePayer: string, h: Uint8Array): { feePayer: string; m
 export function networkOf(accepted: PaymentRequirements): string {
   const network = networkAccepted(accepted, SCHEME, isNetwork);
   const { memo, [PLACES.extra.hash]: hash, splits, transactionVersions: versions } = accepted.extra ?? {};
-  if (splits !== undefined) {
-    throw refused("not-this-pairing", "accepted.extra.splits names other accounts to be paid");
-  }
+  onePayee(splits, "accepted.extra.splits");
   if (versions !== undefined && !list(versions, "accepted.extra.transactionVersions").includes(0)) {
     throw refused("not-this-pairing", "accepted.extra.transactionVersions has no 0");
   }

@@ -55,8 +55,9 @@ the changes listed under "Changed" and "Removed".
 ### Removed
 
 - `rails/evm`: `TRANSFER_WITH_AUTHORIZATION_TYPES`, which is `toSign.types` of what `buildAct` gives, and the types
-  `Authorization`, `TransferWithAuthorization` and `TransferWithAuthorizationTypedData`: `Terms`, `Act` and what
-  `buildAct` gives are in their place.
+  `Authorization`, `TransferWithAuthorization` and `TransferWithAuthorizationTypedData`: `Terms`, `Act` and `BuiltAct`
+  are in their place.
+- `pairings/x402-exact-evm`: the type `ExactEvmAuthorization`, which is the `authorization` of `ExactEvmPayload`.
 
 ## [0.10.0] - 2026-12-16
 

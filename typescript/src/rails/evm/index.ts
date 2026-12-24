@@ -12,3 +12,4 @@ export {
   type Terms,
   type TypedData,
 } from "./act.js";
+export type { BuiltAct, ReadSignedAct } from "../../shared/act.js";

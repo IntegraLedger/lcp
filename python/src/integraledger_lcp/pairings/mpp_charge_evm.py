@@ -42,8 +42,9 @@ type Role = Literal["charge", "agreement"]
 
 ROLES: tuple[Role, ...] = ("charge", "agreement")
 """What an act is for: a charge, which proves the agreement by carrying H, or the agreement alone, for nothing, where the
-sale is then paid in a way that carries no H. A token takes a nonce of one payer's once. So all charges for one H are
-taken once between them, whatever they ask for, and an agreement that has landed does not use that up."""
+sale is then paid in a way that carries no H. A token takes a nonce of one payer's once. So one payer's charges for one H
+in one token are taken once between them, whatever they ask for, and an agreement that has landed does not use that up.
+Another payer, another token and another network each have a nonce of their own."""
 
 _REALM_PREFIX = "lcp:sha256:"
 

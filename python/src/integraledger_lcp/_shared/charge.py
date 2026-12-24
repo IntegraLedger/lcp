@@ -3,7 +3,7 @@
 from typing import Any
 
 from integraledger_lcp._shared.ethereum import chain_of
-from integraledger_lcp._shared.members import record, uint
+from integraledger_lcp._shared.members import array, record, uint
 from integraledger_lcp._shared.refusal import refused
 
 
@@ -11,7 +11,7 @@ def details_of(request: object) -> dict[str, Any]:
     """What the request of a charge says by its method. One that splits its amount between several accounts is refused:
     an act pays one, and whoever read only the first would pay another charge than was asked for."""
     details = record(record(request, "the request").get("methodDetails"), "request.methodDetails")
-    if "splits" in details:
+    if "splits" in details and array(details["splits"], "request.methodDetails.splits"):
         raise refused("not-this-pairing", "request.methodDetails.splits names other accounts to be paid")
     return details
 

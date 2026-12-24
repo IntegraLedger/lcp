@@ -67,6 +67,26 @@
       "refusal": "not-this-pairing"
     },
     {
+      "name": "requirements that split it between nobody",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "splits": []
+          }
+        }
+      ],
+      "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
       "name": "requirements that take transactions of version 1 alone",
       "function": "networkOf",
       "input": [
