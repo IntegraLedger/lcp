@@ -1,4 +1,4 @@
-// x402, version 2 (coinbase/x402): where H and the link to the ATR ride in a PaymentRequired and a PaymentPayload.
+// x402, version 2 (x402-foundation/x402): where H and the link to the ATR ride in a PaymentRequired and a PaymentPayload.
 import {
   canonicalJson,
   decodeBase64,

@@ -1,7 +1,7 @@
 # @integraledger/lcp
 
 Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the [Legal Context
-Protocol](https://github.com/IntegraLedger/lcp).
+Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md).
 
 A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
 buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says
@@ -52,7 +52,8 @@ calls, the `transfer` and `lcp` under it: a wallet with a rule for each call nee
 
 Where a signature by itself does not give whose it is, the ledger's own rule for one is there too, for a message that is
 no payment, such as a proof that its sender holds the key: `isSignatureOver(message, by, signature)` on `solana`,
-`stellar`, `algorand` and `xrpl`, where `by` is the key itself, and `isSignedBy(key, message, signatures)` on `hedera`.
+`stellar`, `algorand` and `xrpl`, where `by` is the account's address, or on `xrpl` the bytes of its public key, and
+`isSignedBy(key, message, signatures)` on `hedera`.
 
 ## The buyer's side: before you sign
 

@@ -1,7 +1,7 @@
 # integraledger-lcp
 
 Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the [Legal Context
-Protocol](https://github.com/IntegraLedger/lcp).
+Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md).
 
 A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
 buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says

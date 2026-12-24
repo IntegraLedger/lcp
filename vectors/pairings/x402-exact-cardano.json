@@ -205,7 +205,7 @@
           "nonce": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd#0"
         }
       ],
-      "refusal": "not-this-pairing"
+      "refusal": "disagree"
     },
     {
       "name": "a payload with no name of what is spent",

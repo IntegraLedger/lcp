@@ -50,7 +50,7 @@ export function signedActFromPayload(payload: unknown): Uint8Array {
   const bytes = decodeBase64(string(members["transaction"], "payload.transaction"));
   const nonce = string(members["nonce"], "payload.nonce");
   if (!decodeSignedAct(bytes).inputs.includes(nonce.toLowerCase())) {
-    throw refused("not-this-pairing", `payload.nonce ${nonce} is not one of the transaction's inputs`);
+    throw refused("disagree", `payload.nonce ${nonce} is not one of the transaction's inputs`);
   }
   return bytes;
 }

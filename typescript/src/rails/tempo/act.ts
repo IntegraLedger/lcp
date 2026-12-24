@@ -51,8 +51,8 @@ export interface FeePayerSignature {
 export interface Terms {
   chainId: bigint;
   /** The token, the account paid and the amount in the token's smallest unit. */
-  token: Hex;
-  to: Hex;
+  token: string;
+  to: string;
   amount: bigint;
   /**
    * The most that its fee's payer gives for each unit of gas, and how much of that at the most is the block's maker's.
@@ -62,7 +62,7 @@ export interface Terms {
   /** The most gas it may use. */
   gasLimit: bigint;
   /** What it says beforehand that it will read of the ledger. It may be empty. */
-  accessList: { address: Hex; storageKeys: Hex[] }[];
+  accessList: { address: string; storageKeys: string[] }[];
   /** The one of the sender's counters that it uses, and the next number of that one. */
   nonceKey: bigint;
   nonce: bigint;
@@ -70,7 +70,7 @@ export interface Terms {
   validBefore: bigint | null;
   validAfter: bigint | null;
   /** The token its fee is paid in, or null: where a fee payer is asked for, that is the fee payer's to choose. */
-  feeToken: Hex | null;
+  feeToken: string | null;
   /**
    * "none" where the sender pays its own fee, "requested" where it asks a fee payer to sign, or that one's signature.
    */
@@ -79,6 +79,10 @@ export interface Terms {
 
 /** An act not yet signed: its terms, and H. */
 export interface Act extends Terms {
+  token: Hex;
+  to: Hex;
+  accessList: { address: Hex; storageKeys: Hex[] }[];
+  feeToken: Hex | null;
   hash: Uint8Array;
 }
 

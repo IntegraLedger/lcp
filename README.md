@@ -1,6 +1,7 @@
 # lcp
 
-The rail units, protocol units and pairings of the Legal Context Protocol, in TypeScript and Python.
+The rail units, protocol units and pairings of the [Legal Context
+Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md), in TypeScript and Python.
 
 Under the protocol, a buyer agrees to an Agentic Transaction Record (ATR), and H, the SHA-256 of the ATR's exact bytes,
 is carried in the payment. H means the same thing on every rail and in every protocol. What a developer who reads the
