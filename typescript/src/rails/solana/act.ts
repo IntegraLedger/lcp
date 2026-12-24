@@ -75,7 +75,7 @@ function littleEndian(value: bigint | number, bits: number, name: string): numbe
  * The act a buyer is to sign: the message of a version 0 transaction, which is itself what the buyer's key signs. Terms
  * that make no act, such as a buyer that pays its own fee, are refused.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>> {
   object(terms, "the terms");
   const instructions = [
     {
@@ -113,7 +113,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
     (made) => setTransactionMessageLifetimeUsingBlockhash(lifetime, made),
     (made) => appendTransactionMessageInstructions(instructions, made),
   );
-  let act: Uint8Array;
+  let act: Uint8Array<ArrayBuffer>;
   try {
     act = new Uint8Array(getCompiledTransactionMessageEncoder().encode(compileTransactionMessage(made)));
   } catch (error) {
@@ -133,7 +133,7 @@ const isEmpty = (signature: Uint8Array): boolean => signature.every((byte) => by
  * A signed act's bytes: the transaction in its wire form, with the buyer's signature, and the fee payer's place still
  * empty.
  */
-export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
+export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array<ArrayBuffer> {
   const own = actBytes(act);
   readMessage(own);
   const signed = bytes(signature, "the signature", SIGNATURE_LENGTH);

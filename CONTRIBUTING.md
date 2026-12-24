@@ -26,7 +26,7 @@ pnpm run build
 
 The TypeScript workspace, `typescript/`, installs with `minimumReleaseAge: 1440` (no package version younger than a
 day), `trustPolicy: no-downgrade` and `strictDepBuilds: true`. `minimumReleaseAgeExclude` names one exact version,
-`@integraledger/lcp-core@0.1.0`, the core this package depends on, so that a release of the core can be taken the day it
+`@integraledger/lcp-core@0.2.0`, the core this package depends on, so that a release of the core can be taken the day it
 is published. Every dependency and devDependency is pinned to an exact version. The Python package pins its
 dependencies to exact versions too, and `python/uv.lock` holds the whole set.
 

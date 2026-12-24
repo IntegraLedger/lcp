@@ -17,7 +17,7 @@ import { PASSPHRASES, isNetwork, isSignatureOver } from "./accounts.js";
 export const H_PLACE = { under: "transfer", call: "lcp", argument: "bytes" } as const;
 
 /** H as it is written in its place: the bytes that the call's one argument holds. */
-export function hashInPlace(h: Uint8Array): Uint8Array {
+export function hashInPlace(h: Uint8Array): Uint8Array<ArrayBuffer> {
   return writeHashBytes(h);
 }
 
@@ -91,7 +91,7 @@ const signatureOf = (from: string, signature: Uint8Array): xdr.JsonValue =>
         ],
       };
 // The one form an act has, signed or not yet: every other authorization differs from it somewhere.
-function written(said: Said, credentials: Credentials, signature?: Uint8Array): Uint8Array {
+function written(said: Said, credentials: Credentials, signature?: Uint8Array): Uint8Array<ArrayBuffer> {
   const { contract, from, to, amount, hash: h, nonce, lastLedger } = said;
   const form = {
     credentials: {
@@ -109,7 +109,7 @@ function written(said: Said, credentials: Credentials, signature?: Uint8Array): 
       [call(contract, H_PLACE.call, [{ [H_PLACE.argument]: toHex(hashInPlace(h)) }])],
     ),
   };
-  return xdr.SorobanAuthorizationEntry.fromJson(form).toXdr();
+  return new Uint8Array(xdr.SorobanAuthorizationEntry.fromJson(form).toXdr());
 }
 
 function member(value: unknown, path: string): Json {
@@ -199,16 +199,16 @@ function read(bytes: Uint8Array): { said: Said; credentials: Credentials; signat
 }
 
 /** What is signed for an authorization: what it says, with the network in it. A key signs the hash of that. */
-function preimageOf(authorization: Uint8Array, lastLedger: number, network: string): Uint8Array {
+function preimageOf(authorization: Uint8Array, lastLedger: number, network: string): Uint8Array<ArrayBuffer> {
   const entry = xdr.SorobanAuthorizationEntry.fromXdr(authorization);
-  return buildAuthorizationEntryPreimage(entry, lastLedger, PASSPHRASES[network] as string).toXdr();
+  return new Uint8Array(buildAuthorizationEntryPreimage(entry, lastLedger, PASSPHRASES[network] as string).toXdr());
 }
 
 /**
  * The act a buyer is to sign. `act` is the authorization with no signature in it yet. `toSign` is what a wallet's
  * `signAuthEntry` takes, in base64 (SEP-43). The wallet signs its SHA-256, and so does a key that has no wallet.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>> {
   object(terms, "the terms");
   const { network, contract, nonce } = terms;
   ownNetwork(network, isNetwork);
@@ -224,7 +224,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
     nonce: int(nonce, 64, "nonce"),
     lastLedger: Number(uint(terms.lastLedger, 32, "lastLedger")),
   };
-  let act: Uint8Array;
+  let act: Uint8Array<ArrayBuffer>;
   try {
     act = written(said, "address_v2");
   } catch (error) {
@@ -240,7 +240,7 @@ const SIGNATURE_LENGTH = 64;
  * A signed act's bytes: the authorization in the ledger's own encoding, with the buyer's signature in it, which is a
  * key's 64 bytes or what a contract is given to judge.
  */
-export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
+export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array<ArrayBuffer> {
   const { said, credentials } = read(actBytes(act));
   const length = StrKey.isValidContract(said.from) ? undefined : SIGNATURE_LENGTH;
   return written(said, credentials, bytes(signature, "the signature", length));

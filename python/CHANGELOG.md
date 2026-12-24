@@ -33,7 +33,8 @@ the changes listed here. What 0.10.0 had is there under these names:
   `wrong-network` are new.
 - The chain's number of an `eip155` name is not 0 and has 32 digits at the most. A number written as text in a payload
   has 78 at the most.
-- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it.
+- What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it. Every refusal is the
+  `Refusal` of `integraledger-lcp-core`, which is a `ValueError`.
 - The page says what a seller must see to beside what the package reads, and what to ask each ledger.
 - The vectors stand in a folder for each kind, `integraledger_lcp/vectors/rails/evm.json`, and in one form, which the
   README describes.

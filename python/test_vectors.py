@@ -16,7 +16,8 @@ from functools import reduce
 from pathlib import Path
 from typing import get_args
 
-from integraledger_lcp._shared.refusal import Refusal
+from integraledger_lcp._shared.refusal import Word
+from integraledger_lcp_core import Refusal, RefusalCode
 
 HERE = Path(__file__).resolve().parent
 VECTORS = HERE.parent / "vectors"
@@ -122,7 +123,7 @@ def spoiled(value):
 
 
 # The words of this package, and the core's own beside them.
-WORDS = {*get_args(Refusal), "wrong-length", "no-json-form", "inexact-number", "byte-order-mark"}
+WORDS = {*get_args(Word), *get_args(RefusalCode)}
 LONGEST_SECONDS = 2
 
 
@@ -157,9 +158,9 @@ class Vectors(unittest.TestCase):
             result = called(*read(input)) if callable(called) else called
             self.assertEqual(written(result), written(read(expected["output"])))
             return
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(Refusal) as raised:
             called(*read(input))
-        self.assertEqual(getattr(raised.exception, "code", None), expected["refusal"], repr(raised.exception))
+        self.assertEqual(raised.exception.code, expected["refusal"], repr(raised.exception))
 
     def test_every_function_answers_junk_or_refuses_it_by_a_word(self):
         for name in UNITS:
@@ -175,9 +176,8 @@ class Vectors(unittest.TestCase):
         began = time.perf_counter()
         try:
             call(*given)
-        except Exception as error:
-            if getattr(error, "code", None) not in WORDS:
-                raise AssertionError("refused with no word of this package's") from error
+        except Refusal as refusal:
+            self.assertIn(refusal.code, WORDS)
         self.assertLess(time.perf_counter() - began, LONGEST_SECONDS)
 
     def test_what_is_built_is_what_was_asked_for(self):
@@ -190,7 +190,7 @@ class Vectors(unittest.TestCase):
                         said = unit.decode_signed_act(
                             unit.encode_signed_act(unit.build_act(asked, h)["act"], signature)
                         )
-                    except Exception:
+                    except Refusal:
                         continue
                     for member in terms:
                         self.assertTrue(says(said[member], asked[member]), f"{member} is another than was asked for")
@@ -212,7 +212,7 @@ class Page(unittest.TestCase):
 
     def test_every_word_of_a_refusal_is_on_the_page_and_no_other(self):
         listed = re.findall(r"^\| `([a-z-]+)` \| [A-Z]", self.page, re.MULTILINE)
-        self.assertEqual(sorted(listed), sorted(get_args(Refusal)))
+        self.assertEqual(sorted(listed), sorted(get_args(Word)))
 
 
 if __name__ == "__main__":

@@ -62,7 +62,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { signedTxBlob: str
 }
 
 /** A signed act's bytes, from `PaymentPayload.payload`: the buyer's whole transaction, as it is to be sent. */
-export function signedActFromPayload(payload: unknown): Uint8Array {
+export function signedActFromPayload(payload: unknown): Uint8Array<ArrayBuffer> {
   const digits = string(object(payload, "payload")["signedTxBlob"], "payload.signedTxBlob");
   if (!/^[0-9a-f]+$/i.test(digits) || digits.length % 2 !== 0) {
     throw refused("bad-form", "payload.signedTxBlob is not a string of hexadecimal digits, two for each byte");

@@ -287,7 +287,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -339,10 +339,10 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           },
-          "from": {
+          "validFrom": {
             "whole": "1000"
           }
         },
@@ -386,7 +386,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -408,7 +408,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -447,7 +447,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -486,7 +486,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -525,7 +525,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -564,7 +564,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -595,10 +595,10 @@
           "fee": {
             "whole": "23"
           },
-          "until": {
+          "validUntil": {
             "whole": "255"
           },
-          "from": {
+          "validFrom": {
             "whole": "4294967295"
           }
         },
@@ -636,10 +636,10 @@
           "fee": {
             "whole": "24"
           },
-          "until": {
+          "validUntil": {
             "whole": "256"
           },
-          "from": {
+          "validFrom": {
             "whole": "4294967296"
           }
         },
@@ -685,7 +685,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -724,7 +724,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -751,7 +751,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -778,7 +778,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -815,7 +815,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -857,7 +857,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -891,7 +891,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -930,7 +930,7 @@
           "fee": {
             "whole": "-1"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -959,7 +959,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -993,7 +993,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1025,7 +1025,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1059,7 +1059,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1093,7 +1093,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1124,7 +1124,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1155,7 +1155,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1179,7 +1179,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1206,7 +1206,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1237,7 +1237,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1259,7 +1259,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1298,7 +1298,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1337,7 +1337,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1377,7 +1377,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1414,7 +1414,7 @@
             }
           ],
           "fee": "200000",
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1451,7 +1451,7 @@
             }
           ],
           "fee": 200000,
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1497,7 +1497,7 @@
           "fee": {
             "whole": "18446744073709551616"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           }
         },
@@ -1536,7 +1536,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": "1600"
+          "validUntil": "1600"
         },
         {
           "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
@@ -1573,7 +1573,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "18446744073709551616"
           }
         },
@@ -1612,10 +1612,10 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           },
-          "from": "1000"
+          "validFrom": "1000"
         },
         {
           "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
@@ -1652,10 +1652,10 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           },
-          "from": {
+          "validFrom": {
             "whole": "18446744073709551616"
           }
         },
@@ -1689,10 +1689,10 @@
           "fee": {
             "whole": "18446744073709551615"
           },
-          "until": {
+          "validUntil": {
             "whole": "18446744073709551615"
           },
-          "from": {
+          "validFrom": {
             "whole": "18446744073709551615"
           }
         },
@@ -1742,7 +1742,7 @@
           "fee": {
             "whole": "200000"
           },
-          "until": {
+          "validUntil": {
             "whole": "1600"
           },
           "id": "8d2043718f57216dd53b56d35efe429e589f9359c356b32a0fb2bcf468264306",
@@ -2010,7 +2010,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "8d2043718f57216dd53b56d35efe429e589f9359c356b32a0fb2bcf468264306",
@@ -2066,7 +2066,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "a7666745c2a8dbde66f02e4a255c8aa5db882b70917ac8fc814f41a6cd31c48a",
@@ -2077,7 +2077,7 @@
           "8f89f734568d1b8c6886e1c5f2cc6a0574d9c53821462319705916b7"
         ],
         "size": 502,
-        "from": {
+        "validFrom": {
           "whole": "1000"
         }
       }
@@ -2427,7 +2427,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "72e3ef783dd34170b369558e4cf472a69b537e491fb563560b5225bec90fa528",
@@ -2507,7 +2507,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "5c7636d5de08c29828a9e2a9a08dad9ba33d36f97b3e2bc6eb7b1d2c3a6fe7b6",
@@ -2610,7 +2610,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "aacdb2e684b75ce28d532259242982674ee0b786bfb40495e29289af98dafc97",
@@ -2830,7 +2830,7 @@
         "fee": {
           "whole": "200000"
         },
-        "until": {
+        "validUntil": {
           "whole": "1600"
         },
         "id": "d772d7c3b090cff7e6b538d8502127851f843a72c82966b5968ea7445f78246e",
@@ -3435,7 +3435,7 @@
       "refusal": "wrong-type"
     },
     {
-      "name": "a node takes this one: as my own harness writes it",
+      "name": "a node takes this one: the plainest one",
       "function": "readSignedAct",
       "input": [
         {

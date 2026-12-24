@@ -60,16 +60,20 @@ export function requestFor(terms: ChargeTerms, h: Uint8Array): Record<string, un
 /**
  * What a charge's request asks for, and the H that a client of this method signs when it pays: that of `externalId`.
  * The challenge names an H too (`readChallenge`). A buyer sees that the two are one. A charge whose fee the buyer is to
- * pay, or whose token is of another program, is no act's.
+ * pay, or whose token is of another program, is no act's. One that does not name the program is refused too: only the
+ * ledger knows it then. One that names no network is for `mainnet`, as the method has it.
  */
 export function termsOf(request: Record<string, unknown>): ChargeTerms & { hash: Uint8Array } {
   const details = detailsOf(request);
   const memo = placeOfHash(request["externalId"], "request.externalId");
-  const { feePayer, tokenProgram = PROGRAMS.token } = details;
+  const { feePayer, tokenProgram, network: named = "mainnet" } = details;
   if (feePayer !== true || tokenProgram !== PROGRAMS.token) {
-    throw refused("not-this-pairing", "the request is of a fee that the buyer pays, or of another program's token");
+    throw refused(
+      "not-this-pairing",
+      "the request is of a fee that the buyer pays, or does not name the Token Program as its token's",
+    );
   }
-  const word = string(details["network"], "request.methodDetails.network");
+  const word = string(named, "request.methodDetails.network");
   const network = Object.keys(NETWORKS).find((name) => NETWORKS[name] === word);
   if (network === undefined) {
     throw refused("not-this-pairing", `request.methodDetails.network is ${word}, not a network of this pairing`);
@@ -92,7 +96,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYL
 }
 
 /** A signed act's bytes, from a credential's `payload`. */
-export function signedActFromPayload(payload: Credential["payload"]): Uint8Array {
+export function signedActFromPayload(payload: Credential["payload"]): Uint8Array<ArrayBuffer> {
   const { type, transaction } = object(payload, "payload");
   if (type !== PAYLOAD_TYPE) {
     throw refused("not-this-pairing", `payload.type is ${shown(type)}, not ${PAYLOAD_TYPE}`);

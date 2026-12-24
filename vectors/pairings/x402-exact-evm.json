@@ -1,6 +1,6 @@
 {
   "about": "x402's exact scheme on the networks of Ethereum's kind, by the transfer method eip3009. The payload carries the authorization and its signature; the token's domain is in the requirements alone.",
-  "basis": "The messages are of x402's own form (specs/schemes/exact/scheme_exact_evm.md), and most of the cases were published with 0.10.0.",
+  "basis": "The messages are of x402's own form (specs/schemes/exact/scheme_exact_evm.md).",
   "cases": [
     {
       "name": "the scheme",

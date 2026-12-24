@@ -192,10 +192,10 @@ function fieldsOf(act: Act): Rlp[] {
   ];
 }
 
-const typed = (fields: Rlp[]): Uint8Array => joined([Uint8Array.of(TYPE), bytesOf(toRlp(fields))]);
+const typed = (fields: Rlp[]): Uint8Array<ArrayBuffer> => joined([Uint8Array.of(TYPE), bytesOf(toRlp(fields))]);
 
 /** What the sender signs. A fee payer's part is not in it, but that one is asked for is. */
-function toSignOf(act: Act): Uint8Array {
+function toSignOf(act: Act): Uint8Array<ArrayBuffer> {
   const signed: Act =
     act.feePayerSignature === "none" ? act : { ...act, feeToken: null, feePayerSignature: "requested" };
   return bytesOf(keccak256(typed(fieldsOf(signed))));
@@ -210,7 +210,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Act> {
 /**
  * A signed act's bytes, in Tempo's own form: 0x76, and the RLP of the transaction's fields and its sender's signature.
  */
-export function encodeSignedAct(act: Act, signature: Hex): Uint8Array {
+export function encodeSignedAct(act: Act, signature: Hex): Uint8Array<ArrayBuffer> {
   object(act, "the act");
   return typed([...fieldsOf(actOf(act, act.hash)), signatureIn(signature)]);
 }

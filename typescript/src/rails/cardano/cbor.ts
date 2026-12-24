@@ -155,8 +155,8 @@ export type Writable =
   | { raw: Uint8Array };
 
 /** A value as CBOR, each number and each length in as few bytes as hold it. A number has 64 bits at the most. */
-export function writeCbor(value: Writable): Uint8Array {
-  const headed = (major: number, count: bigint, body: Uint8Array[] = []): Uint8Array => {
+export function writeCbor(value: Writable): Uint8Array<ArrayBuffer> {
+  const headed = (major: number, count: bigint, body: Uint8Array[] = []): Uint8Array<ArrayBuffer> => {
     const [info, length] =
       count < 24n
         ? [Number(count), 0]
@@ -180,7 +180,7 @@ export function writeCbor(value: Writable): Uint8Array {
   if (value instanceof Map) {
     return headed(5, BigInt(value.size), [...value].flat().map(writeCbor));
   }
-  if ("raw" in value) return value.raw;
+  if ("raw" in value) return new Uint8Array(value.raw);
   if ("tag" in value) return headed(6, value.tag, [writeCbor(value.item)]);
   const items = value as readonly Writable[];
   return headed(4, BigInt(items.length), items.map(writeCbor));

@@ -81,7 +81,7 @@ interface Encoding<T> {
   decode: (bytes: Uint8Array) => T;
   encode: (value: T) => { finish: () => Uint8Array };
 }
-function encoded<T>(type: Encoding<T>, value: T): Uint8Array {
+function encoded<T>(type: Encoding<T>, value: T): Uint8Array<ArrayBuffer> {
   return new Uint8Array(type.encode(value).finish());
 }
 // What bytes hold, when they are its one encoding: no field that is not known, none twice or out of order, no number
@@ -118,7 +118,7 @@ function place(id: string): bigint {
  * The act a buyer is to sign: a transaction's body for each node of its terms, in their order, and alike but for the
  * node. A key signs each body by itself, as its bytes stand.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array[], Uint8Array[]> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>[], Uint8Array<ArrayBuffer>[]> {
   object(terms, "the terms");
   const { nodes, feePayer, validStart, validDuration, maxFee, asset, from, to } = terms;
   object(validStart, "validStart");
@@ -150,14 +150,14 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array[], Ui
   readBodies(bodies);
   return { act: bodies, toSign: bodies };
 }
-function forNode(body: object, node: string): Uint8Array {
+function forNode(body: object, node: string): Uint8Array<ArrayBuffer> {
   const bytes = encoded(proto.TransactionBody, { ...body, nodeAccountID: account(node, "a node") });
   // A number that is 0 is left out of the ledger's one encoding, and is not there once it is read.
   return encoded(proto.TransactionBody, proto.TransactionBody.decode(bytes));
 }
 
 // The rail's own list of transactions, one for each body.
-function listOf(bodies: Omit<Body, "node">[]): Uint8Array {
+function listOf(bodies: Omit<Body, "node">[]): Uint8Array<ArrayBuffer> {
   const transactionList = bodies.map(({ bodyBytes, signatures }) => ({
     signedTransactionBytes: encoded(proto.SignedTransaction, {
       bodyBytes,
@@ -171,7 +171,10 @@ function listOf(bodies: Omit<Body, "node">[]): Uint8Array {
  * A signed act's bytes: the rail's own list of transactions, one for each node. `signatures` holds, in the order of the
  * bodies, those over each. A wallet's are read with `readSignatureMap`.
  */
-export function encodeSignedAct(act: readonly Uint8Array[], signatures: readonly Signature[][]): Uint8Array {
+export function encodeSignedAct(
+  act: readonly Uint8Array[],
+  signatures: readonly Signature[][],
+): Uint8Array<ArrayBuffer> {
   if (list(signatures, "signatures").length !== list(act, "the act").length) {
     throw refused("bad-form", `there are signatures over ${signatures.length} bodies, and the act has ${act.length}`);
   }

@@ -15,11 +15,6 @@ export const SCHEME = "exact";
 export const ASSET_TRANSFER_METHOD = "default";
 
 /**
- * The least number of newer blocks that the scheme lets a seller ask for in `extra.confirmationPolicy`, and the most.
- */
-export const CONFIRMATIONS = { least: 0, most: 20 } as const;
-
-/**
  * The `extra` members the scheme needs: that the buyer pays the fee. It has none for H, which a client must know to put
  * in its place.
  */
@@ -45,7 +40,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { transaction: stri
 }
 
 /** A signed act's bytes, from `PaymentPayload.payload`: the buyer's whole transaction, as it is to be sent. */
-export function signedActFromPayload(payload: unknown): Uint8Array {
+export function signedActFromPayload(payload: unknown): Uint8Array<ArrayBuffer> {
   const members = object(payload, "payload");
   const bytes = decodeBase64(string(members["transaction"], "payload.transaction"));
   const nonce = string(members["nonce"], "payload.nonce");

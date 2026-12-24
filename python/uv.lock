@@ -451,17 +451,17 @@ dependencies = [
 requires-dist = [
     { name = "eth-account", specifier = "==0.14.0" },
     { name = "eth-keys", specifier = "==0.8.0" },
-    { name = "integraledger-lcp-core", specifier = "==0.1.0" },
+    { name = "integraledger-lcp-core", specifier = "==0.2.0" },
     { name = "pycryptodome", specifier = "==3.24.1" },
 ]
 
 [[package]]
 name = "integraledger-lcp-core"
-version = "0.1.0"
+version = "0.2.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/6d/c4/01a914cfdc861a7ee75466c3562cc38c6aea659b71ad83a3021adb6540e5/integraledger_lcp_core-0.1.0.tar.gz", hash = "sha256:5030843b7662437921968cd502b4852ba4d8d58fcf40ca1d3905c461444aeeef", size = 28083, upload-time = "2026-12-16T15:32:57.301Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/cc/033307f495c958604ae94619421f78ff0321538de6399001bf9730c43b8a/integraledger_lcp_core-0.2.0.tar.gz", hash = "sha256:415c0daeb7abcdb785b47a00fd91ff3c1e99b109153e6624d9f820f8df11a096", size = 28754 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/15/8e/f41396570f865c48159035e53f4f27a2e3e5694d74b00ab5f89465140793/integraledger_lcp_core-0.1.0-py3-none-any.whl", hash = "sha256:b36c1ab7f98e1a03d3cf22c5c362499385be81c6f46649ddbcabb4c5d05cfe4e", size = 37283, upload-time = "2026-12-16T15:32:56.353Z" },
+    { url = "https://files.pythonhosted.org/packages/08/e0/c068acb3e1fd47c1a6eae7208fd982bb147ac0ad1e647afdd94d99456cb1/integraledger_lcp_core-0.2.0-py3-none-any.whl", hash = "sha256:6dfc40339d24a65684bb3dadcadc0f5a150c73731987a6800e906b3fd3e01ad0", size = 37567 },
 ]
 
 [[package]]

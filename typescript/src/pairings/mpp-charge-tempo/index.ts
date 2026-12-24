@@ -86,7 +86,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYL
  * form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place. That
  * address is dropped, for the signature says whose the act is. It is given in the rail's own form, whichever was sent.
  */
-export function signedActFromPayload(payload: Credential["payload"]): Uint8Array {
+export function signedActFromPayload(payload: Credential["payload"]): Uint8Array<ArrayBuffer> {
   const { type, signature, hash } = object(payload, "payload");
   if (type !== PAYLOAD_TYPE) {
     throw refused("not-this-pairing", `payload.type is ${shown(type)}, not ${PAYLOAD_TYPE}`);

@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@integraledger/lcp-core':
-        specifier: 0.1.0
-        version: 0.1.0
+        specifier: 0.2.0
+        version: 0.2.0
       '@noble/curves':
         specifier: 1.9.1
         version: 1.9.1
@@ -291,8 +291,8 @@ packages:
     resolution: {integrity: sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ==}
     engines: {node: '>=18.18'}
 
-  '@integraledger/lcp-core@0.1.0':
-    resolution: {integrity: sha512-viWRQhtqR4OXyKn7S0rNcsgDGsd+KeiYEh5IQEAe3WesRKeQsXON9dQvE1/mqHW8vln5XrjFpRU6HxdIP/+GeA==}
+  '@integraledger/lcp-core@0.2.0':
+    resolution: {integrity: sha512-t8IoTcOSjEVonQe01NZuXWrkxQycwUOGPeEhF0ul827Q1ChJVNTzg2EO2lQ/XB72Pqt8csUlrK6XEyDHE8boEg==}
     engines: {node: '>=24.22.1'}
 
   '@isaacs/nonrecursive-glob-match@1.1.9':
@@ -1473,7 +1473,7 @@ snapshots:
 
   '@humanwhocodes/retry@0.4.3': {}
 
-  '@integraledger/lcp-core@0.1.0': {}
+  '@integraledger/lcp-core@0.2.0': {}
 
   '@isaacs/nonrecursive-glob-match@1.1.9': {}
 

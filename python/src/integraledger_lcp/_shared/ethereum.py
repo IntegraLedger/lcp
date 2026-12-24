@@ -8,7 +8,7 @@ from eth_keys.datatypes import Signature
 from eth_keys.exceptions import BadSignature
 
 from integraledger_lcp._shared.members import string
-from integraledger_lcp._shared.refusal import Refusal, refused, shown
+from integraledger_lcp._shared.refusal import Word, refused, shown
 
 
 def keccak256(data: bytes) -> bytes:
@@ -53,7 +53,7 @@ def is_network(name: str) -> bool:
     return chain_in(name) is not None
 
 
-def chain_of(network: object, otherwise: Refusal) -> int:
+def chain_of(network: object, otherwise: Word) -> int:
     """The number of a network of this kind. Any other name is refused, by the word that the unit has for it."""
     chain = chain_in(string(network, "the network"))
     if chain is None:

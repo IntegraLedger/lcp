@@ -8,7 +8,7 @@ import { refused, shown } from "./refusal.js";
 export type Hex = `0x${string}`;
 
 export const hexOf = (bytes: Uint8Array): Hex => `0x${toHex(bytes)}`;
-export const bytesOf = (hex: Hex): Uint8Array => fromHex(hex.slice(2));
+export const bytesOf = (hex: Hex): Uint8Array<ArrayBuffer> => fromHex(hex.slice(2));
 
 /** Whole bytes as 0x-prefixed hex digits, given in lower case: so many of them, or one at the least. */
 export function hexIn(value: unknown, path: string, length?: number): Hex {

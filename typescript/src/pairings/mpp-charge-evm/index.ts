@@ -6,7 +6,7 @@ import type { Credential } from "../../protocols/mpp/index.js";
 import { decodeSignedAct, encodeSignedAct, hashInPlace, type Domain } from "../../rails/evm/index.js";
 import { detailsOf } from "../../shared/charge.js";
 import { address, chainNumber } from "../../shared/ethereum.js";
-import { decimal, isNamed, list, object, string, uint } from "../../shared/members.js";
+import { decimal, list, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
 
 /** The Payment method and intent this pairing joins. */
@@ -17,12 +17,12 @@ export const INTENT = "charge";
 export const PAYLOAD_TYPE = "authorization";
 
 /**
- * What an act is for, by the number that a challenge's id has for it. A charge that carries H is itself the proof of
- * the agreement. Where a sale is paid by something that carries none, an agreement for zero lands first. The numbers say
- * nothing but which of the two it is, and never change: nonces that stand on ledgers are made with them.
+ * What an act is for: a charge, which proves the agreement by carrying H, or the agreement alone, for nothing, where the
+ * sale is then paid in a way that carries no H. A token takes a nonce of one payer's once. So all charges for one H are
+ * taken once between them, whatever they ask for, and an agreement that has landed does not use that up.
  */
-export const POSITIONS = { charge: 0, agreement: 16 } as const;
-export type Role = keyof typeof POSITIONS;
+export const ROLES = ["charge", "agreement"] as const;
+export type Role = (typeof ROLES)[number];
 
 const REALM_PREFIX = "lcp:sha256:";
 
@@ -33,23 +33,27 @@ const REALM_PREFIX = "lcp:sha256:";
  */
 export function challengeFor(h: Uint8Array, role: Role, network: string, token: string): { id: string; realm: string } {
   const chainId = chainNumber(network);
-  if (!isNamed(role, POSITIONS)) {
-    throw refused("wrong-type", `an act is for ${Object.keys(POSITIONS).join(" or ")}, and not for ${shown(role)}`);
+  if (!ROLES.includes(role)) {
+    throw refused("wrong-type", `an act is for ${ROLES.join(" or ")}, and not for ${shown(role)}`);
   }
   return {
-    id: `${encodeBase64Url(writeHashBytes(h))}.${POSITIONS[role]}.${chainId}.${address(token, "the token")}`,
+    id: `${encodeBase64Url(writeHashBytes(h))}.${role}.${chainId}.${address(token, "the token")}`,
     realm: `${REALM_PREFIX}${writeHashHex(h)}`,
   };
 }
 
-/** The 32 bytes that stand for H as the act's nonce: what a client of this method makes of that challenge. */
-export function nonceFor(h: Uint8Array, role: Role, network: string, token: string): Uint8Array {
+/**
+ * The 32 bytes that stand for H as the act's nonce: what a client of this method makes of that challenge. It is made as
+ * the method's own library `mppx` makes it, at both ends: of the id and the realm as a JSON list. The method's draft
+ * (draft-evm-charge-00, section 5.3.1) puts the two behind each other instead, and that library takes no such nonce.
+ */
+export function nonceFor(h: Uint8Array, role: Role, network: string, token: string): Uint8Array<ArrayBuffer> {
   const { id, realm } = challengeFor(h, role, network, token);
   return readHashHex(keccak256(new TextEncoder().encode(JSON.stringify([id, realm]))));
 }
 
 /** H, from a challenge's realm. */
-export function hashInRealm(realm: string): Uint8Array {
+export function hashInRealm(realm: string): Uint8Array<ArrayBuffer> {
   if (!string(realm, "the realm").startsWith(REALM_PREFIX)) {
     throw refused("not-this-pairing", `the realm is not ${REALM_PREFIX} and an H: ${realm}`);
   }
@@ -136,7 +140,10 @@ export function payloadFromSignedAct(
  * A signed act's bytes, from a credential's `payload` and the request it answers. A seller gives the request that it
  * sent, and never the one that the credential repeats: the network and the token's domain are taken from it.
  */
-export function signedActFromPayload(payload: Credential["payload"], request: Record<string, unknown>): Uint8Array {
+export function signedActFromPayload(
+  payload: Credential["payload"],
+  request: Record<string, unknown>,
+): Uint8Array<ArrayBuffer> {
   const carried = object(payload, "payload");
   if (carried["type"] !== PAYLOAD_TYPE) {
     throw refused("not-this-pairing", `payload.type is ${shown(carried["type"])}, not ${PAYLOAD_TYPE}`);

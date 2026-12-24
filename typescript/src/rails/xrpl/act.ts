@@ -87,7 +87,7 @@ const numberToWrite = (value: number | undefined, name: string): number | undefi
   value === undefined ? undefined : Number(uint(value, 32, name));
 
 // A member that is undefined is left out.
-function written(payment: Json): Uint8Array {
+function written(payment: Json): Uint8Array<ArrayBuffer> {
   try {
     return fromHex(encode(payment));
   } catch (error) {
@@ -96,7 +96,7 @@ function written(payment: Json): Uint8Array {
 }
 
 // What a key signs of an act, signed already or not: all of it but the signature, behind the ledger's own four bytes.
-const messageOf = (act: Uint8Array): Uint8Array => fromHex(encodeForSigning(jsonOf(act)));
+const messageOf = (act: Uint8Array): Uint8Array<ArrayBuffer> => fromHex(encodeForSigning(jsonOf(act)));
 
 /**
  * The act a buyer is to sign. `act` is the Payment in the ledger's own bytes, with no signature in it yet. `toSign` is
@@ -104,7 +104,7 @@ const messageOf = (act: Uint8Array): Uint8Array => fromHex(encodeForSigning(json
  * first half of their SHA-512. A wallet that signs a Payment in JSON is given `hashInPlace(h)` as its InvoiceID
  * instead.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>> {
   object(terms, "the terms");
   const number = numberToWrite(terms.number, "number");
   if (typeof terms.byTicket !== "boolean") {
@@ -129,7 +129,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
 }
 
 /** A signed act's bytes: the Payment as the ledger writes it, with the signature of the key it names. */
-export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array {
+export function encodeSignedAct(act: Uint8Array, signature: Uint8Array): Uint8Array<ArrayBuffer> {
   const own = actBytes(act, LONGEST);
   readPayment(own, UNSIGNED);
   const signed = written({ ...jsonOf(own), TxnSignature: digitsOf(bytes(signature, "the signature")) });

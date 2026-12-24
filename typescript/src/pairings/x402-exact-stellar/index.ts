@@ -15,6 +15,10 @@ export const SCHEME = "exact";
 /**
  * The `extra` members the scheme needs: that whoever settles pays the fee. It has none for H, which a client must know
  * to put in its place.
+ *
+ * H is a call of its own under the transfer, which moves nothing. The scheme forbids a call that authorizes more than the
+ * transfer, and whoever settles has to admit this one: x402's own reference facilitator refuses every call that it finds
+ * there.
  */
 export function extraFor(): { areFeesSponsored: true } {
   return { areFeesSponsored: true };
@@ -62,7 +66,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { transaction: stri
  * make the call that is authorized and nothing else. Its source, its fee and its sequence are not looked at, since
  * whoever settles makes another around the same act.
  */
-export function signedActFromPayload(payload: unknown): Uint8Array {
+export function signedActFromPayload(payload: unknown): Uint8Array<ArrayBuffer> {
   const transaction = string(object(payload, "payload")["transaction"], "payload.transaction");
   let operations;
   try {
@@ -84,5 +88,5 @@ export function signedActFromPayload(payload: unknown): Uint8Array {
   if (!sameBytes(made.func.toXdr(), entry.rootInvocation.function.toXdr())) {
     throw refused("not-this-act", "the transaction makes another call than the one that is authorized");
   }
-  return entry.toXdr();
+  return new Uint8Array(entry.toXdr());
 }

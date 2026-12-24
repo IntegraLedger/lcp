@@ -48,7 +48,7 @@ export function payloadFromSignedAct(signedAct: Uint8Array): ExactAlgorandPayloa
 }
 
 /** A signed act's bytes, from `PaymentPayload.payload`. */
-export function signedActFromPayload(payload: unknown): Uint8Array {
+export function signedActFromPayload(payload: unknown): Uint8Array<ArrayBuffer> {
   const { paymentGroup, paymentIndex } = object(payload, "payload");
   const bytes = joined(
     list(paymentGroup, "payload.paymentGroup").map((each, i) => {

@@ -1,6 +1,8 @@
 from typing import Literal
 
-Refusal = Literal[
+from integraledger_lcp_core import Refusal
+
+Word = Literal[
     # A value is not of the type that is asked for, or a member is absent.
     "wrong-type",
     # Text or bytes are not in their one written form.
@@ -33,11 +35,11 @@ Refusal = Literal[
 """The words that name a refusal. A refusal raised by LCP-Core carries LCP-Core's own word."""
 
 
-def refused(code: Refusal, message: str) -> ValueError:
+def refused(code: Word, message: str) -> Refusal:
     """An error whose `code` is the word that names the refusal. Its message explains it and is not fixed."""
-    error = ValueError(message)
-    error.code = code  # type: ignore[attr-defined]
-    return error
+    refusal = Refusal(message)
+    refusal.code = code
+    return refusal
 
 
 def shown(value: object) -> str:

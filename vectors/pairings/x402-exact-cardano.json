@@ -15,15 +15,6 @@
       "output": "default"
     },
     {
-      "name": "the newer blocks a seller may ask for",
-      "function": "CONFIRMATIONS",
-      "input": [],
-      "output": {
-        "least": 0,
-        "most": 20
-      }
-    },
-    {
       "name": "what the scheme needs of the seller",
       "function": "extraFor",
       "input": [],

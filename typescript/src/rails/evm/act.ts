@@ -151,7 +151,7 @@ function asTokensTakeIt(act: Act, signature: Hex): Hex {
  * A signed act's bytes, in a form that is this package's own and no outside protocol's: the ABI encoding of the token's
  * domain, member by member, and then of the arguments of `transferWithAuthorization` with the signature as `bytes`.
  */
-export function encodeSignedAct(act: Terms & { hash: Uint8Array }, signature: string): Uint8Array {
+export function encodeSignedAct(act: Terms & { hash: Uint8Array }, signature: string): Uint8Array<ArrayBuffer> {
   object(act, "the act");
   const { domain, hash, ...terms } = actOf(act, act.hash);
   const written = asTokensTakeIt({ domain, hash, ...terms }, hexIn(signature, "the signature"));

@@ -22,12 +22,12 @@
     },
     {
       "name": "what an act is for",
-      "function": "POSITIONS",
+      "function": "ROLES",
       "input": [],
-      "output": {
-        "charge": 0,
-        "agreement": 16
-      }
+      "output": [
+        "charge",
+        "agreement"
+      ]
     },
     {
       "name": "a charge's id and realm",
@@ -41,7 +41,7 @@
         "0x036CbD53842c5426634e7929541eC2318f3dCF7e"
       ],
       "output": {
-        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.0.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.charge.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
         "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
       }
     },
@@ -57,7 +57,7 @@
         "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
       ],
       "output": {
-        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.16.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.agreement.84532.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
         "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
       }
     },
@@ -86,7 +86,7 @@
         "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
       ],
       "output": {
-        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.0.9007199254740991.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
+        "id": "qpgb7fgIjJkVlyIuVANEwypQquCWQgSpc_kZ-JNx_Xg.charge.9007199254740991.0x036cbd53842c5426634e7929541ec2318f3dcf7e",
         "realm": "lcp:sha256:0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
       }
     },
@@ -167,7 +167,7 @@
         "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
       ],
       "output": {
-        "bytes": "a3f9a22267564e9e4bd70ccd789fe5c50a24800785f5f51ad1c3a6c76861b0b8"
+        "bytes": "7babe8051362ab5466152ddb4ef75ccc15cab57e32053a6c0cdc5b65011a7736"
       }
     },
     {
@@ -182,7 +182,7 @@
         "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
       ],
       "output": {
-        "bytes": "e7b58098010d8aee646c40f82ec387396aaac5163c41ef14d370f6191a2f949c"
+        "bytes": "d1d90df7a2de48b06bcfff54ddcbf84a57d7113dac0df0204f7b9d1d8d7b3818"
       }
     },
     {

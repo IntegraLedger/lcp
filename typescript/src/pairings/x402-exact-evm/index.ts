@@ -71,7 +71,10 @@ export function payloadFromSignedAct(signedAct: Uint8Array, accepted: PaymentReq
  * A signed act's bytes, from `PaymentPayload.payload` and the requirements that it answers. A seller gives those it
  * offered, and never those that the message repeats: the network and the token's domain are taken from them.
  */
-export function signedActFromPayload(payload: PaymentPayload["payload"], accepted: PaymentRequirements): Uint8Array {
+export function signedActFromPayload(
+  payload: PaymentPayload["payload"],
+  accepted: PaymentRequirements,
+): Uint8Array<ArrayBuffer> {
   const { authorization, signature } = object(payload, "payload");
   const { from, to, value, validAfter, validBefore, nonce } = object(authorization, "payload.authorization");
   return encodeSignedAct(

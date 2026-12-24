@@ -30,6 +30,6 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { transaction: stri
 }
 
 /** A signed act's bytes, from `PaymentPayload.payload`: the rail's own list of transactions, as it stands. */
-export function signedActFromPayload(payload: unknown): Uint8Array {
+export function signedActFromPayload(payload: unknown): Uint8Array<ArrayBuffer> {
   return decodeBase64(string(object(payload, "payload")["transaction"], "payload.transaction"));
 }

@@ -16,7 +16,7 @@ __all__ = [
     "INTENT",
     "METHOD",
     "PAYLOAD_TYPE",
-    "POSITIONS",
+    "ROLES",
     "ChallengeNames",
     "ChargePayload",
     "ChargeTerms",
@@ -40,10 +40,10 @@ PAYLOAD_TYPE: Final = "authorization"
 
 type Role = Literal["charge", "agreement"]
 
-POSITIONS: dict[Role, int] = {"charge": 0, "agreement": 16}
-"""What an act is for, by the number that a challenge's id has for it. A charge that carries H is itself the proof of
-the agreement. Where a sale is paid by something that carries none, an agreement for zero lands first. The numbers say
-nothing but which of the two it is, and never change: nonces that stand on ledgers are made with them."""
+ROLES: tuple[Role, ...] = ("charge", "agreement")
+"""What an act is for: a charge, which proves the agreement by carrying H, or the agreement alone, for nothing, where the
+sale is then paid in a way that carries no H. A token takes a nonce of one payer's once. So all charges for one H are
+taken once between them, whatever they ask for, and an agreement that has landed does not use that up."""
 
 _REALM_PREFIX = "lcp:sha256:"
 
@@ -93,16 +93,18 @@ def challenge_for(h: bytes, role: Role, network: str, token: str) -> ChallengeNa
     that it stands on. Whoever holds the ATR and sees the act on its ledger makes the nonce again with nothing else in
     hand: the network and the token are the act's own, and the rest is published here."""
     chain = chain_number(network)
-    if not isinstance(role, str) or role not in POSITIONS:
-        raise refused("wrong-type", f"an act is for {' or '.join(POSITIONS)}, and not for {shown(role)}")
+    if not isinstance(role, str) or role not in ROLES:
+        raise refused("wrong-type", f"an act is for {' or '.join(ROLES)}, and not for {shown(role)}")
     return {
-        "id": f"{encode_base64url(write_hash_bytes(h))}.{POSITIONS[role]}.{chain}.{address(token, 'the token')}",
+        "id": f"{encode_base64url(write_hash_bytes(h))}.{role}.{chain}.{address(token, 'the token')}",
         "realm": f"{_REALM_PREFIX}{write_hash_hex(h)}",
     }
 
 
 def nonce_for(h: bytes, role: Role, network: str, token: str) -> bytes:
-    """The 32 bytes that stand for H as the act's nonce: what a client of this method makes of that challenge."""
+    """The 32 bytes that stand for H as the act's nonce: what a client of this method makes of that challenge. It is made
+    as the method's own library `mppx` makes it, at both ends: of the id and the realm as a JSON list. The method's draft
+    (draft-evm-charge-00, section 5.3.1) puts the two behind each other instead, and that library takes no such nonce."""
     names = challenge_for(h, role, network, token)
     return keccak256(canonical_json([names["id"], names["realm"]]).encode())
 

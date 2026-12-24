@@ -20,7 +20,7 @@ export interface ReadSignedAct {
  * An act not yet signed. `act` is what `encodeSignedAct` takes, and `toSign` is what a key or a wallet of the rail is
  * given to sign.
  */
-export interface BuiltAct<Act, ToSign = Uint8Array> {
+export interface BuiltAct<Act, ToSign = Uint8Array<ArrayBuffer>> {
   act: Act;
   toSign: ToSign;
 }
@@ -29,7 +29,7 @@ export interface BuiltAct<Act, ToSign = Uint8Array> {
  * The bytes an act is read from, as a copy: whoever gave them may write over their own while a signature is checked.
  * `longest` is there on a rail whose own library takes far longer to read many bytes than few.
  */
-export function actBytes(value: unknown, longest = Infinity): Uint8Array {
+export function actBytes(value: unknown, longest = Infinity): Uint8Array<ArrayBuffer> {
   if (!(value instanceof Uint8Array)) {
     throw refused("wrong-type", "an act is read from bytes");
   }

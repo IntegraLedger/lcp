@@ -26,7 +26,7 @@ import {
 export const H_PLACE = { transaction: "axfer", field: "lx" } as const;
 
 /** H as it is written in its place: the lease. */
-export function hashInPlace(h: Uint8Array): Uint8Array {
+export function hashInPlace(h: Uint8Array): Uint8Array<ArrayBuffer> {
   return writeHashBytes(h);
 }
 
@@ -162,8 +162,9 @@ function only(fields: Fields, { what, must, may }: Kind): void {
 }
 
 // What is signed, and what is hashed, begins with letters that say what it is.
-const after = (letters: string, bytes: Uint8Array): Uint8Array => joined([new TextEncoder().encode(letters), bytes]);
-const toSignOf = (transaction: Fields): Uint8Array => after("TX", written(transaction));
+const after = (letters: string, bytes: Uint8Array): Uint8Array<ArrayBuffer> =>
+  joined([new TextEncoder().encode(letters), bytes]);
+const toSignOf = (transaction: Fields): Uint8Array<ArrayBuffer> => after("TX", written(transaction));
 const idOf = (transaction: Fields): Uint8Array => sha512_256(toSignOf(transaction));
 
 /** The name of a group: it holds these transactions, in this order, and no other. */
@@ -183,7 +184,7 @@ const roundIn = (value: unknown): number => {
  * The act a buyer is to sign. `act` is the transactions as a node takes them, with no signature on any, and `toSign`
  * what the buyer's key signs. Where another account pays the fee, its transaction moves nothing and stands first.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>> {
   object(terms, "the terms");
   const { genesisHash, from, to, asset, amount, firstRound, lastRound, fee, feePayer } = terms;
   const [first, last] = [uint(firstRound, 53, "firstRound"), uint(lastRound, 53, "lastRound")];
@@ -229,7 +230,7 @@ export function encodeSignedAct(
   act: Uint8Array,
   signature: Uint8Array | SaltedSignature,
   signedBy?: string,
-): Uint8Array {
+): Uint8Array<ArrayBuffer> {
   const members = read(actBytes(act));
   const its = isObject(signature)
     ? { pqsig: writeSalted(signature as SaltedSignature) }

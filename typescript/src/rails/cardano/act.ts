@@ -43,9 +43,9 @@ export interface Terms {
   outputs: { address: string; holds: Holds }[];
   fee: bigint;
   /** The first slot in which it can no longer land. */
-  until: bigint;
+  validUntil: bigint;
   /** The first slot in which it can land, where it says one. */
-  from?: bigint;
+  validFrom?: bigint;
 }
 
 /** One output of a signed act, with the size of its own bytes and of what it holds, by which the ledger judges it. */
@@ -202,7 +202,15 @@ function hashIn(beside: Cbor): Uint8Array {
 
 // What a body may hold, by the number of each: every other member moves value that inputs and outputs do not show, or
 // lets the ledger take the transaction and not do what it says.
-const BODY = { inputs: 0n, outputs: 1n, fee: 2n, until: 3n, metadataHash: 7n, from: 8n, network: 15n } as const;
+const BODY = {
+  inputs: 0n,
+  outputs: 1n,
+  fee: 2n,
+  validUntil: 3n,
+  metadataHash: 7n,
+  validFrom: 8n,
+  network: 15n,
+} as const;
 const SIGNATURES = 0n;
 // The ledger numbers the outputs of one transaction in so many bits.
 const PLACE_BITS = 16;
@@ -225,15 +233,15 @@ function readBody(signed: Cbor, beside: Cbor): Omit<SignedAct, "signers" | "size
   if (toHex(bytesOf(body.get(BODY.metadataHash), 32, "hash of its metadata")) !== toHex(hashOf(beside.raw, 32))) {
     throw refused("no-hash", "the metadata beside the transaction is not what its signer signed for");
   }
-  const [from, network] = [body.get(BODY.from), body.get(BODY.network)];
+  const [validFrom, network] = [body.get(BODY.validFrom), body.get(BODY.network)];
   return {
     id: toHex(hashOf(signed.raw, 32)),
     hash: hashIn(beside),
     inputs,
     outputs,
     fee: whole(body.get(BODY.fee), "fee"),
-    until: whole(body.get(BODY.until), "time after which it can no longer land"),
-    ...(from === undefined ? {} : { from: whole(from, "time before which it cannot land") }),
+    validUntil: whole(body.get(BODY.validUntil), "time after which it can no longer land"),
+    ...(validFrom === undefined ? {} : { validFrom: whole(validFrom, "time before which it cannot land") }),
     ...(network === undefined ? {} : { network: whole(network, "network") }),
   };
 }
@@ -290,18 +298,18 @@ function inputToWrite(input: unknown, at: number): Writable {
  * (CIP-30), and `toSign` is its id, which a key signs. What the inputs hold, how much the fee must be and how much coin
  * an output must hold are the ledger's to say, and are not looked at here.
  */
-export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
+export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array<ArrayBuffer>> {
   object(terms, "the terms");
-  const { inputs, outputs, fee, until, from } = terms;
+  const { inputs, outputs, fee, validUntil, validFrom } = terms;
   const metadata = writeCbor(new Map([[BigInt(H_PLACE.label), new Map([[H_PLACE.member, hashInPlace(h).msg]])]]));
   const body = writeCbor(
     new Map<bigint, Writable>([
       [BODY.inputs, { tag: SET, item: list(inputs, "inputs").map(inputToWrite) }],
       [BODY.outputs, list(outputs, "outputs").map(outputToWrite)],
       [BODY.fee, uint(fee, 64, "fee")],
-      [BODY.until, uint(until, 64, "until")],
+      [BODY.validUntil, uint(validUntil, 64, "validUntil")],
       [BODY.metadataHash, hashOf(metadata, 32)],
-      ...(from === undefined ? [] : [[BODY.from, uint(from, 64, "from")] as const]),
+      ...(validFrom === undefined ? [] : [[BODY.validFrom, uint(validFrom, 64, "validFrom")] as const]),
     ]),
   );
   const { id } = readBody(readCbor(body), readCbor(metadata));
@@ -309,7 +317,7 @@ export function buildAct(terms: Terms, h: Uint8Array): BuiltAct<Uint8Array> {
 }
 
 /** A signed act's bytes: the transaction with the signatures of the keys that hold what it spends. */
-export function encodeSignedAct(act: Uint8Array, signatures: readonly Signature[]): Uint8Array {
+export function encodeSignedAct(act: Uint8Array, signatures: readonly Signature[]): Uint8Array<ArrayBuffer> {
   const [signed, , beside] = partsOf(actBytes(act));
   const pairs = list(signatures, "the signatures").map((each, i) => {
     const { key, signature } = object(each, `signatures[${i}]`);

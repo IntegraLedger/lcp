@@ -112,6 +112,14 @@ a challenge that holds `encode_request(request_for(…))`; `place_legal_context`
 `decode_challenge_header`, `decode_request` and `encode_credential_header`. `read_payment_payload` and `read_credential`
 give the H and the link that a buyer's message names, to find the sale by.
 
+**An agreement by itself.** Where a sale is paid in a way that carries no H, as by card, the buyer signs the agreement
+alone first, and the price is paid after it. It is an ordinary act for nothing. On MPP's `evm` its challenge and its nonce
+are made with `"agreement"` in the place of `"charge"`.
+
+**Whoever settles has to take H where it stands.** Ask that of a facilitator that you did not write. On MPP's `evm`,
+`nonce_for` makes the nonce as the method's own library `mppx` does at both ends. The method's draft writes it another
+way, which that library does not take.
+
 ## An example: a buyer pays by x402 on Base, and the seller reads it
 
 ```python
@@ -213,8 +221,8 @@ for each thousand characters. Bound the header first: honest ones have some 2,00
 
 ## Refusals
 
-A function refuses what it is given by an exception whose `code` is one fixed word. Its message explains it and is not
-fixed.
+A function refuses what it is given by a `Refusal`, the `ValueError` of `integraledger_lcp_core`, whose `code` is one
+fixed word. Its message explains it and is not fixed.
 
 | The word | What is wrong |
 |---|---|

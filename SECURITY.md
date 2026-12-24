@@ -30,7 +30,8 @@ messages. A vulnerability is anything that breaks it:
   hold;
 - a read that accepts a message whose places disagree, or one that says `proved` of an act that its signer's own key did not
   sign;
-- two different byte forms accepted for one signed act, or one header value read two ways;
+- two different byte forms accepted for one signed act, or one header value read two ways. On Cardano the ledger itself
+  takes several forms of a transaction's signatures, and the act's `id` is what names it;
 - a crafted input that makes a function use unbounded memory or time, or fail other than by the refusal the vectors
   name.
 

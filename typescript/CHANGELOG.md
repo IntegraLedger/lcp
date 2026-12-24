@@ -11,7 +11,7 @@ Versions 0.1.0 to 0.9.1 were released from the repository
 ## [Unreleased]
 
 This is a breaking release. Every rail now has the same names, seven rails are new, and code written for 0.10.0 needs
-the changes listed under "Changed".
+the changes listed under "Changed" and "Removed".
 
 ### Added
 
@@ -24,7 +24,6 @@ the changes listed under "Changed".
   its place, for whoever builds payments with a ledger's own library.
 - **Accounts that are contracts** (ERC-1271) on `rails/evm`. A signature can be of any length. `readSignedAct` answers
   `proved`: whether the bytes alone show that the account's own key signed. Where it is false, only the ledger can say.
-- Every x402 pairing carries a signed act into a payload, and not only out of one.
 - `termsOf` of MPP's pairings gives the H that a client signs for the request, beside what the charge asks for.
 
 ### Changed
@@ -47,10 +46,17 @@ the changes listed under "Changed".
   bits.
 - **A ledger's library is installed by whoever uses that ledger.** Each is an optional peer dependency: for `rails/evm`
   install `viem` beside this package.
+- The bytes that a unit gives are typed `Uint8Array<ArrayBuffer>`, so that `fetch`, `Blob` and `crypto.subtle` take them.
 - What a stranger can send is answered, or refused by an error with a `code`, whatever stands in it. The bytes of an act
   are copied before they are read.
 - The page says what a seller must see to beside what the package reads, and what to ask each ledger.
 - The vectors have one file for each entry point, in a folder for each kind, and one form for bytes and whole numbers.
+
+### Removed
+
+- `rails/evm`: `TRANSFER_WITH_AUTHORIZATION_TYPES`, which is `toSign.types` of what `buildAct` gives, and the types
+  `Authorization`, `TransferWithAuthorization` and `TransferWithAuthorizationTypedData`: `Terms`, `Act` and what
+  `buildAct` gives are in their place.
 
 ## [0.10.0] - 2026-12-16
 

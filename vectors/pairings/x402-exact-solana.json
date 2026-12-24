@@ -42,6 +42,96 @@
       "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
     },
     {
+      "name": "requirements that split the amount",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "splits": [
+              {
+                "recipient": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+                "amount": "1"
+              }
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements that take transactions of version 1 alone",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "transactionVersions": [
+              1
+            ]
+          }
+        }
+      ],
+      "refusal": "not-this-pairing"
+    },
+    {
+      "name": "requirements that take transactions of both versions",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "transactionVersions": [
+              0,
+              1
+            ]
+          }
+        }
+      ],
+      "output": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1"
+    },
+    {
+      "name": "requirements whose versions are no list",
+      "function": "networkOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "amount": "1000",
+          "asset": "BmPsnGzkgE7rgHwc46aKL6n2qfE3PVEfxbS3hUnHGBN3",
+          "payTo": "8f7i4zUR2MACLGC7pwPeNP8DdMfV2NrGZkVpU1DmzbS3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "feePayer": "EbnLGBoyVshoewj92FXpQ2G87y5TCMJsxNzAtxEWuZi7",
+            "memo": "ffpGyj7p_z9Hv7pTC8847eHV72V3DwAhxzbxfy5Wwm8",
+            "transactionVersions": 0
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "requirements of another scheme",
       "function": "networkOf",
       "input": [

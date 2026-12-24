@@ -1,5 +1,5 @@
 /** The words that name a refusal. A refusal raised by LCP-Core carries LCP-Core's own word. */
-export type Refusal =
+type Refusal =
   /** A value is not of the type that is asked for, or a member is absent. */
   | "wrong-type"
   /** Text or bytes are not in their one written form. */
