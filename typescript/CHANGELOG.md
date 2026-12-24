@@ -8,7 +8,7 @@ Versions 0.1.0 to 0.9.1 were released from the repository
 [IntegraLedger/integra-protocol](https://github.com/IntegraLedger/integra-protocol), and their entries are in its
 `lcp/CHANGELOG.md`. From 0.10.0 the package is released from [IntegraLedger/lcp](https://github.com/IntegraLedger/lcp).
 
-## [Unreleased]
+## [0.11.0] - 2026-12-24
 
 This is a breaking release. Every rail now has the same names, seven rails are new, and code written for 0.10.0 needs
 the changes listed under "Changed" and "Removed".

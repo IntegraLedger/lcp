@@ -1,6 +1,6 @@
 {
   "name": "@integraledger/lcp",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the Legal Context Protocol: build what the buyer signs, and read back who agreed to what.",
   "license": "Apache-2.0",
   "repository": {

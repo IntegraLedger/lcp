@@ -4,7 +4,7 @@ Every release of `integraledger-lcp`, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may remove or
 rename modules and their names and change a function's arguments or answers; a patch release does not.
 
-## [Unreleased]
+## [0.11.0] - 2026-12-24
 
 This is a breaking release. Every rail now has the same names, Tempo and MPP are new, and code written for 0.10.0 needs
 the changes listed here. What 0.10.0 had is there under these names:

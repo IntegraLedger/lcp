@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "integraledger-lcp"
-version = "0.10.0"
+version = "0.11.0"
 description = "The rail units, protocol units and pairings of the Legal Context Protocol: for one rail or one outside protocol, the standard place for H, the SHA-256 of the Agentic Transaction Record, and the functions that put it there and read it back."
 readme = "README.md"
 license = "Apache-2.0"
