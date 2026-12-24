@@ -1765,6 +1765,100 @@
       "refusal": "bad-form"
     },
     {
+      "name": "encode: no act",
+      "function": "encodeSignedAct",
+      "input": [
+        null,
+        [
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+              },
+              "signature": {
+                "bytes": "fceb37b3a1568ff3777dd5fe5ab149b04858907aa84e467b989bde72f5eedf74587d80ce094410a64e2128cc0490198cc011c9091b09ef2422f3ad65204b444c"
+              }
+            }
+          ],
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+              },
+              "signature": {
+                "bytes": "9c08802c9193e64be5cddf27692795519d2253d97a1c317bea5ffc2dca1e08c32533767ec80fee16a50914afed5872593d752d6edf76c6baf4e4d5ee2d268ba9"
+              }
+            }
+          ],
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+              },
+              "signature": {
+                "bytes": "3b9209264b99c254d6a2ba257afc7c9bebc0f51aead2426c46b5bf9ff73a57df2ffe1ed0eaa4c3422a1760cd32a4b2f8209433c5427ccad4d76446d11ed8e28c"
+              }
+            }
+          ]
+        ]
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "encode: a signature by no key",
+      "function": "encodeSignedAct",
+      "input": [
+        [
+          {
+            "bytes": "0a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+          },
+          {
+            "bytes": "0a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+          },
+          {
+            "bytes": "0a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+          }
+        ],
+        [
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": null,
+              "signature": {
+                "bytes": "fceb37b3a1568ff3777dd5fe5ab149b04858907aa84e467b989bde72f5eedf74587d80ce094410a64e2128cc0490198cc011c9091b09ef2422f3ad65204b444c"
+              }
+            }
+          ],
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+              },
+              "signature": {
+                "bytes": "9c08802c9193e64be5cddf27692795519d2253d97a1c317bea5ffc2dca1e08c32533767ec80fee16a50914afed5872593d752d6edf76c6baf4e4d5ee2d268ba9"
+              }
+            }
+          ],
+          [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+              },
+              "signature": {
+                "bytes": "3b9209264b99c254d6a2ba257afc7c9bebc0f51aead2426c46b5bf9ff73a57df2ffe1ed0eaa4c3422a1760cd32a4b2f8209433c5427ccad4d76446d11ed8e28c"
+              }
+            }
+          ]
+        ]
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "all that an act says",
       "function": "decodeSignedAct",
       "input": [
@@ -3584,6 +3678,31 @@
         ]
       ],
       "output": true
+    },
+    {
+      "name": "an address that is none",
+      "function": "isSignedBy",
+      "input": [
+        {
+          "kind": "address",
+          "address": null
+        },
+        {
+          "bytes": "4c6567616c20436f6e746578742050726f746f636f6c"
+        },
+        [
+          {
+            "kind": "ecdsaSecp256k1",
+            "publicKey": {
+              "bytes": "025620f0d41f50ecdbf4964ff1105650006a58067624097f0d4113097ee4a10f8f"
+            },
+            "signature": {
+              "bytes": "4f27468380780c8e0a375022eff6a595120e7a1392206009677d9f7e08af727028c35b766a2e9cba75cf7e9855f91992eb5ffc6cb59fa5d63e035390feff554d"
+            }
+          }
+        ]
+      ],
+      "refusal": "wrong-type"
     },
     {
       "name": "by another key than that",

@@ -107,6 +107,24 @@
       "refusal": "wrong-type"
     },
     {
+      "name": "a request for no amount",
+      "function": "requestFor",
+      "input": [
+        {
+          "amount": null,
+          "currency": "Bqf1f4YEpkZM8AdqZnEjT1VPcnFGVKpzVoaQkJeP67Ky",
+          "recipient": "7FR9d1cdWmPuLapFqkQyLCzycZJEKAbZRazxdBZtmmdi",
+          "network": "solana:EtWTRABZaYq6iMfeYKouRu166VU2xqa1",
+          "feePayer": "GLVWXF3WfHEKswFBX2b8kZGDBbd3hrmyzNeLzawnF4ZA",
+          "decimals": 6
+        },
+        {
+          "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "what a request asks for, and the H that a client signs for it",
       "function": "termsOf",
       "input": [
@@ -555,6 +573,16 @@
         "type": "transaction",
         "transaction": "AgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAABXbBz5y3Wa4pYK7slHdF8OLBtwPv8CKrJYqrzDuJBhvc6IcwWRCJFS7Iov4aw5gQDrI/2Y3dYC9Y0XkOqNWzoIgAIBBAjj3ZMReYgjXJzpJ93C4gzN5lFqH0LQ01ObRnf6YAWuNXEr49DYyN31vNvV9TWxLlFUZIdcPM9rUGUJm7wzOLUOg1Zr+i4BiqBKK625inpGEaUbztjKLZHVohXWjd2HjuSJErNXODpnBDy8zprgFQdZdaZQzydGppNL0DLamy4gzaELukXnBjjj3TgMFJzCZ0uiG671bdu3DaLU4IPGQnwsAwZGb+UhFzL/7K26csOb57yM5bvF9xJrLEObOkAAAAAFSlNamSkhBk0k6HFg2jh8fDW13bySu4HkH6hAQQVEjQbd9uHXZaGT2cvhRs7reawctIXtX1s3kTqM9YV+/wCpDQfSACM/KcqfGAeqndBAUsXjT6nivLc8x/n4C3caEA8EBQAFAiBOAAAFAAkDAQAAAAAAAAAHBAMEAgEKDOgDAAAAAAAABgYAK0ZjVDAwU0hpRXJ1a2h6b0J5WWdITS1FNjJub3FoYUVOZ21waFhOY01hemsA"
       }
+    },
+    {
+      "name": "a payload of nothing",
+      "function": "payloadFromSignedAct",
+      "input": [
+        {
+          "bytes": ""
+        }
+      ],
+      "refusal": "not-this-act"
     },
     {
       "name": "the act out of a payload",

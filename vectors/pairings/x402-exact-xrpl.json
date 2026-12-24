@@ -374,6 +374,43 @@
         null
       ],
       "refusal": "wrong-type"
+    },
+    {
+      "name": "an amount of no asset",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": "1.50",
+          "asset": null,
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false,
+            "issuer": "rbp13RLLdRGfjTxHGjpi64bUSqq6LDv5f"
+          }
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "an asset of no amount",
+      "function": "amountOf",
+      "input": [
+        {
+          "scheme": "exact",
+          "network": "xrpl:1",
+          "amount": null,
+          "asset": "XRP",
+          "payTo": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "maxTimeoutSeconds": 60,
+          "extra": {
+            "areFeesSponsored": false
+          }
+        }
+      ],
+      "refusal": "wrong-type"
     }
   ]
 }

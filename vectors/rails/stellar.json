@@ -220,6 +220,30 @@
       "refusal": "wrong-type"
     },
     {
+      "name": "is signed: no message",
+      "function": "isSignatureOver",
+      "input": [
+        null,
+        "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
+        {
+          "bytes": "c1a2e6779e76148ce2573eeca3b99fba49217ca2e0ab061aa45b275c4cd30d35c90c0b763a29a158497cfc7dea8fc7e4f410f3add98af7192a64d6dab7d67107"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "is signed: no signature",
+      "function": "isSignatureOver",
+      "input": [
+        {
+          "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+        },
+        "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
       "name": "what the buyer signs",
       "function": "buildAct",
       "input": [
