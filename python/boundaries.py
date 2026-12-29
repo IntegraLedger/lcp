@@ -1,14 +1,15 @@
-"""Build hook: refuses the build if a unit crosses a boundary. A rail or a protocol imports no other unit, and a pairing
+"""Fails if a unit crosses a boundary. A rail or a protocol imports no other unit, and a pairing
 imports exactly one rail and one protocol. What every unit may stand on is in `_shared`, which imports no unit.
 
-It refuses the build too if anything is imported that is not listed here, or if a built-in function is used that reads,
-writes or runs what is not listed. So nothing in the package can call a network, read a clock, a file or the
-environment, wait, or draw a random number: no module that does is on the list."""
+It fails too if anything is imported that is not listed here, or if a built-in function is used that reads, writes or
+runs what is not listed. So nothing in the package can call a network, read a clock, a file or the
+environment, wait, or draw a random number: no module that does is on the list.
+
+From this folder: uv run --locked python boundaries.py"""
 
 import ast
+import sys
 from pathlib import Path
-
-from hatchling.builders.hooks.plugin.interface import BuildHookInterface
 
 PACKAGE = "integraledger_lcp"
 KINDS = ("rails", "protocols", "pairings")
@@ -91,8 +92,7 @@ def crossings(root: Path) -> list[str]:
     return found
 
 
-class BoundaryHook(BuildHookInterface):
-    def initialize(self, version, build_data):
-        crossed = crossings(Path(self.root) / "src" / PACKAGE)
-        if crossed:
-            raise RuntimeError("boundaries crossed:\n" + "\n".join(crossed))
+if __name__ == "__main__":
+    crossed = crossings(Path(__file__).resolve().parent / "src" / PACKAGE)
+    if crossed:
+        sys.exit("boundaries crossed:\n" + "\n".join(crossed))

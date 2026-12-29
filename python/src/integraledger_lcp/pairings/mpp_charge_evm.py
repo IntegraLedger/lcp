@@ -3,29 +3,48 @@ authorization's nonce from the challenge's id and realm: so those two are made f
 
 from typing import Final, Literal, TypedDict
 
-from integraledger_lcp_core import canonical_json, encode_base64url, read_hash_hex, write_hash_bytes, write_hash_hex
+from integraledger_lcp_core import (
+    canonical_json,
+    encode_base64_url,
+    hashes_equal,
+    read_hash_hex,
+    write_hash_bytes,
+    write_hash_hex,
+)
 
+from integraledger_lcp._shared.act import ReadSignedAct
 from integraledger_lcp._shared.charge import chain_number, details_of, network_in
 from integraledger_lcp._shared.ethereum import address, keccak256
 from integraledger_lcp._shared.members import array, decimal, record, string, uint
 from integraledger_lcp._shared.refusal import refused, shown
 from integraledger_lcp.protocols.mpp import Request
-from integraledger_lcp.rails.evm import Domain, decode_signed_act, encode_signed_act, hash_in_place
+from integraledger_lcp.rails.evm import (
+    Domain,
+    SignedAct,
+    decode_signed_act,
+    encode_signed_act,
+    hash_in_place,
+    read_signed_act,
+)
 
 __all__ = [
     "INTENT",
     "METHOD",
     "PAYLOAD_TYPE",
     "ROLES",
+    "CarriesHash",
+    "CarriesHashNonce",
     "ChallengeNames",
     "ChargePayload",
     "ChargeTerms",
+    "ReadAct",
     "Role",
     "challenge_for",
     "domain_of",
     "hash_in_realm",
     "nonce_for",
     "payload_from_signed_act",
+    "read_act",
     "request_for",
     "signed_act_from_payload",
     "terms_of",
@@ -97,7 +116,7 @@ def challenge_for(h: bytes, role: Role, network: str, token: str) -> ChallengeNa
     if not isinstance(role, str) or role not in ROLES:
         raise refused("wrong-type", f"an act is for {' or '.join(ROLES)}, and not for {shown(role)}")
     return {
-        "id": f"{encode_base64url(write_hash_bytes(h))}.{role}.{chain}.{address(token, 'the token')}",
+        "id": f"{encode_base64_url(write_hash_bytes(h))}.{role}.{chain}.{address(token, 'the token')}",
         "realm": f"{_REALM_PREFIX}{write_hash_hex(h)}",
     }
 
@@ -108,6 +127,44 @@ def nonce_for(h: bytes, role: Role, network: str, token: str) -> bytes:
     (draft-evm-charge-00, section 5.3.1) puts the two behind each other instead, and that library takes no such nonce."""
     names = challenge_for(h, role, network, token)
     return keccak256(canonical_json([names["id"], names["realm"]]).encode())
+
+
+class CarriesHash(ReadSignedAct[SignedAct]):
+    """What an act says whose nonce is H itself."""
+
+    carries: Literal["hash"]
+
+
+class CarriesHashNonce(ReadSignedAct[SignedAct]):
+    """What an act says whose nonce is H's nonce, and what the act is for."""
+
+    carries: Literal["hash-nonce"]
+    role: Role
+
+
+type ReadAct = CarriesHash | CarriesHashNonce
+"""What an act that proves an agreement says. `hash` is H in both. `act` is what `decode_signed_act` gives, whose `hash`
+is what the nonce holds."""
+
+
+def read_act(signed_act: bytes, network: str, h: bytes) -> ReadAct:
+    """What a signed act says to whoever holds the ATR, and so H: whether its nonce is H itself or H's nonce
+    (`nonce_for`), and, as `read_signed_act` of the rail has it, who signed, who is paid and whether the bytes prove the
+    signer. An act whose nonce is neither is refused: it proves nothing of this agreement. On a network whose number MPP
+    cannot write there is no H's nonce, and an act whose nonce is not H itself is refused for that number.
+
+    `read_signed_act` knows of no H but the one that a nonce is, and gives H's nonce as if it were one. So an act of
+    this method is read here."""
+    token = decode_signed_act(signed_act)["domain"]["verifyingContract"]
+    own = write_hash_bytes(h)
+    read = read_signed_act(signed_act, network)
+    nonce = read["hash"]
+    if hashes_equal(nonce, own):
+        return {**read, "carries": "hash"}
+    for role in ROLES:
+        if hashes_equal(nonce, nonce_for(own, role, network, token)):
+            return {**read, "hash": own, "carries": "hash-nonce", "role": role}
+    raise refused("disagree", f"the act's nonce {hash_in_place(nonce)} is neither this H nor its nonce")
 
 
 def hash_in_realm(realm: str) -> bytes:

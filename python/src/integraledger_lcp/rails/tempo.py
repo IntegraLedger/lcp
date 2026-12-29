@@ -399,7 +399,7 @@ def decode_signed_act(data: bytes) -> SignedAct:
     return signed
 
 
-def read_signed_act(data: bytes, network: str) -> ReadSignedAct:
+def read_signed_act(data: bytes, network: str) -> ReadSignedAct[SignedAct]:
     """H, the account that the act is signed for and the account the transfer pays. The first is the account whose key
     made the signature, or, with `proved` false, the one that the signature names, whose owners can be replaced: the
     ledger alone says whether they signed. A signature of another kind that Tempo has, such as a passkey's, is refused:
@@ -410,4 +410,4 @@ def read_signed_act(data: bytes, network: str) -> ReadSignedAct:
         raise refused("wrong-network", f"the act is for the chain {act['chainId']}, and not for {network}")
     account = _account_in(act["signature"])
     signer = signer_of(_to_sign_of(act), act["signature"]) if account is None else account
-    return {"hash": act["hash"], "signer": signer, "named": act["to"], "proved": account is None}
+    return {"hash": act["hash"], "signer": signer, "named": act["to"], "proved": account is None, "act": act}

@@ -8,7 +8,7 @@ type Refusal =
   | "out-of-range"
   /** The bytes are something other than one payment of the rail's. */
   | "not-this-act"
-  /** What stands in H's place is not H, or nothing stands there. */
+  /** What stands in H's place in an act is no H, or nothing stands there; or nothing does in a charge's request. */
   | "no-hash"
   /** The signature is not that of the key or the account that the act names for it. */
   | "wrong-signer"
@@ -18,9 +18,9 @@ type Refusal =
   | "wrong-network"
   /** The message is of another scheme, method or network than the pairing joins. */
   | "not-this-pairing"
-  /** The message is of another version of its protocol. */
+  /** The message does not say that it is of the version of its protocol that is read here. */
   | "wrong-version"
-  /** H, or the link to the ATR, already stands where it is to be placed. */
+  /** Something already stands where H, or the link to the ATR, is to be placed. */
   | "already-placed"
   /** Two values that must be the same are not. */
   | "disagree"

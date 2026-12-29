@@ -1,6 +1,6 @@
 {
   "about": "x402's exact scheme on Solana. The seller's requirement gives H as extra.memo, which a client that follows x402 copies into the transaction; the payload carries the transaction whole, in base64.",
-  "basis": "The requirement and the payment are those of a sale on devnet, made by x402's own client.",
+  "basis": "The requirement and the payment were written by hand, in the form that x402's own client gives.",
   "cases": [
     {
       "name": "the scheme",

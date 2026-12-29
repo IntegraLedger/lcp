@@ -1,8 +1,8 @@
 // MPP's `charge` by the method `solana`: the buyer signs a transfer whose fee the seller's side pays.
 import { decodeBase64, decodeBase64Url, encodeBase64, readHashBytes } from "@integraledger/lcp-core";
 import type { Credential } from "../../protocols/mpp/index.js";
+import { detailsOf, placeOfHash } from "../../protocols/mpp/charge.js";
 import { PROGRAMS, decodeSignedAct, hashInPlace } from "../../rails/solana/index.js";
-import { detailsOf, placeOfHash } from "../../shared/charge.js";
 import { isNamed, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
 

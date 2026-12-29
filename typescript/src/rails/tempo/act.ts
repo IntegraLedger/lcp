@@ -359,13 +359,13 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * alone says whether they signed. A signature of another kind that Tempo has, such as a passkey's, is refused: its
  * account is not read here.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { signature, ...act } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
   if (act.chainId !== chainIn(network)) {
     throw refused("wrong-network", `the act is for the chain ${act.chainId}, and not for ${network}`);
   }
-  const account = accountIn(signature);
-  const signer = account ?? signerOf(toSignOf(act), signature);
-  return { hash: act.hash, signer, named: act.to, proved: account === undefined };
+  const account = accountIn(act.signature);
+  const signer = account ?? signerOf(toSignOf(act), act.signature);
+  return { hash: act.hash, signer, named: act.to, proved: account === undefined, act };
 }

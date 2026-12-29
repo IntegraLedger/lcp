@@ -1,7 +1,7 @@
 // x402's `exact` scheme on the XRP Ledger: the buyer makes the whole Payment and pays its fee.
 import { decodeSignedAct, isNetwork, type Amount } from "../../rails/xrpl/index.js";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { fromHex, toHex } from "../../shared/bytes.js";
 import { object, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";

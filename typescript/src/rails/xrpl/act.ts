@@ -255,11 +255,12 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * barred it since, or lets another key sign, the ledger alone says: `addressOf` of the key is what to look for there.
  * An act of this rail does not show for which of its networks it was signed.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { hash, from, to, publicKey, signature } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
+  const { hash, from, to, publicKey, signature } = act;
   if (!isSignatureOver(messageOf(bytes), publicKey, signature)) {
     throw refused("wrong-signer", "the signature is not that of the key it names over this transaction");
   }
-  return { hash, signer: from, named: to, proved: addressOf(publicKey) === from };
+  return { hash, signer: from, named: to, proved: addressOf(publicKey) === from, act };
 }

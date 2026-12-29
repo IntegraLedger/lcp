@@ -6,7 +6,15 @@ import { actBytes, ownNetwork, type BuiltAct, type ReadSignedAct } from "../../s
 import { sameBytes, toHex } from "../../shared/bytes.js";
 import { bytes, isWritten, list, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
-import { fromWire, isSignatureOver, readSignatures, writeSignatures, type Signature } from "./keys.js";
+import {
+  fromWire,
+  isSignatureOver,
+  isSignedBy,
+  readSignatures,
+  writeSignatures,
+  type Key,
+  type Signature,
+} from "./keys.js";
 
 /**
  * Where H rides in a signed act on this rail: the memo of the transaction's body, as LCP's string form of it,
@@ -353,16 +361,26 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
 /**
  * H, the account that the act debits and the account it pays. A signature that is not that of the key beside it is
  * refused, and so is a body that nobody signed. Whether those keys are the account's own is not claimed, since an
- * account of this rail does not say its key: only the ledger does (`isSignedBy`). An act of this rail does not show for
- * which of its networks it was signed.
+ * account of this rail does not say its key: only the ledger does (`isActSignedBy`). An act of this rail does not show
+ * for which of its networks it was signed.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { hash, from, to, bodies } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
+  const { hash, from, to, bodies } = act;
   for (const { node, bodyBytes, signatures } of bodies) {
     if (signatures.length === 0 || !signatures.every((each) => isSignatureOver(bodyBytes, each))) {
       throw refused("wrong-signer", `what stands for the node ${node} is not signed by the keys beside it`);
     }
   }
-  return { hash, signer: from, named: to, proved: false };
+  return { hash, signer: from, named: to, proved: false, act };
+}
+
+/**
+ * Whether an account's key, as the ledger has it (`readKey`), signed every body of a signed act, and nobody else did.
+ * Each body is signed by itself, and any of them can be sent. This is what is left to see of an act on this rail once its
+ * signer's key was read on the ledger.
+ */
+export function isActSignedBy(bytes: Uint8Array, key: Key): boolean {
+  return decodeSignedAct(bytes).bodies.every(({ bodyBytes, signatures }) => isSignedBy(key, bodyBytes, signatures));
 }

@@ -1,4 +1,4 @@
-// Runs every case of every file in vectors/ against the built package, and holds the package's shape: every export of
+// Runs every case of every file in ../vectors/ against the built package, and holds the package's shape: every export of
 // every unit has a case, and every rail has the same names. Then it gives every function what a stranger could send.
 // `node --test vectors.check.mjs`, after the build.
 import assert from "node:assert/strict";
@@ -111,7 +111,7 @@ async function buildsWhatIsAsked({ buildAct, encodeSignedAct, decodeSignedAct },
 for (const unit of units) {
   test(unit, async (t) => {
     const made = await import(join(here, "dist", unit, "index.js"));
-    const { cases } = JSON.parse(readFileSync(join(here, "vectors", `${unit}.json`), "utf8"));
+    const { cases } = JSON.parse(readFileSync(join(here, "..", "vectors", `${unit}.json`), "utf8"));
     for (const { name, function: called, input, ...expected } of cases) {
       await t.test(name, async () => {
         const run = async () => (typeof made[called] === "function" ? made[called](...read(input)) : made[called]);
@@ -147,6 +147,8 @@ for (const unit of units) {
 
 if (asked === undefined)
   test("every file of vectors is a unit's", () => {
-    const files = globSync("*/*.json", { cwd: join(here, "vectors") }).map((file) => file.slice(0, -".json".length));
+    const files = globSync("*/*.json", { cwd: join(here, "..", "vectors") }).map((file) =>
+      file.slice(0, -".json".length),
+    );
     assert.deepEqual(files.sort(), [...units].sort());
   });

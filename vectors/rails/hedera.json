@@ -1,6 +1,6 @@
 {
   "about": "Hedera. H rides as LCP's string form of it, as the memo of a transaction that does nothing but move one asset from one account to one other. The buyer signs one body for each of one or more nodes, all with one transaction id, of which the ledger takes one; the fee is another account's, which signs after the buyer. An account does not say its key: only the ledger does.",
-  "basis": "The transactions were written byte by byte from the ledger's wire form. One of them landed on the test network, as x402's own client sent it. A name that begins with \"the ledger\" is of a signature that the ledger's own node, or its own library, was asked about.",
+  "basis": "The transactions were written byte by byte from the ledger's wire form. One of them landed on the test network, as x402's own client sent it. A name that begins with \"the ledger\" is of a signature that the ledger's own node, or its own library, was asked about. The signatures that isActSignedBy is asked about were made by separate code from RFC 8032 and SEC 1, of each kind that the ledger's own node, or its own library, was asked about, and the answers are as it gave them. Their keys are the SHA-256 of the texts \"lcp vectors: hedera key A\" to \"D\", and \"lcp vectors: a key with a part of order 8\".",
   "cases": [
     {
       "name": "where H rides",
@@ -2834,7 +2834,84 @@
         },
         "signer": "0.0.1001",
         "named": "0.0.2001",
-        "proved": false
+        "proved": false,
+        "act": {
+          "hash": {
+            "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+          },
+          "feePayer": "0.0.3001",
+          "validStart": {
+            "seconds": {
+              "whole": "1800000000"
+            },
+            "nanos": 7
+          },
+          "validDuration": {
+            "whole": "120"
+          },
+          "maxFee": {
+            "whole": "100000000"
+          },
+          "asset": "0.0.0",
+          "from": "0.0.1001",
+          "to": "0.0.2001",
+          "amount": {
+            "whole": "1000"
+          },
+          "bodies": [
+            {
+              "node": "0.0.4",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "fceb37b3a1568ff3777dd5fe5ab149b04858907aa84e467b989bde72f5eedf74587d80ce094410a64e2128cc0490198cc011c9091b09ef2422f3ad65204b444c"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.3",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "9c08802c9193e64be5cddf27692795519d2253d97a1c317bea5ffc2dca1e08c32533767ec80fee16a50914afed5872593d752d6edf76c6baf4e4d5ee2d268ba9"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.5",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "3b9209264b99c254d6a2ba257afc7c9bebc0f51aead2426c46b5bf9ff73a57df2ffe1ed0eaa4c3422a1760cd32a4b2f8209433c5427ccad4d76446d11ed8e28c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -2852,7 +2929,84 @@
         },
         "signer": "0.0.1001",
         "named": "0.0.2001",
-        "proved": false
+        "proved": false,
+        "act": {
+          "hash": {
+            "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+          },
+          "feePayer": "0.0.3001",
+          "validStart": {
+            "seconds": {
+              "whole": "1800000000"
+            },
+            "nanos": 7
+          },
+          "validDuration": {
+            "whole": "120"
+          },
+          "maxFee": {
+            "whole": "100000000"
+          },
+          "asset": "0.0.0",
+          "from": "0.0.1001",
+          "to": "0.0.2001",
+          "amount": {
+            "whole": "1000"
+          },
+          "bodies": [
+            {
+              "node": "0.0.4",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "fceb37b3a1568ff3777dd5fe5ab149b04858907aa84e467b989bde72f5eedf74587d80ce094410a64e2128cc0490198cc011c9091b09ef2422f3ad65204b444c"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.3",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "9c08802c9193e64be5cddf27692795519d2253d97a1c317bea5ffc2dca1e08c32533767ec80fee16a50914afed5872593d752d6edf76c6baf4e4d5ee2d268ba9"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.5",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02ae3f7f3701bc83712ba7aec50375187db2dfd1d5c802f836896fa74e49a3f60c"
+                  },
+                  "signature": {
+                    "bytes": "3b9209264b99c254d6a2ba257afc7c9bebc0f51aead2426c46b5bf9ff73a57df2ffe1ed0eaa4c3422a1760cd32a4b2f8209433c5427ccad4d76446d11ed8e28c"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -2870,7 +3024,152 @@
         },
         "signer": "0.0.11751020",
         "named": "0.0.11751022",
-        "proved": false
+        "proved": false,
+        "act": {
+          "hash": {
+            "bytes": "ded4f181d37f24dd31c1571fe89bdfae41757023e136587c8f05a9070c1001d6"
+          },
+          "feePayer": "0.0.11751008",
+          "validStart": {
+            "seconds": {
+              "whole": "1797978206"
+            },
+            "nanos": 968718167
+          },
+          "validDuration": {
+            "whole": "120"
+          },
+          "maxFee": {
+            "whole": "100000000"
+          },
+          "asset": "0.0.0",
+          "from": "0.0.11751020",
+          "to": "0.0.11751022",
+          "amount": {
+            "whole": "1000"
+          },
+          "bodies": [
+            {
+              "node": "0.0.6",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218061880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "5ccb8e472155775f17bb7b1d72093b19ba7132e459f1be803dbf3958eb6fb7cc3fb4f1ed90e6a560abd560eab4bd68bb7167883eacab99be66c4d3270f2fdd6a"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.3",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218031880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "82dcd8c22180782da3ba7044801112f3bc06a8978e34adaf6f0609dc53e634f741c9f260d42d816b13258460dc7aeaae4bb77fa46dd48bb01d102f9de27feb8c"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.8",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218081880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "a6bf6e2398e90c3155ef33138c707f56b4dd99d3ca436a00482c5df17a491144407692b574af6b37bee967d96cb38420f8a75220c48dc19fa360c41959292a49"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.4",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218041880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "8b1b2bf3ab6dd5b22d49ea77fd7b501a938a50b7c81332b8ea99a7575a9e05452b4ddbb4a9e065636248aff2554ed72da608d158ca55e608869536cbdf0c6d13"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.9",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218091880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "c2c9afb848ea4bb54d235f03bf4d00bca3d8930a86347f326b1be0046120437144b80fcbe923cdd23b75ac5c1fa7389705d23e9094e23e5b774036c9ea1e3860"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.5",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218051880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "3244f3ce94d3b772a8583b3abd185ddadfe11529e9240c1a2c8c1efe84339aaf45341e843e7fc16c6af6e7dce55328ea77f317e65edd2532b1202718a19a537d"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.7",
+              "bodyBytes": {
+                "bytes": "0a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218071880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+                  },
+                  "signature": {
+                    "bytes": "62b2e58a04e0aa5f3ff12fcfe399cbb584105f679509226bb6a5b0afe89a72d41c214d0cb52b374f28e3b6099b3c7d8e336c278b6f31feb1180ec59042e206e9"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -2888,7 +3187,84 @@
         },
         "signer": "0.0.1001",
         "named": "0.0.2001",
-        "proved": false
+        "proved": false,
+        "act": {
+          "hash": {
+            "bytes": "15c4f4d121e212bba4873a01c9880733e13ada7a2a85a10d826a615cd70c6b39"
+          },
+          "feePayer": "0.0.3001",
+          "validStart": {
+            "seconds": {
+              "whole": "1800000000"
+            },
+            "nanos": 7
+          },
+          "validDuration": {
+            "whole": "120"
+          },
+          "maxFee": {
+            "whole": "100000000"
+          },
+          "asset": "0.0.0",
+          "from": "0.0.1001",
+          "to": "0.0.2001",
+          "amount": {
+            "whole": "1000"
+          },
+          "bodies": [
+            {
+              "node": "0.0.4",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ed25519",
+                  "publicKey": {
+                    "bytes": "c0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda"
+                  },
+                  "signature": {
+                    "bytes": "b55788b78889eec395e03d3313c723a53195bafbb2afab2137549313173d7b8e83e9bb798674d2f06a1d80914afb4bba794b04db91b2614c1542b4a9b9df7a0f"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.3",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ed25519",
+                  "publicKey": {
+                    "bytes": "c0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda"
+                  },
+                  "signature": {
+                    "bytes": "e5166d97477ab64cc34ad708c50277d6bc490dd60c875e7c5c0274e4d174da81caad21431037b9f8e09c24b4f5eabb52ee60dc3f99d9eb63dc171ff6d20ab304"
+                  }
+                }
+              ]
+            },
+            {
+              "node": "0.0.5",
+              "bodyBytes": {
+                "bytes": "0a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+              },
+              "signatures": [
+                {
+                  "kind": "ed25519",
+                  "publicKey": {
+                    "bytes": "c0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda"
+                  },
+                  "signature": {
+                    "bytes": "0d694704a458b1d17f6d6668a7a9c33edb256450dad3157e3421d66b6e62a309b329db40e6cc5625505464ba50abab9638f215291e5f547c52ab5502fc614d0f"
+                  }
+                }
+              ]
+            }
+          ]
+        }
       }
     },
     {
@@ -5075,6 +5451,647 @@
         ]
       ],
       "output": false
+    },
+    {
+      "name": "the act that landed, by the key the ledger gave for its account",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218061880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e32405ccb8e472155775f17bb7b1d72093b19ba7132e459f1be803dbf3958eb6fb7cc3fb4f1ed90e6a560abd560eab4bd68bb7167883eacab99be66c4d3270f2fdd6a0afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218031880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e324082dcd8c22180782da3ba7044801112f3bc06a8978e34adaf6f0609dc53e634f741c9f260d42d816b13258460dc7aeaae4bb77fa46dd48bb01d102f9de27feb8c0afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218081880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e3240a6bf6e2398e90c3155ef33138c707f56b4dd99d3ca436a00482c5df17a491144407692b574af6b37bee967d96cb38420f8a75220c48dc19fa360c41959292a490afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218041880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e32408b1b2bf3ab6dd5b22d49ea77fd7b501a938a50b7c81332b8ea99a7575a9e05452b4ddbb4a9e065636248aff2554ed72da608d158ca55e608869536cbdf0c6d130afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218091880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e3240c2c9afb848ea4bb54d235f03bf4d00bca3d8930a86347f326b1be0046120437144b80fcbe923cdd23b75ac5c1fa7389705d23e9094e23e5b774036c9ea1e38600afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218051880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e32403244f3ce94d3b772a8583b3abd185ddadfe11529e9240c1a2c8c1efe84339aaf45341e843e7fc16c6af6e7dce55328ea77f317e65edd2532b1202718a19a537d0afe012afb010a8f010a150a0c08def0abd90610d7eef5cd03120518e09ccd05120218071880c2d72f22020878324d6c63703a7368613235363a307864656434663138316433376632346464333163313537316665383962646661653431373537303233653133363538376338663035613930373063313030316436721a0a180a0a0a0518ec9ccd0510cf0f0a0a0a0518ee9ccd0510d00f12670a650a21034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e324062b2e58a04e0aa5f3ff12fcfe399cbb584105f679509226bb6a5b0afe89a72d41c214d0cb52b374f28e3b6099b3c7d8e336c278b6f31feb1180ec59042e206e9"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "034ce41f75187ed55c4dbadd1c3a33fcbbefc6fc22e349fd1a9aa1cedd5d964f4e"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "signed by its account's one key for every node",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070af4012af1010a85010a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d3240e8e7322fd80f7706ddd52671f5449f9f95bc486b23f5eadee9a81d00979b59682f9f8c3b9cc3588ba9b8833b02b271fc91cd06c29326d5d5cebe9d2e952e57700af4012af1010a85010a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32405462523ab3f610dd2a975a42f3ac1a3773a06cae568bdd19f72296cdfc7d2ddf09de8f690aa12ecaab2ae8e38302c3e26d630ed94c593b74de1f361e5812876f"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "signed for one node and by another for the next",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070af4012af1010a85010a0f0a080880a4a7da061007120318b917120218031880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db32404ea982978ecaf53002f6b5128bddf61f7835a21c78c0fd18e513e088812bbae05acdcec3ea0241dcf5fe366af3954d065ba96a838a942f3ef8db7f8c7b9d600b0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218051880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db32402e04e4984540136dea06f8b38fbb68b3658cf6dc1de8d51be79dfc08ed8ae3431b5996085c07829add2a80a6ec3d00781017303d140d987c361a676567aa7d47"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by an ed25519 key",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a404b2418e8f511374714b8b1b78b69d42b5b680d4fabc431c590eccbe4979f2c4fa6598791c2b5c966549c864c3ce12e8952def2d9c91838f2692fcaa6f8b16602"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "another's",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db3240c26a5a9d46bca9c65f5d3ccf3ff3daee9fba3a4849c905ef8f7d87ab7f6225db0526d53df37b16359a8cd6a386f937dd1ab1f0a6c924dd1db7e48d465d343ae7"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by nobody",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0a8d012a8a010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f1200"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by nobody, for a list that wants none of its keys",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0a8d012a8a010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f1200"
+        },
+        {
+          "kind": "list",
+          "needed": 0,
+          "keys": [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+              }
+            }
+          ]
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "a list of no keys is satisfied by none",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0a8d012a8a010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f1200"
+        },
+        {
+          "kind": "list",
+          "needed": 0,
+          "keys": []
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by the key, and by another beside",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0adc022ad9020a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12ce010a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db3240c26a5a9d46bca9c65f5d3ccf3ff3daee9fba3a4849c905ef8f7d87ab7f6225db0526d53df37b16359a8cd6a386f937dd1ab1f0a6c924dd1db7e48d465d343ae7"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by one of the two that are needed",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "list",
+          "needed": 2,
+          "keys": [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+              }
+            },
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db"
+              }
+            }
+          ]
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by two of the three",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0adc022ad9020a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12ce010a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070a650a2102ce141c17cfaa2c22606d10a88b54008a3dd8532e9d715ce3b5fd9724ccbfab1532404741c0eeeda387d506e40fbd46d95bbfc0aa74a607b0ca1120c7889660b2124573fd3758849e2cf7c6cea7e54ac657d3788dc1bd5f4e1ea3f5def43462abee6f"
+        },
+        {
+          "kind": "list",
+          "needed": 2,
+          "keys": [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+              }
+            },
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db"
+              }
+            },
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ce141c17cfaa2c22606d10a88b54008a3dd8532e9d715ce3b5fd9724ccbfab15"
+              }
+            }
+          ]
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "by one of them and by another that is none",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0adb022ad8020a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12cd010a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a404b2418e8f511374714b8b1b78b69d42b5b680d4fabc431c590eccbe4979f2c4fa6598791c2b5c966549c864c3ce12e8952def2d9c91838f2692fcaa6f8b16602"
+        },
+        {
+          "kind": "list",
+          "needed": 2,
+          "keys": [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+              }
+            },
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db"
+              }
+            },
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ce141c17cfaa2c22606d10a88b54008a3dd8532e9d715ce3b5fd9724ccbfab15"
+              }
+            }
+          ]
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by a list in a list",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0adc022ad9020a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12ce010a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804070a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db3240c26a5a9d46bca9c65f5d3ccf3ff3daee9fba3a4849c905ef8f7d87ab7f6225db0526d53df37b16359a8cd6a386f937dd1ab1f0a6c924dd1db7e48d465d343ae7"
+        },
+        {
+          "kind": "list",
+          "needed": 1,
+          "keys": [
+            {
+              "kind": "ecdsaSecp256k1",
+              "publicKey": {
+                "bytes": "02ce141c17cfaa2c22606d10a88b54008a3dd8532e9d715ce3b5fd9724ccbfab15"
+              }
+            },
+            {
+              "kind": "list",
+              "needed": 2,
+              "keys": [
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+                  }
+                },
+                {
+                  "kind": "ecdsaSecp256k1",
+                  "publicKey": {
+                    "bytes": "025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "by the key that an address is made from",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "address",
+          "address": {
+            "bytes": "da329d133413c3ee883d1a779a4812318b569871"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "by another key than that",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a21025b7811af91c6de3fa18b0d86f50f411c28564ead9cf82c40fd7707d2ecb162db3240c26a5a9d46bca9c65f5d3ccf3ff3daee9fba3a4849c905ef8f7d87ab7f6225db0526d53df37b16359a8cd6a386f937dd1ab1f0a6c924dd1db7e48d465d343ae7"
+        },
+        {
+          "kind": "address",
+          "address": {
+            "bytes": "da329d133413c3ee883d1a779a4812318b569871"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by an ed25519 key, from which no address is made",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a404b2418e8f511374714b8b1b78b69d42b5b680d4fabc431c590eccbe4979f2c4fa6598791c2b5c966549c864c3ce12e8952def2d9c91838f2692fcaa6f8b16602"
+        },
+        {
+          "kind": "address",
+          "address": {
+            "bytes": "da329d133413c3ee883d1a779a4812318b569871"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "a key that signs nothing",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "none"
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "a signature over another body",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d3240e9127c1dce9bb672c82aab6b17a04012e1792c7966c1ee994ebdf4acb9ff3c6c4c46759128e342ad10770508db1b8f1a5a44b0936b2d044c1f901b65581a5fd8"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ECDSA in the higher of its two forms, which the ledger takes too",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef496f0ac6a32f303a1fd68a40358f40def789e98c4f14e4436875bb9c99bbe3d3a"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "ECDSA of 65 bytes",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af5012af2010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12680a660a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32416cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c3347804071b"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ECDSA in DER",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0afa012af7010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f126d0a6b0a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d3246304402206cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef40220690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ECDSA by a key that is no point",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2100000000000000000000000000000000000000000000000000000000000000000032406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "000000000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, a byte short",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af2012aef010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12650a630a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a3f4b2418e8f511374714b8b1b78b69d42b5b680d4fabc431c590eccbe4979f2c4fa6598791c2b5c966549c864c3ce12e8952def2d9c91838f2692fcaa6f8b166"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, R is the zero point",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a400100000000000000000000000000000000000000000000000000000000000000a3927346bb2b6fdb7576cfeabf25fad2c195205fd9769008af6347fd6789250d"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, R is of order 8",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a40c7176a703d4dd84fba3c0b760d10670f2a2053fa2c39ccc64ec7fd7792ac037acffddadfd9aa99376cae5f695f5a967639ec10c44610ab3affd491e97986c10a"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, R has a part of order 8",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a4040a4cf5c611d737a2f1c6fcca84d9cabfed80987f186a5a6c57e629bff1af27f5d6c526a80b4268136f1f470b16d5d5e0cacdbb8bde553cc591ae0069092520b"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, S above the order",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2059f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a1a404b2418e8f511374714b8b1b78b69d42b5b680d4fabc431c590eccbe4979f2c4f932d7deedc18dcbe2a397eef1adb0d9e52def2d9c91838f2692fcaa6f8b16612"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "59f2ef1a2114b00e9f3774b33cbf717554099d996aefefa061420f0654e5836a"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, the key has a part of order 8 and the equation holds",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a20a736860b08ab2e170b1727388c5acd6f724e7a1a2613386c5bc09f152aa7445b1a40385a3c6fda7b31ddb960a916becf71bef035c571313e6a5e9d0a26b6aceb6c930e5c01928b1406f56f00bdeca77ab05b74a408f94e9aca6779ece11347e92a09"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "a736860b08ab2e170b1727388c5acd6f724e7a1a2613386c5bc09f152aa7445b"
+          }
+        }
+      ],
+      "output": true
+    },
+    {
+      "name": "ed25519, the key has a part of order 8 and only eight times the equation holds",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a20a736860b08ab2e170b1727388c5acd6f724e7a1a2613386c5bc09f152aa7445b1a405866666666666666666666666666666666666666666666666666666666666666a76975c18faeb98f469e44e8ad3dfc9a9f9254ea3f7ff28dbe51e2d91b48e009"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "a736860b08ab2e170b1727388c5acd6f724e7a1a2613386c5bc09f152aa7445b"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "ed25519, the key is of small order",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af3012af0010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12660a640a2001000000000000000000000000000000000000000000000000000000000000001a4058666666666666666666666666666666666666666666666666666666666666660100000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "kind": "ed25519",
+          "publicKey": {
+            "bytes": "0100000000000000000000000000000000000000000000000000000000000000"
+          }
+        }
+      ],
+      "output": false
+    },
+    {
+      "name": "by whom: no key",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        null
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "by whom: an address that is none",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "address",
+          "address": null
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "by whom: a list of keys that holds none",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "list",
+          "needed": 1,
+          "keys": [
+            null
+          ]
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "by whom: a list of keys that is none",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "list",
+          "needed": 1,
+          "keys": null
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "by whom: a key in hexadecimal digits",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0af4012af1010a85010a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f12670a650a2102c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d32406cbe624cc59d39bd805d102a0550734f12b0698998de5d0904adb6bdf37b7ef4690f5395cd0cfc5e02975bfca70bf20f42104421bdfa5c053876a4c334780407"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+        }
+      ],
+      "refusal": "wrong-type"
+    },
+    {
+      "name": "by whom: of bytes that are no act",
+      "function": "isActSignedBy",
+      "input": [
+        {
+          "bytes": "0a0f0a080880a4a7da061007120318b917120218041880c2d72f22020878324d6c63703a7368613235363a30783135633466346431323165323132626261343837336130316339383830373333653133616461376132613835613130643832366136313563643730633662333972160a140a080a0318e90710cf0f0a080a0318d10f10d00f"
+        },
+        {
+          "kind": "ecdsaSecp256k1",
+          "publicKey": {
+            "bytes": "02c2ff5ab892c6a2f87d83ae868199c3559336c7a962ce12ac95963ecd9052945d"
+          }
+        }
+      ],
+      "refusal": "bad-form"
     }
   ]
 }

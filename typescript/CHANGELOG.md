@@ -1,12 +1,45 @@
 # Changelog
 
 Every release of `@integraledger/lcp`, newest first. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). While the version is 0.x, a minor release may remove or
-rename entry points and exports and change a function's arguments or answers; a patch release does not.
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Before 1.0.0, a minor release could remove or rename entry
+points and exports and change a function's arguments or answers; a patch release did not.
 
 Versions 0.1.0 to 0.9.1 were released from the repository
 [IntegraLedger/integra-protocol](https://github.com/IntegraLedger/integra-protocol), and their entries are in its
 `lcp/CHANGELOG.md`. From 0.10.0 the package is released from [IntegraLedger/lcp](https://github.com/IntegraLedger/lcp).
+
+## [1.0.0] - 2026-12-30
+
+### Added
+
+- `readSignedAct` of every rail gives `act` too: all that the act says, as `decodeSignedAct` gives it.
+- `pairings/mpp-charge-evm`: `readAct(signedAct, network, h)` says whether an act carries H itself or H's nonce, and then
+  what it is for, beside what `readSignedAct` says. It refuses an act that carries neither.
+- `pairings/mpp-charge-tempo`: `signedActFromPayload` reads what the method's Go client, `mpp-go`, sends where the
+  seller's side pays the fee.
+- `rails/hedera`: `isActSignedBy(bytes, key)`, whether an account's key signed every body of an act, and nobody else did.
+
+### Changed
+
+- It depends on `@integraledger/lcp-core` 1.0.0, which makes H of a file of any format and makes no file itself.
+- The readers of x402 and MPP read JSON by that version's rule, wherever in a message it stands. A number is refused, by
+  `inexact-number`, where it is another number once it is held as a double and written again in its shortest form. So
+  `1152921504606847000` is now taken, `1152921504606846976` is refused as before, and `0.10000000000000001` is now
+  refused. Three more are refused, each by its word: a negative zero (`negative-zero`), a lone surrogate
+  (`lone-surrogate`) and a noncharacter of Unicode (`noncharacter`).
+- A `bigint` in a message that is written, as in MPP's `request`, is written as a number where a double holds it, and is
+  no longer refused by `no-json-form`.
+- The package holds what is run, and no longer the vectors or source maps. The vectors are in the repository, in
+  [`vectors/`](https://github.com/IntegraLedger/lcp/tree/main/vectors).
+
+### Fixed
+
+- Every entry point can be bundled for a browser. `@integraledger/lcp-core` 0.2.0 imported `node:crypto`, and so none
+  could.
+- The vectors of `rails/solana` said of one case that its act had landed on Solana's devnet, and it had not. The case
+  now holds a payment that is there, and the vectors name its transaction.
+- `pairings/x402-exact-solana`: the vectors said that their payment was one of a sale on devnet. It was written by hand,
+  and they now say so.
 
 ## [0.11.0] - 2026-12-24
 

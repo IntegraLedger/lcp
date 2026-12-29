@@ -1,7 +1,7 @@
 {
   "name": "@integraledger/lcp",
-  "version": "0.11.0",
-  "description": "Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the Legal Context Protocol: build what the buyer signs, and read back who agreed to what.",
+  "version": "1.0.0",
+  "description": "Integra's tested approach to the Legal Context Protocol (LCP): where an agreement's hash goes in a payment, on each ledger and in each payment protocol. It builds what the buyer signs, and reads back who agreed to what.",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
@@ -10,6 +10,15 @@
   },
   "homepage": "https://github.com/IntegraLedger/lcp/tree/main/typescript#readme",
   "bugs": "https://github.com/IntegraLedger/lcp/issues",
+  "keywords": [
+    "legal-context-protocol",
+    "lcp",
+    "agentic-transaction-record",
+    "atr",
+    "agentic-commerce",
+    "x402",
+    "mpp"
+  ],
   "engines": {
     "node": ">=24.22.1"
   },
@@ -121,17 +130,15 @@
   },
   "files": [
     "dist",
-    "vectors",
     "CHANGELOG.md",
     "LICENSE"
   ],
   "scripts": {
     "build": "node boundaries.mjs && tsc -p .",
-    "test": "node vectors.mjs && node check.mjs",
-    "prepack": "node vectors.mjs"
+    "test": "node check.mjs"
   },
   "dependencies": {
-    "@integraledger/lcp-core": "0.2.0",
+    "@integraledger/lcp-core": "1.0.0",
     "@noble/curves": "1.9.1",
     "@noble/hashes": "1.8.0",
     "@scure/base": "2.5.1"

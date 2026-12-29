@@ -1,6 +1,6 @@
 {
   "about": "The XRP Ledger. H rides whole as the InvoiceID of one Payment, whose fee is its buyer's. The act names the key that signed it. Where that key is not the one that the account's address is made of, proved is false: only the ledger says whether the account lets it sign.",
-  "basis": "The Payments were written byte by byte from the ledger's binary form, and their Ed25519 signatures made by Node.js's own crypto. Those named as landed did so on the test network, and what a node of the ledger's takes was said by one, xrpld 3.5.0.",
+  "basis": "The Payments were written byte by byte from the ledger's binary form, and their Ed25519 signatures made by Node.js's own crypto. Those named as landed did so on the test network: x402's own client made them, and the ledger's own library for JavaScript the one that failed. What a node of the ledger's takes was said by one, xrpld 3.5.0.",
   "cases": [
     {
       "name": "where H rides",
@@ -2410,7 +2410,27 @@
         },
         "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
         "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "signature": {
+            "bytes": "28ad0379df7215e831dd0ed639e08981a3536441216c6c7653848c087e1ec6d37a21791b757df2329a6bd1bf06d7d6282897d4a17f4865851b8b7a5589a7280e"
+          }
+        }
       }
     },
     {
@@ -2428,7 +2448,27 @@
         },
         "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
         "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
-        "proved": false
+        "proved": false,
+        "act": {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 77,
+          "byTicket": false,
+          "lastLedger": 1010,
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "publicKey": {
+            "bytes": "edc0865d906f7dc1fbc9479ec0e171fd120209b53b60d93bef65a338f3a42bcbda"
+          },
+          "signature": {
+            "bytes": "ad4c823365a3f787171fef1536bd52276dbf46a2a53efae80b9cce9b067fd05fa62209471174e9c1aafd7e67c64c3aad3e3fa5d5f5a99704ef3ee73ebb104c01"
+          }
+        }
       }
     },
     {
@@ -2446,7 +2486,27 @@
         },
         "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
         "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+          "to": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 688311,
+          "byTicket": false,
+          "lastLedger": 688367,
+          "hash": {
+            "bytes": "509ad9e5dc521a3b678a8a611703c66cb3d267765f42e942fd4e8e0a4ea05976"
+          },
+          "publicKey": {
+            "bytes": "ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c8306"
+          },
+          "signature": {
+            "bytes": "fb2c033130a6fb1d480d0235a1d14244257a82108b1866d6a3682a3817acbfc7412c942e75305685530d1bb114f53c03d298cfe70648685759999e50f5d6b10f"
+          }
+        }
       }
     },
     {
@@ -2464,7 +2524,27 @@
         },
         "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
         "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+          "to": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 688314,
+          "byTicket": true,
+          "lastLedger": 688382,
+          "hash": {
+            "bytes": "47a0f2613edb1f2a0d61f319c754ae83927f4d3d7ff6ea76bc01cf1a2ea37fd2"
+          },
+          "publicKey": {
+            "bytes": "ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c8306"
+          },
+          "signature": {
+            "bytes": "a4e5662198e792d9aeac377a862e00c449adda57c4f725e0461bc540065b18237091101c33d47346449733a844075d86843941b2430ae2d1b32a03c5d31bc70d"
+          }
+        }
       }
     },
     {
@@ -2482,7 +2562,36 @@
         },
         "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
         "named": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+          "to": "r4vk4aKivMmNNvW32L3Cck4BvTbohq644n",
+          "amount": {
+            "currency": "USD",
+            "issuer": "rpfW2udLqiKi2apTpU53SmHJL9KrHEbpUG",
+            "value": "1.5"
+          },
+          "sendMax": {
+            "currency": "USD",
+            "issuer": "rpfW2udLqiKi2apTpU53SmHJL9KrHEbpUG",
+            "value": "1.5"
+          },
+          "fee": {
+            "whole": "12"
+          },
+          "number": 688312,
+          "byTicket": false,
+          "lastLedger": 688375,
+          "hash": {
+            "bytes": "1615aa0ff054ebee9a87913e9220224f349cee409cc5e5558a2ecd9619a2e6bf"
+          },
+          "publicKey": {
+            "bytes": "ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c8306"
+          },
+          "signature": {
+            "bytes": "f4e5ef77652ac294dd9b08ebb263fbbd2a8cf4fad6168f9fbab3ee636758b2097a7184d0dc640720328f42950aa339d24f35583e2623ed40c32e730668795d0d"
+          }
+        }
       }
     },
     {
@@ -2500,7 +2609,27 @@
         },
         "signer": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
         "named": "rKCyypozeYmmfgUVVCsnexqk2c7zQv4puQ",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rQUsVpHzF7Xx4MzJsPh4t32KnD5kMdA3fG",
+          "to": "rKCyypozeYmmfgUVVCsnexqk2c7zQv4puQ",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 688318,
+          "byTicket": false,
+          "lastLedger": 688602,
+          "hash": {
+            "bytes": "86ec4f05c93b43d91a8a7fa2faafa766c48fb2522a9378437037a15b42c9b8e3"
+          },
+          "publicKey": {
+            "bytes": "ed120c9f85786aa33432ab719a02b6044a4fb4efc328406a6fef1c255cbe4c8306"
+          },
+          "signature": {
+            "bytes": "6d8558ecc3be4de601d2064c116577dac5b7f5b9039876a57efc292cd6b4e32035cf91a34ba8b2a2a9f93237d8d0a7ba2c4b9dfd3695ab42e70c797cc1209307"
+          }
+        }
       }
     },
     {
@@ -2529,7 +2658,27 @@
         },
         "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
         "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 11,
+          "byTicket": false,
+          "lastLedger": 26,
+          "hash": {
+            "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+          },
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "signature": {
+            "bytes": "010000000000000000000000000000000000000000000000000000000000000068f0b117f89a348e415fabd11f25d3f13031cb051b8211833e8aac1a1a5edd0c"
+          }
+        }
       }
     },
     {
@@ -2569,7 +2718,27 @@
         },
         "signer": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
         "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rLdu5Vt8GeUxXFz6FXQibGrnN7CzshPfHY",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 12,
+          "byTicket": false,
+          "lastLedger": 29,
+          "hash": {
+            "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+          },
+          "publicKey": {
+            "bytes": "ed712be3d0d8c8ddf5bcdbd5f535b12e515464875c3ccf6b5065099bbc3338b50e"
+          },
+          "signature": {
+            "bytes": "aa6df914f7a0f04e7f852adf459873f17dba5b1671ea62e82cc10ed6aecc489cc9b9721fa35220e03b62ccb8b9245f3f1cf94a26d9ae887cce923044219c6e0d"
+          }
+        }
       }
     },
     {
@@ -2631,7 +2800,27 @@
         },
         "signer": "rDyokCbfL5fxhwDdscAt4tqpADFUXhsrA4",
         "named": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
-        "proved": true
+        "proved": true,
+        "act": {
+          "from": "rDyokCbfL5fxhwDdscAt4tqpADFUXhsrA4",
+          "to": "rQLGrmS41M2551B4PVEhENvRGeWi124xY3",
+          "amount": "1000",
+          "fee": {
+            "whole": "12"
+          },
+          "number": 9,
+          "byTicket": false,
+          "lastLedger": 34,
+          "hash": {
+            "bytes": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a"
+          },
+          "publicKey": {
+            "bytes": "02284b42693ac77eac016bb670e9561efa20f62b5da85a91ec3a3224c1d7519350"
+          },
+          "signature": {
+            "bytes": "3045022100f1dc84218007240015657bd48d4b7b74ca906d37243cd4350265613207cc8aef022007c4ce618826406e6e2091f49a5d38fcee65f8ab672574fa79b1b470f8f8515f"
+          }
+        }
       }
     },
     {

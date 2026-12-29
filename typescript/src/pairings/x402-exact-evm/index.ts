@@ -1,6 +1,7 @@
 // x402's `exact` scheme on the networks of Ethereum's kind, by its transfer method for tokens that have EIP-3009.
 import { readHashHex } from "@integraledger/lcp-core";
 import type { PaymentPayload, PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import {
   decodeSignedAct,
   encodeSignedAct,
@@ -9,7 +10,6 @@ import {
   type Domain,
   type Hex,
 } from "../../rails/evm/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
 import { decimal, object, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 

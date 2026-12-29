@@ -245,7 +245,7 @@ def decode_signed_act(data: bytes) -> SignedAct:
     return signed
 
 
-def read_signed_act(data: bytes, network: str) -> ReadSignedAct:
+def read_signed_act(data: bytes, network: str) -> ReadSignedAct[SignedAct]:
     """H, the account that the act is signed for and the account it pays. `proved` says that the first account's own key
     signed. Where it is false, that account can be a contract, which alone says whether a signature is its own
     (ERC-1271): whoever wants to know asks it on its ledger."""
@@ -254,4 +254,4 @@ def read_signed_act(data: bytes, network: str) -> ReadSignedAct:
     if act["domain"]["chainId"] != chain:
         raise refused("wrong-network", f"the act is for the chain {act['domain']['chainId']}, and not for {network}")
     proved = _key_behind(act, act["signature"]) == act["from"]
-    return {"hash": act["hash"], "signer": act["from"], "named": act["to"], "proved": proved}
+    return {"hash": act["hash"], "signer": act["from"], "named": act["to"], "proved": proved, "act": act}

@@ -3,8 +3,8 @@
 import { TransactionBuilder, xdr } from "@stellar/stellar-sdk/base";
 import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { H_PLACE, decodeSignedAct, isNetwork } from "../../rails/stellar/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
 import { sameBytes } from "../../shared/bytes.js";
 import { object, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";

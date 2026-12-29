@@ -161,8 +161,7 @@ def _from_extension(message: PaymentRequired | PaymentPayload, path: str) -> Rea
     """H and the link from the legalContext extension, or None where its reference is of a type not recognised."""
     extensions = record(message.get("extensions"), f"{path}.extensions")
     entry = record(extensions.get(_EXTENSION), f"{path}.extensions.{_EXTENSION}")
-    found = read_legal_context(entry["info"])
-    return None if found is None else {"hash": found[0], "legalContextUrl": found[1]}
+    return read_legal_context(entry["info"])
 
 
 def _agree_with_extra(found: ReadLegalContext, extra: object, path: str) -> None:
@@ -197,8 +196,7 @@ def place_legal_context(message: PaymentRequired, h: bytes, legal_context_url: s
 
 def read_payment_required(message: object) -> ReadLegalContext | None:
     """H and the link to the ATR from a PaymentRequired. Every place must hold them, and all must agree. Where the
-    legalContext extension holds a reference of a type not recognised, it is ignored (LCP §8.2) and the result is
-    None."""
+    legalContext extension holds a reference of a type not recognised, it is ignored and the result is None."""
     checked = _payment_required(message)
     found = _from_extension(checked, "PaymentRequired")
     if found is None:
@@ -210,8 +208,7 @@ def read_payment_required(message: object) -> ReadLegalContext | None:
 
 def read_payment_payload(message: object) -> ReadLegalContext | None:
     """H and the link to the ATR from a PaymentPayload. Every place must hold them, and all must agree. Where the
-    legalContext extension holds a reference of a type not recognised, it is ignored (LCP §8.2) and the result is
-    None."""
+    legalContext extension holds a reference of a type not recognised, it is ignored and the result is None."""
     checked = _payment_payload(message)
     found = _from_extension(checked, "PaymentPayload")
     if found is None:
@@ -225,8 +222,9 @@ def _encode_header(message: object) -> str:
 
 
 def _decode_header(value: str) -> object:
-    """The message in a header value. Its JSON is read as LCP-Core's `read_json` reads it, so a byte-order mark at its
-    start, a whole number too large to be held exactly and a member named twice are refused."""
+    """The message in a header value. Its JSON is read as LCP-Core's `read_json` reads it, so these are refused: a
+    byte-order mark at its start, a member named twice, and a number that is another number once it is held as a double
+    and written again in its shortest form."""
     return read_json(json_text(decode_base64(value), "the header"))
 
 

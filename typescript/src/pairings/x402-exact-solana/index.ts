@@ -1,10 +1,9 @@
 // x402's `exact` scheme on Solana: the buyer signs a transfer whose fee the seller's side pays.
 import { decodeBase64, encodeBase64, readHashHex } from "@integraledger/lcp-core";
 import { PLACES, type PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { decodeSignedAct, hashInPlace, isNetwork } from "../../rails/solana/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
-import { onePayee } from "../../shared/charge.js";
-import { list, object, string } from "../../shared/members.js";
+import { list, object, onePayee, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 
 /** The x402 scheme this pairing joins. */

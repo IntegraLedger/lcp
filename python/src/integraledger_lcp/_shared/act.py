@@ -3,8 +3,8 @@ from typing import TypedDict
 from integraledger_lcp._shared.refusal import refused
 
 
-class ReadSignedAct(TypedDict):
-    """What a signed act says, alike on every rail."""
+class ReadSignedAct[Act](TypedDict):
+    """What a signed act says, alike on every rail. `Act` is that rail's own `SignedAct`."""
 
     hash: bytes
     """H, the hash of the ATR that the act agrees to."""
@@ -15,6 +15,8 @@ class ReadSignedAct(TypedDict):
     proved: bool
     """Whether the bytes alone show that the signer's own key signed. Where they do not, the ledger alone can say who
     may sign for that account, and nothing is claimed here."""
+    act: Act
+    """All that the act says, as `decode_signed_act` gives it: its terms among it."""
 
 
 class BuiltAct[Act, ToSign](TypedDict):

@@ -2,8 +2,8 @@
 import { secp256k1 } from "@noble/curves/secp256k1";
 import { keccak_256 } from "@noble/hashes/sha3";
 import { fromHex, toHex } from "./bytes.js";
-import { isWritten, string, uint } from "./members.js";
-import { refused, shown } from "./refusal.js";
+import { isWritten, string } from "./members.js";
+import { refused } from "./refusal.js";
 
 export type Hex = `0x${string}`;
 
@@ -31,15 +31,6 @@ const NETWORK = /^eip155:([1-9][0-9]{0,31})$/;
 export const chainIn = (network: string): bigint | undefined =>
   isWritten(network, NETWORK) ? BigInt(network.slice(network.indexOf(":") + 1)) : undefined;
 export const isNetwork = (name: string): boolean => chainIn(name) !== undefined;
-
-/** The network's number as MPP's methods write it, which is a number of JSON: so one that JSON holds exactly. */
-export function chainNumber(network: unknown): number {
-  const chain = chainIn(string(network, "the network"));
-  if (chain === undefined) {
-    throw refused("not-this-pairing", `${shown(network)} is not a network of this pairing`);
-  }
-  return Number(uint(chain, 53, "the network's number"));
-}
 
 const SIGNATURE_LENGTH = 65;
 

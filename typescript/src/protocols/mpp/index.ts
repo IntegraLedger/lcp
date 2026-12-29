@@ -356,8 +356,8 @@ export function encodeCredentialHeader(message: Credential): string {
 
 /**
  * A credential from its field value. The scheme is matched without regard to case. Its JSON is read as LCP-Core's
- * readJson reads it, so a byte-order mark at its start, a whole number too large to be held exactly and a member named
- * twice are refused.
+ * readJson reads it, so these are refused: a byte-order mark at its start, a member named twice, and a number that is
+ * another number once it is held as a double and written again in its shortest form.
  */
 export function decodeCredentialHeader(value: string): Credential {
   const text = string(value, "the credential header");

@@ -348,9 +348,10 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * act names. `proved` says that this key is the account's own. Where it is another's, the ledger says whether the
  * account lets it sign. Of a salted key only its address is checked: the ledger says whether it signed.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { hash, from, to, genesisHash, signedBy, signed, signature, saltedKey } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
+  const { hash, from, to, genesisHash, signedBy, signed, signature, saltedKey } = act;
   if (networkOf(genesisHash) !== network) {
     throw refused("wrong-network", `the act is for the network ${networkOf(genesisHash)}, and not for ${network}`);
   }
@@ -360,5 +361,5 @@ export async function readSignedAct(bytes: Uint8Array, network: string): Promise
   if (saltedKey !== undefined && addressOfSalted(saltedKey) !== signedBy) {
     throw refused("wrong-signer", `the key beside the signature is not that of ${signedBy}`);
   }
-  return { hash, signer: from, named: to, proved: saltedKey === undefined && signedBy === from };
+  return { hash, signer: from, named: to, proved: saltedKey === undefined && signedBy === from, act };
 }

@@ -1,5 +1,5 @@
-import { object, string } from "./members.js";
-import { refused, shown } from "./refusal.js";
+import { object, string } from "../../shared/members.js";
+import { refused, shown } from "../../shared/refusal.js";
 
 /**
  * The network that a buyer's accepted requirements name, where they are of this scheme and of one of a rail's networks.

@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import get_args
 
 from integraledger_lcp._shared.refusal import Word
-from integraledger_lcp_core import Refusal, RefusalCode
+from integraledger_lcp_core import Refusal, RefusalWord
 
 HERE = Path(__file__).resolve().parent
 VECTORS = HERE.parent / "vectors"
@@ -44,7 +44,9 @@ SHAPE = {
 
 def read(value):
     """A value of a case. What JSON has no form for is an object of one member: {"bytes": "<hex>"} and
-    {"whole": "<decimal>"}."""
+    {"whole": "<decimal>"}. A whole number past 2^53 that has a form is a float, as the core reads it."""
+    if type(value) is int and value >= 2**53:
+        return float(value)
     if isinstance(value, list):
         return [read(each) for each in value]
     if not isinstance(value, dict):
@@ -123,7 +125,7 @@ def spoiled(value):
 
 
 # The words of this package, and the core's own beside them.
-WORDS = {*get_args(Word), *get_args(RefusalCode)}
+WORDS = {*get_args(Word), *get_args(RefusalWord)}
 LONGEST_SECONDS = 2
 
 

@@ -1,16 +1,19 @@
-[build-system]
-requires = ["hatchling==1.33.0"]
-build-backend = "hatchling.build"
-
 [project]
 name = "integraledger-lcp"
-version = "0.11.0"
-description = "The rail units, protocol units and pairings of the Legal Context Protocol: for one rail or one outside protocol, the standard place for H, the SHA-256 of the Agentic Transaction Record, and the functions that put it there and read it back."
+version = "1.0.0"
+description = "Integra's tested approach to the Legal Context Protocol (LCP): where an agreement's hash goes in a payment, on each ledger and in each payment protocol. It builds what the buyer signs, and reads back who agreed to what."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["legal-context-protocol", "lcp", "agentic-transaction-record", "atr", "agentic-commerce", "x402", "mpp"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Programming Language :: Python :: 3 :: Only",
+    "Typing :: Typed",
+]
 requires-python = ">=3.12"
 dependencies = [
-    "integraledger-lcp-core==0.2.0",
+    "integraledger-lcp-core==1.0.0",
     "eth-account==0.14.0",
     "eth-keys==0.8.0",
     "pycryptodome==3.24.1",
@@ -20,15 +23,22 @@ dependencies = [
 Homepage = "https://github.com/IntegraLedger/lcp/tree/main/python#readme"
 Repository = "https://github.com/IntegraLedger/lcp"
 Issues = "https://github.com/IntegraLedger/lcp/issues"
+Changelog = "https://github.com/IntegraLedger/lcp/blob/main/python/CHANGELOG.md"
+
+# The build backend and all that it needs, each by its exact version.
+[build-system]
+requires = [
+    "hatchling==1.33.0",
+    "packaging==26.4",
+    "pathspec==1.1.1",
+    "pluggy==1.7.0",
+    "tomlkit==0.15.3",
+    "trove-classifiers==2026.9.21.13",
+]
+build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/integraledger_lcp"]
 
-[tool.hatch.build.targets.wheel.force-include]
-"vectors" = "integraledger_lcp/vectors"
-
-[tool.hatch.build.hooks.custom]
-path = "hatch_build.py"
-
 [tool.hatch.build.targets.sdist]
-only-include = ["src", "vectors", "hatch_build.py", "README.md", "CHANGELOG.md", "LICENSE", "pyproject.toml"]
+only-include = ["src", "CHANGELOG.md"]

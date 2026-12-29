@@ -1,8 +1,8 @@
 import { string } from "./members.js";
 import { refused, shown } from "./refusal.js";
 
-/** What a signed act says, alike on every rail. */
-export interface ReadSignedAct {
+/** What a signed act says, alike on every rail. `Act` is that rail's own `SignedAct`. */
+export interface ReadSignedAct<Act = unknown> {
   /** H, the hash of the ATR that the act agrees to. */
   hash: Uint8Array;
   /** The account that the act names as its signer. */
@@ -14,6 +14,8 @@ export interface ReadSignedAct {
    * sign for that account, and nothing is claimed here.
    */
   proved: boolean;
+  /** All that the act says, as `decodeSignedAct` gives it: its terms among it. */
+  act: Act;
 }
 
 /**

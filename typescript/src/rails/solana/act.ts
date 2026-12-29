@@ -268,11 +268,12 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * H, the account that signed and the token account the act pays, with the signature checked. An act of this rail does
  * not show for which of its networks it was signed.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { hash, signer, to, message, signature } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
+  const { hash, signer, to, message, signature } = act;
   if (!(await isSignatureOver(message, signer, signature))) {
     throw refused("wrong-signer", `the signature is not ${signer}'s over these bytes`);
   }
-  return { hash, signer, named: to, proved: true };
+  return { hash, signer, named: to, proved: true, act };
 }

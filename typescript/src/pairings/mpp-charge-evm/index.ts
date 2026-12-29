@@ -1,11 +1,20 @@
 // MPP's `charge` by the method `evm`, paid with an EIP-3009 authorization. A client of this method makes the
 // authorization's nonce from the challenge's id and realm: so those two are made from H, and the nonce stands for it.
-import { encodeBase64Url, readHashHex, writeHashBytes, writeHashHex } from "@integraledger/lcp-core";
+import { encodeBase64Url, hashesEqual, readHashHex, writeHashBytes, writeHashHex } from "@integraledger/lcp-core";
 import { keccak256 } from "viem";
 import type { Credential } from "../../protocols/mpp/index.js";
-import { decodeSignedAct, encodeSignedAct, hashInPlace, type Domain } from "../../rails/evm/index.js";
-import { detailsOf } from "../../shared/charge.js";
-import { address, chainNumber } from "../../shared/ethereum.js";
+import { chainNumber } from "../../protocols/mpp/chain-number.js";
+import { detailsOf } from "../../protocols/mpp/charge.js";
+import {
+  decodeSignedAct,
+  encodeSignedAct,
+  hashInPlace,
+  readSignedAct,
+  type Domain,
+  type ReadSignedAct,
+  type SignedAct,
+} from "../../rails/evm/index.js";
+import { address } from "../../shared/ethereum.js";
 import { decimal, list, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
 
@@ -51,6 +60,39 @@ export function challengeFor(h: Uint8Array, role: Role, network: string, token: 
 export function nonceFor(h: Uint8Array, role: Role, network: string, token: string): Uint8Array<ArrayBuffer> {
   const { id, realm } = challengeFor(h, role, network, token);
   return readHashHex(keccak256(new TextEncoder().encode(JSON.stringify([id, realm]))));
+}
+
+/** What stands in the nonce of an act that proves an agreement: H itself, or H's nonce, and then what the act is for. */
+export type Carried = { carries: "hash" } | { carries: "hash-nonce"; role: Role };
+
+/**
+ * What a signed act says to whoever holds the ATR, and so H: whether its nonce is H itself or H's nonce (`nonceFor`),
+ * and, as `readSignedAct` of the rail has it, who signed, who is paid and whether the bytes prove the signer. `hash` is
+ * H. An act whose nonce is neither is refused: it proves nothing of this agreement. On a network whose number MPP cannot
+ * write there is no H's nonce, and an act whose nonce is not H itself is refused for that number.
+ *
+ * `act` is what `decodeSignedAct` gives, whose `hash` is what the nonce holds.
+ *
+ * `readSignedAct` knows of no H but the one that a nonce is, and gives H's nonce as if it were one. So an act of this
+ * method is read here.
+ */
+export async function readAct(
+  signedAct: Uint8Array,
+  network: string,
+  h: Uint8Array,
+): Promise<ReadSignedAct<SignedAct> & Carried> {
+  // All that was given is read before the wait: whoever gave it may write over it then.
+  const { verifyingContract: token } = decodeSignedAct(signedAct).domain;
+  const hash = writeHashBytes(h);
+  const { hash: nonce, ...read } = await readSignedAct(signedAct, network);
+  if (hashesEqual(nonce, hash)) {
+    return { hash, ...read, carries: "hash" };
+  }
+  const role = ROLES.find((each) => hashesEqual(nonce, nonceFor(hash, each, network, token)));
+  if (role === undefined) {
+    throw refused("disagree", `the act's nonce ${hashInPlace(nonce)} is neither this H nor its nonce`);
+  }
+  return { hash, ...read, carries: "hash-nonce", role };
 }
 
 /** H, from a challenge's realm. */

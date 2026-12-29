@@ -2,8 +2,8 @@
 // side pays.
 import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { decodeSignedAct, isNetwork } from "../../rails/hedera/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
 import { object, string } from "../../shared/members.js";
 
 /** The x402 scheme this pairing joins, by the asset transfer method that holds where none is named. */

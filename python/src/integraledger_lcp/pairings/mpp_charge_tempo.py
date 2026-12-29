@@ -113,8 +113,8 @@ def payload_from_signed_act(signed_act: bytes) -> ChargePayload:
 def signed_act_from_payload(payload: object) -> bytes:
     """A signed act's bytes, from a credential's `payload`. A client may send a transaction that asks for a fee payer in
     the form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place.
-    That address is dropped, for the signature says whose the act is. It is given in the rail's own form, whichever was
-    sent."""
+    Or it may send the rail's own form, and behind it that address and a mark of six bytes. The address is dropped, for
+    the signature says whose the act is. It is given in the rail's own form, whichever was sent."""
     carried = record(payload, "payload")
     if carried.get("type") != PAYLOAD_TYPE:
         raise refused("not-this-pairing", f"payload.type is {shown(carried.get('type'))}, not {PAYLOAD_TYPE}")
@@ -126,9 +126,21 @@ def signed_act_from_payload(payload: object) -> bytes:
 
 
 _FEE_PAYERS_FORM, _PLACE = b"\x78", 11
+_RAILS_FORM, _MARK, _ADDRESS = b"\x76", bytes.fromhex("feefeefeefee"), 20
+
+
+def _is_one_list(transaction: bytes) -> bool:
+    """Whether a transaction's bytes are its first byte and one list behind it, in that list's one encoding."""
+    try:
+        return isinstance(rlp.decode(transaction[1:]), list)
+    except ValueError:
+        return False
 
 
 def _as_the_rail_writes(sent: bytes) -> bytes:
+    unmarked = sent[: -(_ADDRESS + len(_MARK))]
+    if sent.startswith(_RAILS_FORM) and sent.endswith(_MARK) and _is_one_list(unmarked):
+        return unmarked
     if not sent.startswith(_FEE_PAYERS_FORM):
         return sent
     try:
@@ -138,7 +150,7 @@ def _as_the_rail_writes(sent: bytes) -> bytes:
             "bad-form", "payload.signature is not a transaction in the form that a fee payer signs"
         ) from error
     sender = fields[_PLACE] if isinstance(fields, list) and len(fields) > _PLACE else None
-    if not isinstance(fields, list) or not isinstance(sender, bytes) or len(sender) != 20:
+    if not isinstance(fields, list) or not isinstance(sender, bytes) or len(sender) != _ADDRESS:
         raise refused("bad-form", "payload.signature does not name its sender in the fee payer's place")
     fields[_PLACE] = b"\x00"
-    return b"\x76" + rlp.encode(fields)
+    return _RAILS_FORM + rlp.encode(fields)

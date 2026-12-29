@@ -265,12 +265,12 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * barred that key since, or have the ledger ask for others beside it: only the ledger can say. An account that is a
  * contract is not: its own code alone says whether a signature is good, and nothing here is checked but the form.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
   const act = decodeSignedAct(bytes);
   const proved = !StrKey.isValidContract(act.from);
   if (proved && !isSignatureOver(hash(preimageOf(bytes, act.lastLedger, network)), act.from, act.signature)) {
     throw refused("wrong-signer", `the signature is not ${act.from}'s over this authorization on ${network}`);
   }
-  return { hash: act.hash, signer: act.from, named: act.to, proved };
+  return { hash: act.hash, signer: act.from, named: act.to, proved, act };
 }

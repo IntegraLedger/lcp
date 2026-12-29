@@ -195,7 +195,7 @@ export function placeLegalContext(message: PaymentRequired, h: Uint8Array, legal
 
 /**
  * H and the link to the ATR from a PaymentRequired. Every place must hold them, and all must agree. Where the
- * legalContext extension holds a reference of a type not recognised, it is ignored (LCP §8.2) and the result is null.
+ * legalContext extension holds a reference of a type not recognised, it is ignored and the result is null.
  */
 export function readPaymentRequired(message: unknown): ReadLegalContext | null {
   const checked = paymentRequired(message);
@@ -211,7 +211,7 @@ export function readPaymentRequired(message: unknown): ReadLegalContext | null {
 
 /**
  * H and the link to the ATR from a PaymentPayload. Every place must hold them, and all must agree. Where the
- * legalContext extension holds a reference of a type not recognised, it is ignored (LCP §8.2) and the result is null.
+ * legalContext extension holds a reference of a type not recognised, it is ignored and the result is null.
  */
 export function readPaymentPayload(message: unknown): ReadLegalContext | null {
   const checked = paymentPayload(message);
@@ -228,8 +228,9 @@ function encodeHeader(message: unknown): string {
 }
 
 /**
- * The message in a header value. Its JSON is read as LCP-Core's readJson reads it, so a byte-order mark at its start,
- * a whole number too large to be held exactly and a member named twice are refused.
+ * The message in a header value. Its JSON is read as LCP-Core's readJson reads it, so these are refused: a byte-order
+ * mark at its start, a member named twice, and a number that is another number once it is held as a double and written
+ * again in its shortest form.
  */
 function decodeHeader(value: string): unknown {
   return readJson(jsonText(decodeBase64(value), "the header"));

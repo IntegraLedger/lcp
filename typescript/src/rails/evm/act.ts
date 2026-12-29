@@ -199,11 +199,12 @@ export function decodeSignedAct(bytes: Uint8Array): SignedAct {
  * signed. Where it is false, that account can be a contract, which alone says whether a signature is its own
  * (ERC-1271): whoever wants to know asks it on its ledger.
  */
-export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
+export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct<SignedAct>> {
   ownNetwork(network, isNetwork);
-  const { signature, ...act } = decodeSignedAct(bytes);
+  const act = decodeSignedAct(bytes);
   if (act.domain.chainId !== chainIn(network)) {
     throw refused("wrong-network", `the act is for the chain ${act.domain.chainId}, and not for ${network}`);
   }
-  return { hash: act.hash, signer: act.from, named: act.to, proved: keyBehind(act, signature) === act.from };
+  const { signature, ...signed } = act;
+  return { hash: act.hash, signer: act.from, named: act.to, proved: keyBehind(signed, signature) === act.from, act };
 }

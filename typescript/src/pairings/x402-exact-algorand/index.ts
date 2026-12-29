@@ -2,8 +2,8 @@
 // seller's side pays.
 import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { decodeSignedAct, isNetwork } from "../../rails/algorand/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
 import { joined, toHex } from "../../shared/bytes.js";
 import { list, object, string } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";

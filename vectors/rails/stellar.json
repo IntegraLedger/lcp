@@ -1661,7 +1661,25 @@
         },
         "signer": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": true
+        "proved": true,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "7a6bcd41f23841cdc3a0dfc4ec30aeaaa80f7deb317ee3b396c4bcb63f7534cacfca147357d1c2b3f91bb3911611e0cd06d05708446a889c8d704b959ed6030f"
+          }
+        }
       }
     },
     {
@@ -1679,7 +1697,25 @@
         },
         "signer": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": true
+        "proved": true,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "c0229f448ccaf192d1ed9df9e41abe3e8ff56c2a0d1cfb2d7d7b59d62674cc9ca98e2365d3be61d73f2ff0cb855f6de6881b364bb5b8fa7f0fb056582e107008"
+          }
+        }
       }
     },
     {
@@ -1697,7 +1733,25 @@
         },
         "signer": "GBSRQDOY4IUJAJSSDJWKFEDEYA6DLY4ISO6K2LKH64FJOM4KG45BKL2P",
         "named": "GAPU2VS5FGTQ36N2CRYNL52MRZ5B2PKQ5B5S53VQJ3IXM62OOA5HVFW6",
-        "proved": true
+        "proved": true,
+        "act": {
+          "contract": "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA",
+          "from": "GBSRQDOY4IUJAJSSDJWKFEDEYA6DLY4ISO6K2LKH64FJOM4KG45BKL2P",
+          "to": "GAPU2VS5FGTQ36N2CRYNL52MRZ5B2PKQ5B5S53VQJ3IXM62OOA5HVFW6",
+          "amount": {
+            "whole": "100000"
+          },
+          "hash": {
+            "bytes": "b9a59073ef43f660acc9a68e9e25c469868ed362c7424a0c84e578fafcfaa584"
+          },
+          "nonce": {
+            "whole": "-589398173717388549"
+          },
+          "lastLedger": 6375336,
+          "signature": {
+            "bytes": "18d9c70a65b311c3fa7264468333e73fef83e6a8e67f46ad1c5b5faa0e671e20165fb3054dcc889fe340eef274eb4c73497f8fea20a4c98b0a0d767561914d00"
+          }
+        }
       }
     },
     {
@@ -1792,7 +1846,25 @@
         },
         "signer": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": true
+        "proved": true,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "GBYSXY6Q3DEN35N43PK7KNNRFZIVIZEHLQ6M622QMUEZXPBTHC2Q4OND",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "aa6df914f7a0f04e7f852adf459873f17dba5b1671ea62e82cc10ed6aecc489ce1dedb51f31bdde99a38472eb34a84c3b5f19a1f0834dde280c6a57bdd12830a"
+          }
+        }
       }
     },
     {
@@ -1832,7 +1904,25 @@
         },
         "signer": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": false
+        "proved": false,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "0000000d00000040af80b35488ea526c43b1f2fed3de9844faafab4f636b74607e5d51d396247f27f6deb9895943d29b5c1e728e27eaeaaa8cbef87864baad537b630bcf79f38305"
+          }
+        }
       }
     },
     {
@@ -1850,7 +1940,25 @@
         },
         "signer": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": false
+        "proved": false,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "0000000d0000004045a76f87d4411bf4dba659b551fc90b177b796e666e2a777a35698df648724299c96a889af3ee82532875b30a3656b8e27011c01ec964d83e308a5cc895ff60d"
+          }
+        }
       }
     },
     {
@@ -1868,7 +1976,25 @@
         },
         "signer": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": false
+        "proved": false,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "0000000d00000040af80b35488ea526c43b1f2fed3de9844faafab4f636b74607e5d51d396247f27f6deb9895943d29b5c1e728e27eaeaaa8cbef87864baad537b630bcf79f38305"
+          }
+        }
       }
     },
     {
@@ -1886,11 +2012,29 @@
         },
         "signer": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": false
+        "proved": false,
+        "act": {
+          "contract": "CA6ENHU5NRMHLU32IPZVHVHYRZQ7Z6ASYZXO4NCXIZNEBMG2IFJ6AUB2",
+          "from": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "67612afcfa925dfdb6a0fee5f7b020ce0e8e251b8764f99ad37245d1e00176a0"
+          },
+          "nonce": {
+            "whole": "77"
+          },
+          "lastLedger": 1010,
+          "signature": {
+            "bytes": "0000000d00000040e10fcabb023b52d711b70eff3878f922dfdacf59b1b45877a26fbbc6b32186e4f6c244ad2d5c5d7661147f2d0ac784e597d8e94dce9220c43b614a78c32dfb09"
+          }
+        }
       }
     },
     {
-      "name": "an act by a contract that landed on a private network",
+      "name": "a second one by a contract",
       "function": "readSignedAct",
       "input": [
         {
@@ -1904,7 +2048,25 @@
         },
         "signer": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
         "named": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
-        "proved": false
+        "proved": false,
+        "act": {
+          "contract": "CAL5S3GV5AA3T7LLVWCLEYD3HPSLDR6CIZVAWCJB76NCPBPCVLV4AAG6",
+          "from": "CB3LGLR3D3RZ7MN7VS5GKF2CFMG7JJW5RF5MZEYW7XQXRBBYJO3QUBCD",
+          "to": "GBONPDWOIAQN77BPNL3EGVFIROICRMPHVW6WDETBS3PUPWMV6EKRCS42",
+          "amount": {
+            "whole": "1000"
+          },
+          "hash": {
+            "bytes": "606490b6a76b090405686a30f6dfe44662fba611af78a94c13d90c4a306aa4dd"
+          },
+          "nonce": {
+            "whole": "1798071481323"
+          },
+          "lastLedger": 370,
+          "signature": {
+            "bytes": "0000000d00000040a950a3a65c408facc15f7a35fe443900e31a4ef6713afb393529b2a4c7a51ae244cebf266fce4c32b9cd3658bd996aa85eccc2e22d667e9ac47156e18583a100"
+          }
+        }
       }
     }
   ]

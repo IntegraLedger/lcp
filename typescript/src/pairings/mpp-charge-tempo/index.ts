@@ -2,9 +2,10 @@
 import { readHashHex, writeHashHex } from "@integraledger/lcp-core";
 import { fromRlp, toRlp } from "viem";
 import type { Credential } from "../../protocols/mpp/index.js";
+import { chainNumber } from "../../protocols/mpp/chain-number.js";
+import { detailsOf, placeOfHash } from "../../protocols/mpp/charge.js";
 import { decodeSignedAct, type Hex } from "../../rails/tempo/index.js";
-import { detailsOf, placeOfHash } from "../../shared/charge.js";
-import { bytesOf, chainNumber, hexIn, hexOf } from "../../shared/ethereum.js";
+import { bytesOf, hexIn, hexOf } from "../../shared/ethereum.js";
 import { isWritten, list, object, string, uint } from "../../shared/members.js";
 import { refused, shown } from "../../shared/refusal.js";
 
@@ -83,8 +84,9 @@ export function payloadFromSignedAct(signedAct: Uint8Array): { type: typeof PAYL
 
 /**
  * A signed act's bytes, from a credential's `payload`. A client may send a transaction that asks for a fee payer in the
- * form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place. That
- * address is dropped, for the signature says whose the act is. It is given in the rail's own form, whichever was sent.
+ * form that the fee payer signs: under another first byte, and with the sender's address in the fee payer's place. Or it
+ * may send the rail's own form, and behind it that address and a mark of six bytes. The address is dropped, for the
+ * signature says whose the act is. It is given in the rail's own form, whichever was sent.
  */
 export function signedActFromPayload(payload: Credential["payload"]): Uint8Array<ArrayBuffer> {
   const { type, signature, hash } = object(payload, "payload");
@@ -101,8 +103,27 @@ export function signedActFromPayload(payload: Credential["payload"]): Uint8Array
 
 const [FEE_PAYERS_FORM, FEE_PAYERS_PLACE] = ["0x78", 11];
 const ADDRESS = /^0x[0-9a-f]{40}$/;
+const RAILS_FORM = "0x76";
+/** What the method's Go client writes behind the transaction: the sender's address, and this mark. */
+const MARK = "feefeefeefee";
+const BEHIND = 40 + MARK.length;
+
+/** Whether a transaction's bytes are its first byte and one list behind it, in that list's one encoding. */
+function isOneList(transaction: Hex): boolean {
+  const list: Hex = `0x${transaction.slice(RAILS_FORM.length)}`;
+  try {
+    const fields = fromRlp(list, "hex");
+    return typeof fields !== "string" && toRlp(fields) === list;
+  } catch {
+    return false;
+  }
+}
 
 function asTheRailWrites(sent: Hex): Hex {
+  const unmarked = sent.slice(0, -BEHIND) as Hex;
+  if (sent.startsWith(RAILS_FORM) && sent.endsWith(MARK) && isOneList(unmarked)) {
+    return unmarked;
+  }
   if (!sent.startsWith(FEE_PAYERS_FORM)) {
     return sent;
   }
@@ -115,5 +136,5 @@ function asTheRailWrites(sent: Hex): Hex {
   if (typeof fields === "string" || !isWritten(fields[FEE_PAYERS_PLACE], ADDRESS)) {
     throw refused("bad-form", "payload.signature does not name its sender in the fee payer's place");
   }
-  return `0x76${toRlp(fields.map((field, at) => (at === FEE_PAYERS_PLACE ? "0x00" : field))).slice(2)}`;
+  return `${RAILS_FORM}${toRlp(fields.map((field, at) => (at === FEE_PAYERS_PLACE ? "0x00" : field))).slice(2)}`;
 }

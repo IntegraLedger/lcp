@@ -84,6 +84,8 @@ export interface ReadSignedAct {
   signers: string[];
   named: string[];
   proved: boolean;
+  /** All that the act says, as `decodeSignedAct` gives it. */
+  act: SignedAct;
 }
 
 const hashOf = (bytes: Uint8Array, length: 28 | 32): Uint8Array => blake2b(bytes, { dkLen: length });
@@ -367,7 +369,8 @@ function isSound(point: Uint8Array): boolean {
  */
 export async function readSignedAct(bytes: Uint8Array, network: string): Promise<ReadSignedAct> {
   ownNetwork(network, isNetwork);
-  const { id, hash, signers, signatures, outputs, network: written } = decoded(bytes);
+  const { signatures, network: written, ...act } = decoded(bytes);
+  const { id, hash, signers, outputs } = act;
   const number = NETWORKS[network];
   const named = outputs.map(({ address }) => address);
   const elsewhere = named.find((address) => readAddress(address).network !== number);
@@ -386,5 +389,5 @@ export async function readSignedAct(bytes: Uint8Array, network: string): Promise
       );
     }
   }
-  return { hash, signers, named, proved: true };
+  return { hash, signers, named, proved: true, act };
 }

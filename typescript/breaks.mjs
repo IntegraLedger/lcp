@@ -103,7 +103,7 @@ async function firstNoticed({ file, text }, folder) {
     .sort((a, b) => Number(file?.includes(b)) - Number(file?.includes(a)));
   for (const unit of touched) {
     const made = await import(join(folder, `${unit}.mjs`));
-    const { cases } = JSON.parse(readFileSync(join(here, "vectors", `${unit}.json`), "utf8"));
+    const { cases } = JSON.parse(readFileSync(join(here, "..", "vectors", `${unit}.json`), "utf8"));
     for (const { name, function: called, input, output, refusal } of cases) {
       let said;
       try {

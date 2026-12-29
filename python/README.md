@@ -1,7 +1,8 @@
 # integraledger-lcp
 
-Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the [Legal Context
-Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md).
+Integra's tested approach to the [Legal Context Protocol](https://legalcontextprotocol.org/): the best way to
+implement it on each payment protocol and on each ledger that is here. It says where an agreement's hash goes in a
+payment.
 
 A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
 buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says
@@ -12,15 +13,16 @@ follow: it builds what the buyer signs, it writes the signed act, and it reads H
 pip install integraledger-lcp
 ```
 
-With it come [`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core), which makes the ATR and H
-themselves, and `eth-account`, whose accounts sign. Python 3.12 or later. The import name is `integraledger_lcp`.
+With it come [`integraledger-lcp-core`](https://github.com/IntegraLedger/lcp-core), which makes H and reads and writes
+its forms, and `eth-account`, whose accounts sign. Python 3.12 or later. The import name is `integraledger_lcp`.
 [`@integraledger/lcp`](https://github.com/IntegraLedger/lcp/tree/main/typescript), the TypeScript package, covers more
 ledgers. What both cover they do alike, by the same vectors.
 
 ## Every ledger, the same way
 
 Each ledger is one module, `integraledger_lcp.rails.<name>`, and each has the same names. Who has read one knows them
-all.
+all. [A page for each unit](https://github.com/IntegraLedger/lcp/tree/main/units) says why H goes where it does, and
+what a landed transaction shows, by the names that TypeScript has.
 
 | Name | What it is |
 |---|---|
@@ -29,7 +31,7 @@ all.
 | `build_act(terms, h)` | `{"act", "toSign"}`: a payment that carries H, and what the buyer's key or wallet is given to sign |
 | `encode_signed_act(act, signature)` | The signed payment's bytes. The signature is text: `0x` and hex digits |
 | `decode_signed_act(data)` | What those bytes say of the payment. No signature is checked |
-| `read_signed_act(data, network)` | `{"hash", "signer", "named", "proved"}`: H, the account that the act names as its signer, the account paid, and whether the bytes alone prove that this signer's own key signed |
+| `read_signed_act(data, network)` | `{"hash", "signer", "named", "proved", "act"}`: H, the account that the act names as its signer, the account paid, whether the bytes alone prove that this signer's own key signed, and all that the act says, as `decode_signed_act` gives it |
 | `is_network(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name can be one of this ledger's networks |
 
 | Module | Where H goes | What the key signs: `toSign` | With an account of `eth-account` |
@@ -66,17 +68,19 @@ that:
 
 1. **`hash` is your H, made for this one sale.** Keep H for an act while that one is landing, and count the sale as paid
    when it has: one that never lands must not use the sale up. On MPP's `evm`, `hash` is the `nonce_for` of your H.
+   There `read_act(data, network, h)` says whether the act carries your H itself or that nonce, and refuses any other.
 2. **`named` is the account you are to be paid at,** in lower case.
 3. **The asset, the amount and the time are what you asked for.** `decode_signed_act` gives them.
 4. **The fee is one that you would pay,** where your side pays it. On `rails.tempo` the buyer has written it: `gasLimit`
-   times `maxFeePerGas`. Where you offered to pay no fee, `feePayerSignature` is `"none"`.
+   times `maxFeePerGas`, which divided by 10^12 is in the smallest unit of a token with six decimals. Where you offered
+   to pay no fee, `feePayerSignature` is `"none"`.
 5. **The signature is the payer's.** `proved: False` says that nobody is shown to have signed: a forgery reads the same
    as a good signature that only the ledger can judge. Ask before you sign for a fee, or refuse:
 
    | Module | `proved` | What to ask the ledger |
    |---|---|---|
    | `rails.evm` | True for the signature of the account's own key in the form that tokens take, and false for all else | Whether the account is a contract that takes the signature: its `isValidSignature`, given the EIP-712 hash of `build_act(act, act["hash"])["toSign"]` and `act["signature"]`, answers `0x1626ba7e`. An account with no code answers nothing: refuse |
-   | `rails.tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. Any other signature is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act["signature"])` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `build_act(act, act["hash"])`, answers true. A revert is a no |
+   | `rails.tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. A signature by another key of this kind is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act["signature"])` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `build_act(act, act["hash"])`, answers true. A revert is a no |
 
    `act` is what `decode_signed_act` gives. An account can have barred its own key since, or carry code that a token
    asks whatever key signed: that too is the ledger's to say.
@@ -113,8 +117,9 @@ a challenge that holds `encode_request(request_for(…))`; `place_legal_context`
 give the H and the link that a buyer's message names, to find the sale by.
 
 **An agreement by itself.** Where a sale is paid in a way that carries no H, as by card, the buyer signs the agreement
-alone first, and the price is paid after it. It is an ordinary act for nothing. On MPP's `evm` its challenge and its nonce
-are made with `"agreement"` in the place of `"charge"`.
+alone first, and the price is paid after it. It is an ordinary act for nothing. On every ledger the signed act is the
+proof, and never a token's record of a transfer. On MPP's `evm` its challenge and its nonce are made with `"agreement"`
+in the place of `"charge"`.
 
 **Whoever settles has to take H where it stands.** Ask that of a facilitator that you did not write. On MPP's `evm`,
 `nonce_for` makes the nonce as the method's own library `mppx` does at both ends. The method's draft writes it another
@@ -135,16 +140,12 @@ from integraledger_lcp.protocols.x402 import (
     read_payment_required,
 )
 from integraledger_lcp.rails.evm import build_act, decode_signed_act, encode_signed_act, read_signed_act
-from integraledger_lcp_core import assemble_atr, hash_atr, hashes_equal
+from integraledger_lcp_core import hash_atr, hashes_equal
 
 now = 1893456000  # Each side takes the time from its own clock.
 
 # The seller offers an agreement. Its id is of this one sale, so that no other sale has the same H.
-atr = assemble_atr(
-    id="3f2a6c1e-8b4d-4e7a-9c0f-1d2e3f4a5b6c",
-    issued="2030-01-01T00:00:00Z",
-    content=b"The seller's report on tides, for 0.01 USDC. No refunds.",
-)
+atr = b"3f2a6c1e-8b4d-4e7a-9c0f-1d2e3f4a5b6c: the seller's report on tides, for 0.01 USDC. No refunds."
 h = hash_atr(atr)
 asked: PaymentRequirements = {
     "scheme": "exact",
@@ -222,7 +223,8 @@ for each thousand characters. Bound the header first: honest ones have some 2,00
 ## Refusals
 
 A function refuses what it is given by a `Refusal`, the `ValueError` of `integraledger_lcp_core`, whose `code` is one
-fixed word. Its message explains it and is not fixed.
+fixed word. Its message explains it and is not fixed. The type of `code` names the words of `integraledger_lcp_core`
+alone. Where a type checker holds your code, take the word as text: `word: str = refusal.code`.
 
 | The word | What is wrong |
 |---|---|
@@ -230,13 +232,13 @@ fixed word. Its message explains it and is not fixed.
 | `bad-form` | Text or bytes are not in their one written form |
 | `out-of-range` | A whole number is outside what its field holds |
 | `not-this-act` | The bytes are something other than one payment, or do more |
-| `no-hash` | What stands in H's place in an act or a charge is no H, or nothing stands there |
+| `no-hash` | Nothing stands in H's place in the request of a charge. What stands there and is no H is `bad-form` or `wrong-type` |
 | `wrong-signer` | The signature is not that of the key or the account that the act names for it |
 | `unsupported-signature` | The signature is of a kind whose account is not read here |
 | `wrong-network` | The network is none of this ledger's, or the act shows that it is for another |
 | `not-this-pairing` | The message is of another scheme, method or network than the pairing joins |
-| `wrong-version` | The message is of another version of its protocol |
-| `already-placed` | H, or the link, already stands where it is to be placed |
+| `wrong-version` | The message does not say that it is of the version of its protocol that is read here |
+| `already-placed` | Something already stands where H, or the link, is to be placed |
 | `disagree` | Two values that must be the same are not |
 | `not-json` | Bytes that are to be JSON are not UTF-8 |
 | `duplicate-member` | A parameter is named twice |
@@ -246,11 +248,11 @@ not 32 bytes.
 
 ## Vectors
 
-The wheel holds `integraledger_lcp/vectors/`, with one file for each module, and for those of the ledgers that only the
-TypeScript package covers: cases for every function and every refusal, with acts that landed on public ledgers among
-them. They are independent of any language. A case is `{ name, function, input, output }`, or `refusal` in the place of
-`output`; bytes are written `{ "bytes": "<hex>" }` and whole numbers past what JSON holds `{ "whole": "<decimal>" }`.
-Whoever writes this in another language can start there.
+The repository holds [`vectors/`](https://github.com/IntegraLedger/lcp/tree/main/vectors), with one file for each
+module, and for those of the ledgers that only the TypeScript package covers: cases for every function and every
+refusal, with acts that landed on public ledgers among them. They are independent of any language. A case is
+`{ name, function, input, output }`, or `refusal` in the place of `output`; bytes are written `{ "bytes": "<hex>" }` and
+whole numbers past what JSON holds `{ "whole": "<decimal>" }`. Whoever writes this in another language can start there.
 
 ## License
 

@@ -1,7 +1,8 @@
 # @integraledger/lcp
 
-Where an agreement's hash goes in a payment, on each ledger and in each payment protocol, under the [Legal Context
-Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md).
+Integra's tested approach to the [Legal Context Protocol](https://legalcontextprotocol.org/): the best way to
+implement it on each payment protocol and on each ledger that is here. It says where an agreement's hash goes in a
+payment.
 
 A buyer and a seller agree to an Agentic Transaction Record (ATR). **H** is the SHA-256 of its exact bytes. When the
 buyer signs a payment that carries H, that payment is the public, lasting proof of what was agreed. The protocol says
@@ -12,14 +13,15 @@ follow: it builds what the buyer signs, it writes the signed act, and it reads H
 npm install @integraledger/lcp @integraledger/lcp-core viem   # viem is the library for Ethereum's kind of network
 ```
 
-[`@integraledger/lcp-core`](https://github.com/IntegraLedger/lcp-core) makes the ATR and H themselves. Beside the two
-goes the library of each ledger that you use, and of no other: the table below names them. Node.js 24.22.1 or later, as
-an ES module or by `require`.
+[`@integraledger/lcp-core`](https://github.com/IntegraLedger/lcp-core) makes H and reads and writes its forms. Beside
+the two goes the library of each ledger that you use, and of no other: the table below names them. Node.js 24.22.1 or
+later, as an ES module or by `require`.
 
 ## Every ledger, the same way
 
 Each ledger is one entry point, `@integraledger/lcp/rails/<name>`, and each has the same names. Who has read one knows
-them all.
+them all. [A page for each unit](https://github.com/IntegraLedger/lcp/tree/main/units) says why H goes where it does,
+and what a landed transaction shows.
 
 | Name | What it is |
 |---|---|
@@ -28,7 +30,7 @@ them all.
 | `buildAct(terms, h)` | `{ act, toSign }`: a payment that carries H, and what the buyer's key or wallet is given to sign |
 | `encodeSignedAct(act, signature)` | The signed payment's bytes |
 | `decodeSignedAct(bytes)` | What those bytes say of the payment. No signature is checked |
-| `readSignedAct(bytes, network)` | `{ hash, signer, named, proved }`: H, the account that the act names as its signer, the account paid, and whether the bytes alone prove that this signer's own key signed |
+| `readSignedAct(bytes, network)` | `{ hash, signer, named, proved, act }`: H, the account that the act names as its signer, the account paid, whether the bytes alone prove that this signer's own key signed, and all that the act says, as `decodeSignedAct` gives it |
 | `isNetwork(name)` | Whether a [CAIP-2](https://chainagnostic.org/CAIPs/caip-2) name can be one of this ledger's networks. On `cardano` they are the names that x402 uses, such as `cardano:mainnet` |
 
 | `rails/` | Install beside | Where H goes | What the key signs: `toSign` |
@@ -82,6 +84,7 @@ that:
 
 1. **`hash` is your H, made for this one sale.** Keep H for an act while that one is landing, and count the sale as paid
    when it has: one that never lands must not use the sale up. On MPP's `evm`, `hash` is the `nonceFor` of your H.
+   There `readAct(bytes, network, h)` says whether the act carries your H itself or that nonce, and refuses any other.
 2. **`named` is the account you are to be paid at:** your token account on `solana`, and one of the list on `cardano`,
    where the output says how much of it is yours. On `xrpl` see to the `destinationTag` too.
 3. **The asset, the amount and the time are what you asked for.** `decodeSignedAct` gives them. On `xrpl` compare
@@ -89,10 +92,13 @@ that:
    `algorand` the ledger's own count: ask the ledger.
 4. **The fee is one that you would pay,** where your side pays it. The buyer has written it: `computeUnitLimit` times
    `microLamportsPerComputeUnit` on `solana`, in millionths of a lamport and beside the ledger's fee for each signature;
-   `maxFee` on `hedera`; `feePayer.fee` on `algorand`; `gasLimit` times `maxFeePerGas` on `tempo`. See that `feePayer`
-   is yours, and that the act takes nothing from it: on `hedera` your signature for the fee would be good for that too.
-   On `tempo`, where you offered to pay no fee, `feePayerSignature` is `"none"`. On `stellar` the ledger's trial says
-   what the transaction costs, and the work and the keeping of a contract that pays are in it.
+   `maxFee` on `hedera`, though [more can be
+   charged](https://github.com/IntegraLedger/lcp/blob/main/units/rails/hedera.md); `feePayer.fee` on `algorand`;
+   `gasLimit` times `maxFeePerGas` on `tempo`, which divided by 10^12 is in the smallest unit of a token with six
+   decimals. See that `feePayer` is yours, and that the act takes nothing from it: on `hedera` your signature for the
+   fee would be good for that too. On `tempo`, where you offered to pay no fee, `feePayerSignature` is `"none"`. On
+   `stellar` the ledger's trial says what the transaction costs, and the work and the keeping of a contract that pays are
+   in it.
 5. **The signature is the payer's.** `proved: false` says that nobody is shown to have signed: a forgery reads the same
    as a good signature that only the ledger can judge. Ask before you sign for a fee, or refuse:
 
@@ -100,11 +106,11 @@ that:
    |---|---|---|
    | `stellar` | True for an account with a key: any other signature is refused. False for one that is a contract | Of a contract's act, whether the transaction around it would go: `simulateTransaction`, with the act in it, runs the contract's own check. A trial without the act in it checks nothing, and an act that stands in a transaction on the ledger proves nothing by that: the ledger looks at no authorization that no call used |
    | `solana` | Always true: any other signature is refused | Whether `signer` may spend from `from`. Its own token account is `tokenAccountOf(signer, mint)` |
-   | `tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. Any other signature is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act.signature)` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `buildAct(act, act.hash)`, answers true. A revert is a no |
+   | `tempo` | True for a key's signature, and false for that of an account whose owners can be replaced (TIP-1107), which names the account. A signature by another key of this kind is some other account's: where you expect one buyer, compare `signer` | Where true, whether the key still signs for its account: `getConfigCommitment(signer)` of `0xAACC000000000000000000000000000000000000` answers zero. Where false, whether the owners signed: `verifyConfigurableAccount(signer, toSign, act.signature)` of `0x5165300000000000000000000000000000000000`, with the `toSign` of `buildAct(act, act.hash)`, answers true. A revert is a no |
    | `evm` | True for the signature of the account's own key in the form that tokens take, and false for all else | Whether the account is a contract that takes the signature: its `isValidSignature`, given the EIP-712 hash of `buildAct(act, act.hash).toSign` and `act.signature`, answers `0x1626ba7e`. An account with no code answers nothing: refuse |
    | `xrpl` | False where another key signed than the account's own | Whether the account lets `addressOf(act.publicKey)` sign |
    | `algorand` | The same, and for every salted key, as each Falcon key is: `act.saltedKey` is then there | Whether the account lets `act.signedBy` sign, and whether a salted key did sign. A node that tries the act says both |
-   | `hedera` | Never true | The account's key. `readKey` reads it in the ledger's own encoding, and `isSignedBy` must then hold for every body |
+   | `hedera` | Never true | The account's key. `readKey` reads it in the ledger's own encoding, and `isActSignedBy(bytes, key)` must then be true: it asks `isSignedBy` of every body |
    | `cardano` | Always true, and only of the keys in `signers` | Whether those keys hold what the act spends. Anybody can sign for what is another's |
 
    `act` is what `decodeSignedAct` gives. An account can have barred its own key since, or carry code that a token asks
@@ -164,7 +170,7 @@ place of `"charge"`.
 ## An example: a buyer pays by x402 on Base, and the seller reads it
 
 ```ts
-import { assembleAtr, hashAtr, hashesEqual } from "@integraledger/lcp-core";
+import { hashAtr, hashesEqual } from "@integraledger/lcp-core";
 import { domainOf, payloadFromSignedAct, signedActFromPayload } from "@integraledger/lcp/pairings/x402-exact-evm";
 import {
   decodePaymentRequiredHeader,
@@ -180,11 +186,9 @@ import { privateKeyToAccount } from "viem/accounts";
 const now = 1893456000n; // Each side takes the time from its own clock.
 
 // The seller offers an agreement. Its id is of this one sale, so that no other sale has the same H.
-const atr = assembleAtr({
-  id: "3f2a6c1e-8b4d-4e7a-9c0f-1d2e3f4a5b6c",
-  issued: "2030-01-01T00:00:00Z",
-  content: new TextEncoder().encode("The seller's report on tides, for 0.01 USDC. No refunds."),
-});
+const atr = new TextEncoder().encode(
+  "3f2a6c1e-8b4d-4e7a-9c0f-1d2e3f4a5b6c: the seller's report on tides, for 0.01 USDC. No refunds.",
+);
 const h = hashAtr(atr);
 const asked = {
   scheme: "exact",
@@ -250,8 +254,9 @@ The rest is the ledger's to say.
 Nothing here reads a ledger, calls a service, reads a clock or holds a key. The same input always gives the same output.
 
 What strangers send is read in time that grows with its length: at the worst about two thousandths of a second for each
-signature in it. Bound the header first: honest ones have some 2,000 characters, or 8,000 where a Falcon-1024 key signed,
-and Node.js takes no more than 16,384 of all headers together.
+signature in it. Bound the header first: honest ones have some 2,000 characters, or 8,000 where a Falcon-1024 key
+signed. On `hedera` they grow by some 450 for each node: 4,200 for seven nodes, and 14,700 for thirty. Node.js takes no
+more than 16,384 of all headers together.
 
 ## Refusals
 
@@ -264,13 +269,13 @@ fixed.
 | `bad-form` | Text or bytes are not in their one written form |
 | `out-of-range` | A whole number is outside what its field holds |
 | `not-this-act` | The bytes are something other than one payment, or do more |
-| `no-hash` | What stands in H's place in an act or a charge is no H, or nothing stands there |
+| `no-hash` | Of an act: what stands in H's place is no H that the act was signed with, or nothing stands there. Of the request of a charge: nothing stands there. What stands there and is no H is `bad-form` or `wrong-type` |
 | `wrong-signer` | The signature is not that of the key or the account that the act names for it |
 | `unsupported-signature` | The signature is of a kind whose account is not read here |
 | `wrong-network` | The network is none of this ledger's, or the act shows that it is for another |
 | `not-this-pairing` | The message is of another scheme, method or network than the pairing joins |
-| `wrong-version` | The message is of another version of its protocol |
-| `already-placed` | H, or the link, already stands where it is to be placed |
+| `wrong-version` | The message does not say that it is of the version of its protocol that is read here |
+| `already-placed` | Something already stands where H, or the link, is to be placed |
 | `disagree` | Two values that must be the same are not |
 | `not-json` | Bytes that are to be JSON are not UTF-8 |
 | `duplicate-member` | A parameter is named twice |
@@ -279,10 +284,11 @@ A refusal that `lcp-core` raises carries that package's own word, such as `wrong
 
 ## Vectors
 
-The package holds `vectors/`, with one file for each entry point: cases for every function and every refusal, with acts
-that landed on public ledgers among them. They are independent of any language. A case is `{ name, function, input,
-output }`, or `refusal` in the place of `output`; bytes are written `{ "bytes": "<hex>" }` and whole numbers past what
-JSON holds `{ "whole": "<decimal>" }`. Whoever writes this in another language can start there.
+The repository holds [`vectors/`](https://github.com/IntegraLedger/lcp/tree/main/vectors), with one file for each entry
+point: cases for every function and every refusal, with acts that landed on public ledgers among them. They are
+independent of any language. A case is `{ name, function, input, output }`, or `refusal` in the place of `output`; bytes
+are written `{ "bytes": "<hex>" }` and whole numbers past what JSON holds `{ "whole": "<decimal>" }`. Whoever writes
+this in another language can start there.
 
 ## License
 

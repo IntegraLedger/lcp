@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Any, Literal, cast
 
 from integraledger_lcp_core import Refusal
 
@@ -11,7 +11,7 @@ Word = Literal[
     "out-of-range",
     # The bytes are something other than one payment of the rail's.
     "not-this-act",
-    # What stands in H's place is not H, or nothing stands there.
+    # Nothing stands in H's place in the request of a charge.
     "no-hash",
     # The signature is not that of the key or the account that the act names for it.
     "wrong-signer",
@@ -21,9 +21,9 @@ Word = Literal[
     "wrong-network",
     # The message is of another scheme, method or network than the pairing joins.
     "not-this-pairing",
-    # The message is of another version of its protocol.
+    # The message does not say that it is of the version of its protocol that is read here.
     "wrong-version",
-    # H, or the link to the ATR, already stands where it is to be placed.
+    # Something already stands where H, or the link to the ATR, is to be placed.
     "already-placed",
     # Two values that must be the same are not.
     "disagree",
@@ -37,9 +37,7 @@ Word = Literal[
 
 def refused(code: Word, message: str) -> Refusal:
     """An error whose `code` is the word that names the refusal. Its message explains it and is not fixed."""
-    refusal = Refusal(message)
-    refusal.code = code
-    return refusal
+    return Refusal(cast(Any, code), message)  # LCP-Core's type for `code` names LCP-Core's own words alone.
 
 
 def shown(value: object) -> str:

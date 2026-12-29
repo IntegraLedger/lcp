@@ -2,8 +2,8 @@
 // pays its fee.
 import { decodeBase64, encodeBase64 } from "@integraledger/lcp-core";
 import type { PaymentRequirements } from "../../protocols/x402/index.js";
+import { networkAccepted } from "../../protocols/x402/accepted.js";
 import { decodeSignedAct, isNetwork } from "../../rails/cardano/index.js";
-import { networkAccepted } from "../../shared/accepted.js";
 import { object, string } from "../../shared/members.js";
 import { refused } from "../../shared/refusal.js";
 

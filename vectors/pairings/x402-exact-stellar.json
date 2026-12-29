@@ -1,6 +1,6 @@
 {
   "about": "x402's exact scheme on Stellar. The payload carries a transaction in base64 whose one call is the one that the buyer authorized, with that authorization, the signed act, in it. Whoever settles makes a transaction of its own around the act.",
-  "basis": "The transactions were written byte by byte from the ledger's own XDR, by a hand that also writes the example of the scheme's own page, scheme_exact_stellar.md. One transaction landed on the test network. Those of accounts that are contracts were written as the ledger's JSON and encoded by its own tool, `stellar xdr encode`.",
+  "basis": "The transactions were written byte by byte from the ledger's own XDR, by a hand that also writes the example of the scheme's own page, scheme_exact_stellar.md. One transaction landed on the test network, and is as the ledger holds it. Those of accounts that are contracts were written as the ledger's JSON and encoded by its own tool, `stellar xdr encode`.",
   "cases": [
     {
       "name": "the scheme",

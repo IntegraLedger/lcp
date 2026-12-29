@@ -1,6 +1,6 @@
 {
   "about": "x402's exact scheme on Hedera, by its method cryptoTransfer. The payload carries the rail's own list of transactions, in base64. The scheme has no member for H, which a client writes as the transaction's memo.",
-  "basis": "The members' names are those of the scheme's own page, scheme_exact_hedera.md. The payment is one that x402's own client made, and that landed on the test network.",
+  "basis": "The members' names are those of the scheme's own page, scheme_exact_hedera.md. The payment is one that x402's own client sent, with a signer that writes H as the memo, and that landed on the test network.",
   "cases": [
     {
       "name": "the scheme",

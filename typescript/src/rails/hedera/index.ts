@@ -5,6 +5,7 @@ export {
   decodeSignedAct,
   encodeSignedAct,
   hashInPlace,
+  isActSignedBy,
   isEntityId,
   isNetwork,
   readSignedAct,

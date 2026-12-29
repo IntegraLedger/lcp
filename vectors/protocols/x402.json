@@ -1,6 +1,6 @@
 {
-  "about": "The x402 protocol (version 2): H and the link to the ATR ride as atrHash and legalContextUrl in every accepts[].extra of a PaymentRequired (echoed in a PaymentPayload's accepted.extra) and as the legalContext entry of the top-level extensions map, with an inlined schema. placeLegalContext places them; readPaymentRequired and readPaymentPayload read them back and refuse places that are missing or disagree (LCP §8.1: two slots on one document must not disagree; LCP §2.5: hashes compare as decoded bytes); a legalContext of a type the reader does not recognise is ignored, and the read gives null (LCP §8.2). The header functions give and read the PAYMENT-REQUIRED and PAYMENT-SIGNATURE values; a header is refused for a byte-order mark at its start, a whole number too large to be held exactly, or a member named twice. h follows the bytes convention.",
-  "basis": "The message members, the extension entry's info and schema, and the headers are x402 version 2's, as LCP §C.4 shows them. The header names and the message members match the x402 specification (x402-foundation/x402 at f6d2fd33cf0ba7420cb24654b0da96eaf4ddb550: specs/x402-specification-v2.md, specs/transports-v2/http.md, specs/schemes/exact/scheme_exact_evm.md). Expected messages were built here by separate code; header values are base64 (Python's base64) of the JSON with keys sorted and no spaces (Python's json), which is RFC 8785 for these values. That a header is written canonically, and that a message holding a place already is refused, rest on the two packages agreeing.",
+  "about": "The x402 protocol (version 2): H and the link to the ATR ride as atrHash and legalContextUrl in every accepts[].extra of a PaymentRequired (echoed in a PaymentPayload's accepted.extra) and as the legalContext entry of the top-level extensions map, with an inlined schema. placeLegalContext places them; readPaymentRequired and readPaymentPayload read them back and refuse places that are missing or disagree (two places of one message must not disagree, and hashes are compared as bytes); a legalContext of a type the reader does not recognise is ignored, and the read gives null. The header functions give and read the PAYMENT-REQUIRED and PAYMENT-SIGNATURE values; a header is refused for a byte-order mark at its start, a member named twice, or a number that is another number once it is held as a double and written again in its shortest form. h follows the bytes convention.",
+  "basis": "The message members, the extension entry's info and schema, and the headers are x402 version 2's, as the Legal Context Protocol shows them. The header names and the message members match the x402 specification (x402-foundation/x402 at f6d2fd33cf0ba7420cb24654b0da96eaf4ddb550: specs/x402-specification-v2.md, specs/transports-v2/http.md, specs/schemes/exact/scheme_exact_evm.md). Expected messages were built here by separate code; header values are base64 (Python's base64) of the JSON with keys sorted and no spaces (Python's json), which is RFC 8785 for these values. That a header is written canonically, and that a message holding a place already is refused, rest on the two packages agreeing.",
   "cases": [
     {
       "name": "the x402 version",
@@ -1266,7 +1266,7 @@
       "refusal": "disagree"
     },
     {
-      "name": "read required: a legalContext of type ipfs is ignored (LCP §8.2)",
+      "name": "read required: a legalContext of type ipfs is ignored",
       "function": "readPaymentRequired",
       "input": [
         {
@@ -1326,7 +1326,7 @@
       "output": null
     },
     {
-      "name": "read required: a legalContext of type url is ignored (LCP §8.2)",
+      "name": "read required: a legalContext of type url is ignored",
       "function": "readPaymentRequired",
       "input": [
         {
@@ -2008,7 +2008,7 @@
       "refusal": "wrong-type"
     },
     {
-      "name": "read payload: a legalContext of type ipfs is ignored (LCP §8.2)",
+      "name": "read payload: a legalContext of type ipfs is ignored",
       "function": "readPaymentPayload",
       "input": [
         {
@@ -2499,7 +2499,60 @@
       "input": [
         "eyJhY2NlcHRzIjpbeyJhbW91bnQiOiIxMDAwMCIsImFzc2V0IjoiMHgwMzZDYkQ1Mzg0MmM1NDI2NjM0ZTc5Mjk1NDFlQzIzMThmM2RDRjdlIiwiZXh0cmEiOnsiYXRySGFzaCI6IjB4YWE5ODFiZWRmODA4OGM5OTE1OTcyMjJlNTQwMzQ0YzMyYTUwYWFlMDk2NDIwNGE5NzNmOTE5Zjg5MzcxZmQ3OCIsImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJuYW1lIjoiVVNEQyIsInZlcnNpb24iOiIyIn0sIm1heFRpbWVvdXRTZWNvbmRzIjozMDAsIm5ldHdvcmsiOiJlaXAxNTU6ODQ1MzIiLCJwYXlUbyI6IjB4NzA5OTc5NzBjNTE4MTJkYzNhMDEwYzdkMDFiNTBlMGQxN2RjNzljOCIsInNjaGVtZSI6ImV4YWN0In1dLCJleHRlbnNpb25zIjp7ImxlZ2FsQ29udGV4dCI6eyJpbmZvIjp7ImxlZ2FsQ29udGV4dFVybCI6Imh0dHBzOi8vc2VsbGVyLmV4YW1wbGUvYXRyL2s3VmRZcVp3MXVKbUg2Y25SMGFBLWciLCJ0eXBlIjoic2hhMjU2IiwidmFsdWUiOiIweGFhOTgxYmVkZjgwODhjOTkxNTk3MjIyZTU0MDM0NGMzMmE1MGFhZTA5NjQyMDRhOTczZjkxOWY4OTM3MWZkNzgifSwic2NoZW1hIjp7InByb3BlcnRpZXMiOnsibGVnYWxDb250ZXh0VXJsIjp7ImZvcm1hdCI6InVyaSIsInR5cGUiOiJzdHJpbmcifSwidHlwZSI6eyJ0eXBlIjoic3RyaW5nIn0sInZhbHVlIjp7InR5cGUiOiJzdHJpbmcifX0sInJlcXVpcmVkIjpbInR5cGUiLCJ2YWx1ZSIsImxlZ2FsQ29udGV4dFVybCJdLCJ0eXBlIjoib2JqZWN0In19fSwicmVzb3VyY2UiOnsiZGVzY3JpcHRpb24iOiJPbmUgcmVwb3J0IiwibWltZVR5cGUiOiJhcHBsaWNhdGlvbi9qc29uIiwic2l6ZSI6OTAwNzE5OTI1NDc0MDk5MiwidXJsIjoiaHR0cHM6Ly9zZWxsZXIuZXhhbXBsZS9yZXBvcnQifSwieDQwMlZlcnNpb24iOjJ9"
       ],
-      "refusal": "inexact-number"
+      "output": {
+        "accepts": [
+          {
+            "amount": "10000",
+            "asset": "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
+            "extra": {
+              "atrHash": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78",
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
+              "name": "USDC",
+              "version": "2"
+            },
+            "maxTimeoutSeconds": 300,
+            "network": "eip155:84532",
+            "payTo": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+            "scheme": "exact"
+          }
+        ],
+        "extensions": {
+          "legalContext": {
+            "info": {
+              "legalContextUrl": "https://seller.example/atr/k7VdYqZw1uJmH6cnR0aA-g",
+              "type": "sha256",
+              "value": "0xaa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+            },
+            "schema": {
+              "properties": {
+                "legalContextUrl": {
+                  "format": "uri",
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "value": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "type",
+                "value",
+                "legalContextUrl"
+              ],
+              "type": "object"
+            }
+          }
+        },
+        "resource": {
+          "description": "One report",
+          "mimeType": "application/json",
+          "size": 9007199254740992,
+          "url": "https://seller.example/report"
+        },
+        "x402Version": 2
+      }
     },
     {
       "name": "read PAYMENT-REQUIRED: atrHash named twice",

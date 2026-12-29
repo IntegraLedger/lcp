@@ -1,6 +1,6 @@
 {
   "about": "The networks of Ethereum's kind. H rides whole as the nonce of an EIP-3009 TransferWithAuthorization. The byte form of a signed act is Integra's own: the ABI encoding of the domain's name, version, chainId and verifyingContract, then of the arguments of transferWithAuthorization, the signature whole. It is no part of EIP-3009 and appears on no ledger. A signature that no key of the act's account made can be a contract's own (ERC-1271): proved is then false.",
-  "basis": "The EIP-712 types are EIP-3009's. The keys are Hardhat's published development keys 0 and 1. The byte form was written word by word outside the package. One act landed, by the code of Base Sepolia's own USDC.",
+  "basis": "The EIP-712 types are EIP-3009's. The keys are Hardhat's published development keys 0 and 1. The byte form was written word by word outside the package. The act that landed is a payment on Base Sepolia, written from the call that the ledger holds, 0x6dc6dbfef59c522394c8d74f7fbcd80c7792d51ccb38133a8f2b2ca5ef65de6f, and from the token's own domain.",
   "cases": [
     {
       "name": "where H rides",
@@ -1812,25 +1812,75 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": true
+        "proved": true,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
       }
     },
     {
-      "name": "an act that landed",
+      "name": "an act that landed on Base Sepolia",
       "function": "readSignedAct",
       "input": [
         {
-          "bytes": "000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000007a69000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e00000000000000000000000090f79bf6eb2c4f870365e785982e1f101e93b9060000000000000000000000003c44cdddb6a900fa2b585dd299e03d12fa4293bc00000000000000000000000000000000000000000000000000000000000f42400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b2aad1ca5802db509ace85e179640f7137e6e8f9f06b15c621f990e893c1f2f290051d600000000000000000000000000000000000000000000000000000000000001e00000000000000000000000000000000000000000000000000000000000000004555344430000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000013200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000004118d99d14a84fd8450a82366794d0275a61e4c4ad904cc081eb260c0b5722406e405f0ab5d5bf182fcc131656f0788b270b5569b62417d8637f9a7bb71a935ec61b00000000000000000000000000000000000000000000000000000000000000"
+          "bytes": "000000000000000000000000000000000000000000000000000000000000016000000000000000000000000000000000000000000000000000000000000001a00000000000000000000000000000000000000000000000000000000000014a34000000000000000000000000036cbd53842c5426634e7929541ec2318f3dcf7e000000000000000000000000b0d9a98faf18516be0cfae1581081424d8d735e0000000000000000000000000ab849fb444c5e6873561dfe7cb1cf5c38d4d136d00000000000000000000000000000000000000000000000000000000000027100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000006b2d6dc254fb1b06b0fb0f55d7fa6c5d20b735c463cdf03e427145e825e876bf4053b09200000000000000000000000000000000000000000000000000000000000001e000000000000000000000000000000000000000000000000000000000000000045553444300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000132000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000041bbb970487c55f39602617c069af11dbc38c2ae9f787e59a16628803cee670b6a601178034e49f1fd9a8a24944576b6d18cf0b8ce40447bc77b79e3eb6f0702821c00000000000000000000000000000000000000000000000000000000000000"
         },
-        "eip155:31337"
+        "eip155:84532"
       ],
       "output": {
         "hash": {
-          "bytes": "a5802db509ace85e179640f7137e6e8f9f06b15c621f990e893c1f2f290051d6"
+          "bytes": "54fb1b06b0fb0f55d7fa6c5d20b735c463cdf03e427145e825e876bf4053b092"
         },
-        "signer": "0x90f79bf6eb2c4f870365e785982e1f101e93b906",
-        "named": "0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc",
-        "proved": true
+        "signer": "0xb0d9a98faf18516be0cfae1581081424d8d735e0",
+        "named": "0xab849fb444c5e6873561dfe7cb1cf5c38d4d136d",
+        "proved": true,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xb0d9a98faf18516be0cfae1581081424d8d735e0",
+          "to": "0xab849fb444c5e6873561dfe7cb1cf5c38d4d136d",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1798139330"
+          },
+          "hash": {
+            "bytes": "54fb1b06b0fb0f55d7fa6c5d20b735c463cdf03e427145e825e876bf4053b092"
+          },
+          "signature": "0xbbb970487c55f39602617c069af11dbc38c2ae9f787e59a16628803cee670b6a601178034e49f1fd9a8a24944576b6d18cf0b8ce40447bc77b79e3eb6f0702821c"
+        }
       }
     },
     {
@@ -1848,7 +1898,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111111"
+        }
       }
     },
     {
@@ -1866,7 +1941,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb2293194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1bff"
+        }
       }
     },
     {
@@ -1884,7 +1984,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x2ad91f22d3ec423e43b10f86d63e479be703c2f595fd21f6bc3d3d3fb6b6234820e62943d48829dcd3ed91fe842a1fc6c75271cca690949d982bd4a8be6cb20d1c"
+        }
       }
     },
     {
@@ -1902,7 +2027,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x16ae9e207619830d3734a705b7a8bd305312f2229ee3b76f171867b789ab28101978344fc4d22e892b3d5bf2a88fc84c590c9fa632006fc7c63ee2ad649ba3a11c"
+        }
       }
     },
     {
@@ -1920,7 +2070,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x9a830f98fe63b55f7b22bca1b82f836651f0447b687c1a9af86437b9cdeeb229ce6b09b7910ab62ab0556de14d3e49c854729d01af56b1da6c379a39934470671c"
+        }
       }
     },
     {
@@ -1938,7 +2113,32 @@
         },
         "signer": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
         "named": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
-        "proved": false
+        "proved": false,
+        "act": {
+          "domain": {
+            "name": "USDC",
+            "version": "2",
+            "chainId": {
+              "whole": "84532"
+            },
+            "verifyingContract": "0x036cbd53842c5426634e7929541ec2318f3dcf7e"
+          },
+          "from": "0xf39fd6e51aad88f6f4ce6ab8827279cfffb92266",
+          "to": "0x70997970c51812dc3a010c7d01b50e0d17dc79c8",
+          "value": {
+            "whole": "10000"
+          },
+          "validAfter": {
+            "whole": "0"
+          },
+          "validBefore": {
+            "whole": "1893456000"
+          },
+          "hash": {
+            "bytes": "aa981bedf8088c991597222e540344c32a50aae0964204a973f919f89371fd78"
+          },
+          "signature": "0x00000000000000000000000000000000000000000000000000000000000000003194f6486ef549d54faa921eb2c1b636663c3fe4fff1ee61539ac4533cf1d0da1b"
+        }
       }
     },
     {

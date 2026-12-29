@@ -7,8 +7,8 @@ from typing import Any, Literal, NotRequired, TypedDict, cast
 
 from integraledger_lcp_core import (
     canonical_json,
-    decode_base64url,
-    encode_base64url,
+    decode_base64_url,
+    encode_base64_url,
     read_hash_hex,
     read_json,
     write_hash_hex,
@@ -105,12 +105,12 @@ def _date_time(value: str, path: str) -> None:
 
 
 def _encode_canonical(value: object) -> str:
-    return encode_base64url(canonical_json(value).encode())
+    return encode_base64_url(canonical_json(value).encode())
 
 
 def _decode_canonical(value: object, path: str) -> object:
     """The JSON value in base64url text whose JSON is in its JCS (RFC 8785) form. Any other spelling is refused."""
-    text = json_text(decode_base64url(string(value, path)), path)
+    text = json_text(decode_base64_url(string(value, path)), path)
     decoded = read_json(text)
     if canonical_json(decoded) != text:
         raise refused("bad-form", f"{path}'s JSON is not in its JCS (RFC 8785) form")
@@ -269,10 +269,10 @@ def encode_credential_header(message: Credential) -> str:
 
 def decode_credential_header(value: str) -> Credential:
     """A credential from its field value. The scheme is matched without regard to case. Its JSON is read as LCP-Core's
-    `read_json` reads it, so a byte-order mark at its start, a whole number too large to be held exactly and a member
-    named twice are refused."""
+    `read_json` reads it, so these are refused: a byte-order mark at its start, a member named twice, and a number that
+    is another number once it is held as a double and written again in its shortest form."""
     scheme, _, encoded = string(value, "the credential header").partition(" ")
     encoded = encoded.lstrip(" ")
     if scheme.lower() != SCHEME.lower() or encoded == "":
         raise refused("bad-form", "the credential header is not the Payment scheme, a space and a credential")
-    return _credential(read_json(json_text(decode_base64url(encoded), "the credential")))
+    return _credential(read_json(json_text(decode_base64_url(encoded), "the credential")))

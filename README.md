@@ -1,7 +1,8 @@
 # lcp
 
-The rail units, protocol units and pairings of the [Legal Context
-Protocol](https://github.com/legal-context-protocol/legal-context-protocol/blob/main/spec/legal-context-protocol-v1.md), in TypeScript and Python.
+The canonical statement of Integra's tested approach: the best way to implement the
+[Legal Context Protocol](https://legalcontextprotocol.org/) on each payment protocol and on each ledger that is here, in
+TypeScript and Python.
 
 Under the protocol, a buyer agrees to an Agentic Transaction Record (ATR), and H, the SHA-256 of the ATR's exact bytes,
 is carried in the payment. H means the same thing on every rail and in every protocol. What a developer who reads the
@@ -18,8 +19,8 @@ anyone implementing the protocol.
   of the protocol and which instrument of the rail it joins, and how the rail's signed act travels inside the
   protocol's payment message.
 
-No unit reads a ledger, calls a service, reads a clock or holds a key. The ATR itself, H, and the forms H is written in
-are in [lcp-core](https://github.com/IntegraLedger/lcp-core), which both packages here depend on.
+No unit reads a ledger, calls a service, reads a clock or holds a key. H and the forms H is written in are in
+[lcp-core](https://github.com/IntegraLedger/lcp-core), which both packages here depend on.
 
 ## The packages
 
@@ -39,20 +40,23 @@ where H goes on each, and has an example that runs.
 | Pairing | x402 `exact` on EVM; MPP `charge` on EVM and Tempo | yes | yes |
 | Pairing | x402 `exact` on the other rails but Tempo; MPP `charge` on Solana | yes | |
 
+## A page for each unit
+
+[`units/`](./units) says for each ledger, protocol and pairing where H stands and why there, and which field of a landed
+transaction shows it. With the file and a reader of the ledger, anybody checks an agreement by it, in any language.
+
 ## The boundaries
 
-The build of each package refuses it if a unit crosses a boundary: a rail imports no protocol, a protocol imports no
-rail, a pairing imports exactly one rail and one protocol, and any of them may import lcp-core. It refuses it too if a
-unit imports a package outside its short list, or names a network call, a clock, a timer, a read of the environment, a
-file read or write, or randomness. In TypeScript the check is
-[`typescript/boundaries.mjs`](./typescript/boundaries.mjs), run by `pnpm run build`; in Python it is
-[`python/hatch_build.py`](./python/hatch_build.py), run by every build of the package.
+A check of each package fails if a unit crosses a boundary: a rail imports no protocol, a protocol imports no rail, a
+pairing imports exactly one rail and one protocol, and any of them may import lcp-core. It fails too if a unit imports a
+package outside its short list, or names a network call, a clock, a timer, a read of the environment, a file read or
+write, or randomness. In TypeScript the check is [`typescript/boundaries.mjs`](./typescript/boundaries.mjs), and in
+Python [`python/boundaries.py`](./python/boundaries.py). Both run in CI, before every release.
 
 ## The vectors
 
 [`vectors/`](./vectors) holds language-independent cases for every exported function and constant of every unit. Both
-packages are checked against the same files, and each ships a copy. A developer implementing a unit in another
-language can start from them.
+packages are checked against the same files. A developer implementing a unit in another language can start from them.
 
 ## License
 
